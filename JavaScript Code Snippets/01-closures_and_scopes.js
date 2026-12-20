@@ -2,7 +2,7 @@
 // JavaScript Interview Practice - File 1: Closures & Scope
 // =============================================================================
 
-// 1. Classic Closure Loop Problem
+// ─── 1. Classic Closure Loop Problem ───────────────────────────────────────
 for (var i = 0; i < 3; i++) {
   setTimeout(() => console.log(i), 100);
 }
@@ -11,7 +11,7 @@ for (var i = 0; i < 3; i++) {
 // By the time callbacks execute, the loop has finished and i = 3.
 // Fix: Use let instead of var, or create a closure with IIFE.
 
-// 2. Function Hoisting vs Variable Hoisting
+// ─── 2. Function Hoisting vs Variable Hoisting ─────────────────────────────
 console.log(foo); // undefined
 console.log(bar); // [Function: bar]
 var foo = 'hello';
@@ -19,7 +19,7 @@ function bar() { return 'world'; }
 // Explanation: Function declarations are fully hoisted, but variable declarations
 // are only hoisted without their values (initialized as undefined).
 
-// 3. Closure with Private Variables
+// ─── 3. Closure with Private Variables ─────────────────────────────────────
 function createCounter() {
   let count = 0;
   return {
@@ -34,13 +34,13 @@ console.log(counter.increment()); // 1
 // Explanation: 'count' is private and can only be accessed through the returned methods.
 // This demonstrates encapsulation using closures.
 
-// 4. Temporal Dead Zone with let/const
+// ─── 4. Temporal Dead Zone with let/const ──────────────────────────────────
 console.log(x); // ReferenceError
 let x = 5;
 // Explanation: Unlike var, let/const variables are not accessible before declaration
 // due to Temporal Dead Zone. They exist but are uninitialized.
 
-// 5. Closure Memory Leak Scenario
+// ─── 5. Closure Memory Leak Scenario ───────────────────────────────────────
 function attachListeners() {
   const data = new Array(1000000).fill('data');
   document.getElementById('button').addEventListener('click', function() {
@@ -51,7 +51,7 @@ function attachListeners() {
 // Explanation: The event handler creates a closure that retains reference to
 // the entire scope, including the large 'data' array, causing memory leak.
 
-// 6. Block Scope Confusion
+// ─── 6. Block Scope Confusion ──────────────────────────────────────────────
 function test() {
   if (true) {
     var a = 1;
@@ -65,7 +65,7 @@ function test() {
 // Explanation: var is function-scoped, while let/const are block-scoped.
 // a is accessible outside the if block, but b and c are not.
 
-// 7. Closure with setTimeout and Index
+// ─── 7. Closure with setTimeout and Index ──────────────────────────────────
 function createFunctions() {
   const functions = [];
   for (let i = 0; i < 3; i++) {
@@ -80,7 +80,7 @@ funcs[2](); // 2
 // Explanation: Each iteration of the loop creates a new binding for 'i' when using let.
 // Each closure captures its own copy of 'i'.
 
-// 8. Lexical Scope vs Dynamic Scope
+// ─── 8. Lexical Scope vs Dynamic Scope ─────────────────────────────────────
 const value = 'global';
 function outer() {
   const value = 'outer';
@@ -94,7 +94,7 @@ fn(); // 'outer'
 // Explanation: JavaScript uses lexical scoping. 'inner' function remembers
 // the scope where it was defined, not where it's called from.
 
-// 9. Closure with Module Pattern
+// ─── 9. Closure with Module Pattern ────────────────────────────────────────
 const Module = (function() {
   let privateVar = 0;
   
@@ -118,7 +118,7 @@ console.log(Module.getPrivateVar()); // 1
 // Explanation: IIFE creates a module with private variables and methods.
 // Only the returned object's methods are publicly accessible.
 
-// 10. Arrow Functions and Lexical This
+// ─── 10. Arrow Functions and Lexical This ──────────────────────────────────
 const obj = {
   name: 'Object',
   regularFunction: function() {

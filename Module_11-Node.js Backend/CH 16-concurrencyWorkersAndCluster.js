@@ -142,7 +142,7 @@ async function main() {
   const code = await new Promise((r) => child.on("close", r));
   console.log(lines, "exit code", code); // Output: [ 'line 1', 'line 2', 'line 3' ] exit code 0
 
-  // ─── 7. CLUSTER (reference — needs a long-running server) ──
+  // ─── 7. CLUSTER (reference — needs a long-running server) ───
 
   /*
      const cluster = require("node:cluster");

@@ -48,10 +48,8 @@
 
 const numbers = [1, 2, 3, 4, 5];
 
-// 1. map() - Transform each element in an array
-/*
- * Example 1: Basic Custom Map Function
- */
+// ─── 1. map() — Transform each element in an array ─────────────────────────
+// Example 1: Basic Custom Map Function
 function customMap(array, callback) {
     const result = [];
     for (let i = 0; i < array.length; i++) {
@@ -64,9 +62,7 @@ function customMap(array, callback) {
 const doubled = customMap(numbers, (num) => num * 2);
 console.log(doubled); // Output: [2, 4, 6, 8, 10]
 
-/*
- * Example 2: Custom Map Function with Context (thisArg)
- */
+// Example 2: Custom Map Function with Context (thisArg)
 function customMapWithContext(array, callback, thisArg) {
     const result = [];
     for (let i = 0; i < array.length; i++) {
@@ -84,9 +80,7 @@ const tripled = customMapWithContext(numbers, function (num) {
 }, multiplier);
 console.log(tripled); // Output: [3, 6, 9, 12, 15]
 
-/*
- * Example 3: Custom Async Map Function (Handles Promises)
- */
+// Example 3: Custom Async Map Function (Handles Promises)
 async function customAsyncMap(array, asyncCallback) {
     const result = [];
     for (let i = 0; i < array.length; i++) {
@@ -107,89 +101,23 @@ const asyncDoubled = async () => {
 asyncDoubled();
 
 
-
-// 2. filter() - Filter elements based on a condition
+// ─── 2. filter() — Filter elements based on a condition ────────────────────
 const evenNumbers = numbers.filter((num) => num % 2 === 0);
 console.log(evenNumbers); // Output: [2, 4]
 
 
-// 3. forEach() - Execute a function for each element
+// ─── 3. forEach() — Execute a function for each element ────────────────────
 numbers.forEach((num) => {
     console.log(num * 2); // Doubles each number
 });
 // Output: 2, 4, 6, 8, 10 (printed individually)
 
 
-// 4. reduce() - Reduce the array to a single value
+// ─── 4. reduce() — Reduce the array to a single value ──────────────────────
 const sum = numbers.reduce((acc, num) => acc + num, 0);
 console.log(sum); // Output: 15
 
-
-// 5. find() - Find the first element that matches a condition
-const firstEven = numbers.find((num) => num % 2 === 0);
-console.log(firstEven); // Output: 2
-
-
-// 6. some() - Check if at least one element satisfies a condition
-const hasNegative = numbers.some((num) => num < 0);
-console.log(hasNegative); // Output: false
-
-
-// 7. every() - Check if all elements satisfy a condition
-const allPositive = numbers.every((num) => num > 0);
-console.log(allPositive); // Output: true
-
-
-// 8. Array.from() - Create an array from an iterable or transform elements
-const string = "hello";
-const characters = Array.from(string);
-console.log(characters); // Output: ['h', 'e', 'l', 'l', 'o']
-
-
-// 9. Array.prototype.callee (Removed in Strict Mode)
-// Function `callee` is no longer available in strict mode and is discouraged in modern JavaScript.
-
-
-// 10. Array.isArray() - Check if a value is an array
-const isArray = Array.isArray(numbers);
-console.log(isArray); // Output: true
-
-
-// 11. concat() - Combine arrays
-const moreNumbers = [6, 7, 8];
-const combined = numbers.concat(moreNumbers);
-console.log(combined); // Output: [1, 2, 3, 4, 5, 6, 7, 8]
-
-
-// 12. flat() - Flatten a nested array
-const nestedArray = [1, [2, [3, [4]]]];
-const flatArray = nestedArray.flat(2);
-console.log(flatArray); // Output: [1, 2, 3, [4]]
-
-
-// 13. flatMap() - Map and flatten in one operation
-const words = ["hello world", "foo bar"];
-const splitWords = words.flatMap((str) => str.split(" "));
-console.log(splitWords); // Output: ['hello', 'world', 'foo', 'bar']
-
-
-// ─── 14. includes() — membership check ─────────────────────────────────────
-console.log(numbers.includes(3));  // Output: true
-console.log(numbers.includes(10)); // Output: false
-
-// ─── 15. sort() — in-place, uses comparator for numbers ─────────────────────
-console.log("\n=== 15. sort() — WARNING: mutates original! ===");
-
-const unsorted = [10, 2, 8, 1, 5];
-// Default sort: lexicographic — WRONG for numbers:
-console.log([...unsorted].sort());               // Output: [1, 10, 2, 5, 8] — wrong!
-// Correct numeric sort:
-console.log([...unsorted].sort((a, b) => a - b)); // Output: [1, 2, 5, 8, 10] — ascending
-console.log([...unsorted].sort((a, b) => b - a)); // Output: [10, 8, 5, 2, 1] — descending
-
-// ─── 16. reduce() — pipeline accumulation ───────────────────────────────────
-console.log("\n=== 16. Advanced reduce() — group by category ===");
-
+// Advanced: reduce() can build any shape — e.g. group by category
 const products = [
     { name: "apple",  category: "fruit" },
     { name: "banana", category: "fruit" },
@@ -204,8 +132,67 @@ const grouped = products.reduce((acc, p) => {
 console.log(grouped);
 // Output: { fruit: [ 'apple', 'banana' ], vegetable: [ 'carrot' ] }
 
-// ─── 17. findIndex() — position of first match ──────────────────────────────
-console.log("\n=== 17. findIndex() ===");
+
+// ─── 5. find() — Find the first element that matches a condition ───────────
+const firstEven = numbers.find((num) => num % 2 === 0);
+console.log(firstEven); // Output: 2
+
+
+// ─── 6. some() — Check if at least one element satisfies a condition ───────
+const hasNegative = numbers.some((num) => num < 0);
+console.log(hasNegative); // Output: false
+
+
+// ─── 7. every() — Check if all elements satisfy a condition ────────────────
+const allPositive = numbers.every((num) => num > 0);
+console.log(allPositive); // Output: true
+
+
+// ─── 8. Array.from() — Create an array from an iterable or transform elements ───
+const string = "hello";
+const characters = Array.from(string);
+console.log(characters); // Output: ['h', 'e', 'l', 'l', 'o']
+
+
+// ─── 9. Array.isArray() — Check if a value is an array ─────────────────────
+const isArray = Array.isArray(numbers);
+console.log(isArray); // Output: true
+
+
+// ─── 10. concat() — Combine arrays ─────────────────────────────────────────
+const moreNumbers = [6, 7, 8];
+const combined = numbers.concat(moreNumbers);
+console.log(combined); // Output: [1, 2, 3, 4, 5, 6, 7, 8]
+
+
+// ─── 11. flat() — Flatten a nested array ───────────────────────────────────
+const nestedArray = [1, [2, [3, [4]]]];
+const flatArray = nestedArray.flat(2);
+console.log(flatArray); // Output: [1, 2, 3, [4]]
+
+
+// ─── 12. flatMap() — Map and flatten in one operation ──────────────────────
+const words = ["hello world", "foo bar"];
+const splitWords = words.flatMap((str) => str.split(" "));
+console.log(splitWords); // Output: ['hello', 'world', 'foo', 'bar']
+
+
+// ─── 13. includes() — membership check ─────────────────────────────────────
+console.log(numbers.includes(3));  // Output: true
+console.log(numbers.includes(10)); // Output: false
+
+// ─── 14. sort() — in-place, uses comparator for numbers ────────────────────
+console.log("\n=== 14. sort() — WARNING: mutates original! ===");
+
+const unsorted = [10, 2, 8, 1, 5];
+// Default sort: lexicographic — WRONG for numbers:
+console.log([...unsorted].sort());               // Output: [1, 10, 2, 5, 8] — wrong!
+// Correct numeric sort:
+console.log([...unsorted].sort((a, b) => a - b)); // Output: [1, 2, 5, 8, 10] — ascending
+console.log([...unsorted].sort((a, b) => b - a)); // Output: [10, 8, 5, 2, 1] — descending
+
+// ─── 15. findIndex() — position of first match ─────────────────────────────
+console.log("\n=== 15. findIndex() ===");
 
 const idx = numbers.findIndex(n => n > 3);
 console.log(idx); // Output: 3 — index of first element > 3 (value=4 at index 3)

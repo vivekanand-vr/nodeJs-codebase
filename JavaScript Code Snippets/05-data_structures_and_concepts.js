@@ -2,7 +2,7 @@
 // JavaScript Interview Practice - File 5: Data Structures & Advanced Concepts
 // =============================================================================
 
-// 1. Array Methods and Their Return Values
+// ─── 1. Array Methods and Their Return Values ──────────────────────────────
 const arr = [1, 2, 3, 4, 5];
 
 console.log(arr.forEach(() => {})); // undefined
@@ -15,7 +15,7 @@ console.log(arr.reduce((acc, x) => acc + x, 0)); // 15
 // Explanation: forEach returns undefined, map/filter return new arrays,
 // find returns first match, some/every return booleans, reduce returns accumulated value.
 
-// 2. Shallow vs Deep Copy Gotcha
+// ─── 2. Shallow vs Deep Copy Gotcha ────────────────────────────────────────
 const original = {
   name: 'John',
   address: { city: 'NYC', country: 'USA' },
@@ -40,7 +40,7 @@ console.log(deepCopy.address.country); // 'USA' - not affected
 // Explanation: Shallow copy only copies first level. Nested objects share references.
 // Deep copy creates completely independent objects but JSON method has limitations.
 
-// 3. Set vs Array Performance and Uniqueness
+// ─── 3. Set vs Array Performance and Uniqueness ────────────────────────────
 const largeArray = Array.from({length: 100000}, (_, i) => i);
 const set = new Set(largeArray);
 
@@ -59,7 +59,7 @@ console.log(unique);
 // Explanation: Set has O(1) lookup vs Array's O(n). Set automatically handles uniqueness.
 // Converting Set back to Array: [...set] or Array.from(set).
 
-// 4. Map vs Object as Hash Table
+// ─── 4. Map vs Object as Hash Table ────────────────────────────────────────
 const obj = {};
 const map = new Map();
 
@@ -86,7 +86,7 @@ for (const [key, value] of map) {
 // Explanation: Map preserves key types and insertion order. Objects coerce keys to strings.
 // Map is better for frequent additions/deletions and when key types matter.
 
-// 5. Generators and Iterators
+// ─── 5. Generators and Iterators ───────────────────────────────────────────
 function* fibonacciGenerator() {
   let [a, b] = [0, 1];
   while (true) {
@@ -111,7 +111,7 @@ console.log(first5); // [0, 1, 1, 2, 3]
 // Explanation: Generators produce values lazily on demand. Memory efficient for large sequences.
 // yield pauses execution, next() resumes from last yield point.
 
-// 6. Proxy for Property Interception
+// ─── 6. Proxy for Property Interception ────────────────────────────────────
 const target = { name: 'John', age: 30 };
 
 const proxy = new Proxy(target, {
@@ -139,7 +139,7 @@ proxy.age = 25; // "Setting age to 25"
 // Explanation: Proxy intercepts operations on objects (get, set, has, etc.).
 // Useful for validation, logging, computed properties, and meta-programming.
 
-// 7. Symbol for Private Properties and Well-known Symbols
+// ─── 7. Symbol for Private Properties and Well-known Symbols ───────────────
 const _private = Symbol('private');
 const _id = Symbol('id');
 
@@ -176,7 +176,7 @@ console.log(+user); // 123 - using Symbol.toPrimitive with 'number' hint
 // Explanation: Symbols create unique property keys. Well-known symbols define object behavior.
 // Symbol properties are not enumerable and provide pseudo-privacy.
 
-// 8. WeakSet and WeakMap Use Cases
+// ─── 8. WeakSet and WeakMap Use Cases ──────────────────────────────────────
 let node1 = { id: 1 };
 let node2 = { id: 2 };
 
@@ -214,7 +214,7 @@ console.log(account.getBalance()); // 1000
 // Explanation: WeakSet/WeakMap don't prevent garbage collection of their keys.
 // Useful for metadata, caching, and private data without memory leaks.
 
-// 9. Event Loop and Microtask Queue
+// ─── 9. Event Loop and Microtask Queue ─────────────────────────────────────
 console.log('1');
 
 setTimeout(() => console.log('2'), 0);
@@ -237,7 +237,7 @@ console.log('7');
 // 3. Each Promise.then creates a new microtask
 // 4. setTimeout (macrotask) runs last
 
-// 10. Memory Management and Garbage Collection
+// ─── 10. Memory Management and Garbage Collection ──────────────────────────
 function createMemoryLeak() {
   const largeArray = new Array(1000000).fill('data');
   const element = document.createElement('div');

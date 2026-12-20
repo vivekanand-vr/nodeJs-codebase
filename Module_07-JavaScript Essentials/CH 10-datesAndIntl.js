@@ -44,7 +44,7 @@ console.log(utc.toISOString());                   // Output: 2025-01-31T00:00:00
 const now = Date.now();                           // number, not a Date
 console.log(typeof now);                          // Output: number
 
-// ─── 2. READING PARTS (use UTC getters for deterministic output) ─
+// ─── 2. READING PARTS (use UTC getters for deterministic output) ───
 
 const d = new Date("2025-03-15T10:30:45Z");
 console.log(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); // Output: 2025 2 15

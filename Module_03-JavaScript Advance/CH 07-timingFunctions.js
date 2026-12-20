@@ -131,48 +131,9 @@ setTimeout(() => {
     console.log("Third delayed execution (3 seconds)");
 }, 3000);
 
-/*
- * ============================================================
- *  CONCLUSION — Key Timing Function Takeaways
- * ============================================================
- *
- *  1. Timing functions are environment APIs (Web API / Node.js), not part
- *     of the JS language itself — the engine's call stack stays free while
- *     the timer counts down in parallel.
- *  2. The delay is a MINIMUM guarantee, not exact — a busy call stack will
- *     delay execution beyond the specified ms.
- *  3. setTimeout(fn, 0) still runs AFTER all synchronous code and all
- *     microtasks (Promise.then) because it enters the macrotask queue.
- *  4. Always store the return ID when you may need to cancel;
- *     clearTimeout/clearInterval are no-ops if the timer has already fired.
- *  5. Recursive setTimeout is preferred over setInterval for sequential
- *     step-by-step async work — each step explicitly schedules the next,
- *     preventing overlap when a callback takes longer than the interval.
- *  6. setInterval does NOT adjust for callback execution time — use
- *     recursive setTimeout when interval accuracy matters.
- *  7. Execution order: sync → microtask queue → macrotask (setTimeout/cb).
- *     Understanding this order is essential for debugging async behavior.
- * ============================================================
- */
-
-// 7. setInterval for Repeating an Action
-let i = 1;
-const repeatAction = setInterval(() => {
-    console.log(`Action repeated ${i} times`);
-    i++;
-
-    if (i > 3) {
-        clearInterval(repeatAction); // Stops after 3 repetitions
-        console.log("Action repetitions stopped");
-    }
-}, 1000); // Repeats every second
-
-
-/**
- * Example: Multiple Functions with setTimeout and Native Methods
- * Goal: Understand how timers execute asynchronously and how native synchronous methods work in parallel.
- */
-
+// ─── 8. Sync work vs multiple timers — execution order ───────────────────────
+// Goal: Understand how timers execute asynchronously and how native synchronous methods work in parallel.
+console.log("\n=== 8. Sync work vs multiple timers ===");
 console.log("Script Start");
 
 // Function 1: Uses map (synchronous) + setTimeout (1000ms)
@@ -238,4 +199,28 @@ console.log("Script End");
  * Each setTimeout schedules its callback with the Web API.
  * Once delay is over and the call stack is clear, the callback is queued.
  * The event loop pushes queued callbacks back into the call stack one-by-one.
+ */
+
+/*
+ * ============================================================
+ *  CONCLUSION — Key Timing Function Takeaways
+ * ============================================================
+ *
+ *  1. Timing functions are environment APIs (Web API / Node.js), not part
+ *     of the JS language itself — the engine's call stack stays free while
+ *     the timer counts down in parallel.
+ *  2. The delay is a MINIMUM guarantee, not exact — a busy call stack will
+ *     delay execution beyond the specified ms.
+ *  3. setTimeout(fn, 0) still runs AFTER all synchronous code and all
+ *     microtasks (Promise.then) because it enters the macrotask queue.
+ *  4. Always store the return ID when you may need to cancel;
+ *     clearTimeout/clearInterval are no-ops if the timer has already fired.
+ *  5. Recursive setTimeout is preferred over setInterval for sequential
+ *     step-by-step async work — each step explicitly schedules the next,
+ *     preventing overlap when a callback takes longer than the interval.
+ *  6. setInterval does NOT adjust for callback execution time — use
+ *     recursive setTimeout when interval accuracy matters.
+ *  7. Execution order: sync → microtask queue → macrotask (setTimeout/cb).
+ *     Understanding this order is essential for debugging async behavior.
+ * ============================================================
  */

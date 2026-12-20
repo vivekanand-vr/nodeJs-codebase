@@ -58,8 +58,8 @@
  * ============================================================
  */
 
+// ─── 1. Callback Functions (Basic IoC Example) ─────────────────────────────
 /*
- * Example 1: Callback Functions (Basic IoC Example)
  * In this example, we hand over the control of function execution to `doWork`.
  */
 function doWork(task, callback) {
@@ -76,8 +76,8 @@ doWork("Clean the room", onTaskComplete);
 // Starting task: Clean the room
 // Task completed successfully!
 
+// ─── 2. Event Listeners (IoC with Browser Events) ──────────────────────────
 /*
- * Example 2: Event Listeners (IoC with Browser Events)
  * Here, we hand over control to the browser's event system.
  */
 function handleClick() {
@@ -87,8 +87,8 @@ function handleClick() {
 // Control is inverted: the browser decides when `handleClick` is executed
 document.addEventListener("click", handleClick);
 
+// ─── 3. setTimeout (IoC with Asynchronous Code) ────────────────────────────
 /*
- * Example 3: setTimeout (IoC with Asynchronous Code)
  * Control is handed to the JavaScript runtime to execute the callback after the specified time.
  */
 function delayedMessage() {
@@ -100,8 +100,8 @@ setTimeout(delayedMessage, 2000);
 // Output (after 2 seconds):
 // This message is delayed by 2 seconds.
 
+// ─── 4. Promises (IoC with Asynchronous Code) ──────────────────────────────
 /*
- * Example 4: Promises (IoC with Asynchronous Code)
  * Promises invert control of success and error handling to `.then` and `.catch`.
  */
 function fetchData() {
@@ -130,8 +130,8 @@ fetchData()
 // Fetching data...
 // Data fetched successfully! (after 1 second)
 
+// ─── 5. Dependency Injection (IoC for Flexibility) ─────────────────────────
 /*
- * Example 5: Dependency Injection (IoC for Flexibility)
  * Control over which dependency to use is passed into a function.
  */
 function logger(message) {

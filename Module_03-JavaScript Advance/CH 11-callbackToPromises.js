@@ -55,7 +55,7 @@
  * ============================================================
  */
 
-// ─── VERSION 1: CALLBACKS ───────────────────────────────────────────────────
+// ─── 1. Version 1 — CALLBACKS ──────────────────────────────────────────────
 console.log("=== Version 1: Callbacks ===");
 
 function downloadData(url, callback) {
@@ -100,7 +100,7 @@ downloadData("https://example.com/api/data", function (err, data) {
 });
 
 
-// ─── VERSION 2: PROMISES ────────────────────────────────────────────────────
+// ─── 2. Version 2 — PROMISES ───────────────────────────────────────────────
 console.log("\n=== Version 2: Promises ===");
 
 function downloadDataPromise(url) {

@@ -64,8 +64,8 @@
  * ============================================================
  */
 
+// ─── 1. Basic Promise ──────────────────────────────────────────────────────
 /*
- * Example 1: Basic Promise
  * A simple example of creating and resolving a promise.
  */
 const basicPromise = new Promise((resolve, reject) => {
@@ -82,8 +82,8 @@ basicPromise
     .catch((error) => console.error(error));
 // Output: Promise resolved successfully!
 
+// ─── 2. Chaining Promises ──────────────────────────────────────────────────
 /*
- * Example 2: Chaining Promises
  * Demonstrates how promises can be chained for sequential tasks.
  */
 const fetchUserData = (userId) => {
@@ -102,8 +102,8 @@ fetchUserData(1)
 // User fetched: { userId: 1, name: "John Doe" }
 // Hello, John Doe!
 
+// ─── 3. Promise.all ────────────────────────────────────────────────────────
 /*
- * Example 3: Promise.all
  * Runs multiple promises in parallel and resolves when all are completed.
  */
 const promise1 = Promise.resolve("Data from API 1");
@@ -115,8 +115,8 @@ Promise.all([promise1, promise2, promise3])
     .catch((error) => console.error("Error in one of the promises:", error));
 // Output: All results: ["Data from API 1", "Data from API 2", "Data from API 3"]
 
+// ─── 4. Promise with Error Handling ────────────────────────────────────────
 /*
- * Example 4: Promise with Error Handling
  * Demonstrates using .catch to handle errors.
  */
 const simulateApiCall = () => {
@@ -140,10 +140,8 @@ simulateApiCall()
 // OR
 // API call failed.
 
-/*
- * Promise Methods:
- * These methods are built-in utilities for working with multiple promises.
- */
+// ─── 5. Promise Static Methods ─────────────────────────────────────────────
+// Built-in utilities for creating promises and working with multiple promises.
 
 /*
  * Promise.resolve():
@@ -190,9 +188,8 @@ Promise.any([Promise.reject("Error 1"), promise2, Promise.reject("Error 2")])
 // Output: First fulfilled value: Data from API 2
 
 
-/**
- * Consuming Promises using then(resolveHandler, rejectionHandler)
- * 
+// ─── 6. Consuming Promises using then(resolveHandler, rejectionHandler) ────
+/*
  * In JavaScript, Promises are used to handle asynchronous operations.
  * The `.then()` method takes two optional arguments:
  *    - resolveHandler → called when the promise is fulfilled

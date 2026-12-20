@@ -45,9 +45,7 @@
  * 4. `Partial<T>` is the standard way to type update/patch payloads.
  * =================================================================== */
 
-/*
- * 1. Basic Object Types
- */
+// ─── 1. Basic Object Types ─────────────────────────────────────────────────
 
 // Inline object type annotation
 let person1: { name: string; age: number; isActive: boolean } = {

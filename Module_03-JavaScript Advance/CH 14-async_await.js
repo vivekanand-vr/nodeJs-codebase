@@ -57,9 +57,7 @@
  * ============================================================
  */
 
-/*
- * Example 1: async function always returns a Promise
- */
+// ─── 1. async function always returns a Promise ────────────────────────────
 async function basicExample() {
     return "Hello, Async/Await!"; // auto-wrapped in Promise.resolve(...)
 }
@@ -67,9 +65,7 @@ async function basicExample() {
 basicExample().then((result) => console.log(result));
 // Output: Hello, Async/Await!
 
-/*
- * Example 2: Using await with Promises
- */
+// ─── 2. Using await with Promises ──────────────────────────────────────────
 async function fetchData() {
     const promise = new Promise((resolve) => setTimeout(() => resolve("Data fetched!"), 1000));
     const result = await promise;
@@ -79,9 +75,7 @@ async function fetchData() {
 fetchData();
 // Output (after 1 second): Data fetched!
 
-/*
- * Example 3: Error Handling with try...catch
- */
+// ─── 3. Error Handling with try...catch ────────────────────────────────────
 async function fetchWithError() {
     try {
         const promise = new Promise((_, reject) => setTimeout(() => reject("Fetching failed!"), 1000));
@@ -95,9 +89,7 @@ async function fetchWithError() {
 fetchWithError();
 // Output (after 1 second): Error: Fetching failed!
 
-/*
- * Example 4: Sequential Execution with Multiple Awaits
- */
+// ─── 4. Sequential Execution with Multiple Awaits ──────────────────────────
 async function sequentialExecution() {
     const promise1 = new Promise((resolve) => setTimeout(() => resolve("First data"), 1000));
     const promise2 = new Promise((resolve) => setTimeout(() => resolve("Second data"), 500));
@@ -114,9 +106,7 @@ sequentialExecution();
 // First data (after 1 second)
 // Second data (after 1.5 seconds)
 
-/*
- * Example 5: Parallel Execution using Promise.all with await
- */
+// ─── 5. Parallel Execution using Promise.all with await ────────────────────
 async function parallelExecution() {
     const promise1 = new Promise((resolve) => setTimeout(() => resolve("First data"), 1000));
     const promise2 = new Promise((resolve) => setTimeout(() => resolve("Second data"), 500));
@@ -128,9 +118,7 @@ async function parallelExecution() {
 parallelExecution();
 // Output (after 1 second): First data Second data
 
-/*
- * Example 6: Using await inside loops
- */
+// ─── 6. Using await inside loops ───────────────────────────────────────────
 async function loopWithAwait() {
     const delays = [1000, 500, 200];
     for (const delay of delays) {

@@ -61,7 +61,7 @@
 | `Module_06-TypeScript Intermediate` | 6 | narrowing, never/unknown, union vs intersection, types vs interfaces, classes (modifiers, abstract, generics, mixins), objects (index signatures, utility types, builder) |
 | `JavaScript Code Snippets` | 5 | interview-style gotchas: closures/scope, prototypes & objects, async & promises, call/apply/bind/currying/debounce/trampolines, data structures (Map/Set/Proxy/Symbol/WeakMap/event loop/GC) |
 
-### Content issues found during audit (fix in Phase 0)
+### Content issues found during audit (✅ fixed in Phase 0)
 - `Module_03/CH 04-arrayFunctionExpressions.js` §9 is titled **"Array.prototype.callee"**, which does not exist. It should be about **`arguments.callee`** or be removed.
 - `Module_02/CH 03-coercionToString.js` repeats its numbering (`// 2.` … `// 8.`) after the main sections. This looks like leftover duplicate content, and `CH 05-coercionToBoolean.js` has the same issue.
 - `Module_03/CH 07-timingFunctions.js` has two `7.` sections.
@@ -73,6 +73,16 @@
   3. `/* ... */` blocks (`CH 05-closures`, `CH 08`, `CH 09`, `CH 10`, `CH 14` in Module_03)
 
   `Module_06 CH 05/06` also skip the `1.` marker. Either normalize the files or make the extractor tolerant of all three. **Recommendation: normalize to style 1**, which is a one-time mechanical change.
+- *(found while fixing)* `JavaScript Code Snippets/02` declared `obj` twice, so the file threw a `SyntaxError` and never ran.
+
+**Phase 0 outcome:**
+- `callee` section removed.
+- Duplicate tails removed. The one unique idea (`||`/`&&` return operands) moved into `M02/CH05 §6`.
+- `M03/CH07` duplicate removed and its execution-order example moved into §8.
+- The two `reduce()` sections merged.
+- Folder renamed to `01-Plain REST API`.
+- `obj` renamed in the snippet file.
+- **All 135 lesson files use `// ─── N. Title ───` with sequential numbering.** Headings may be indented when a section lives inside an `async function main()`, so the extractor should allow leading whitespace.
 
 ---
 
@@ -259,12 +269,12 @@ The 🆕 lessons are written as **code files in the repo's house style**: a `/* 
 
 | Concern | Choice | Why |
 |---|---|---|
-| Framework | **Next.js (latest stable, App Router)** with `output: 'export'` | Static site with no server. Deploys to GitHub Pages, Vercel, or Netlify. File-based routing. |
+| Framework | **Next.js 16 (App Router)** with `output: 'export'`. `cacheComponents`/`partialPrefetching` are **off** because static export doesn't support them. | Static site with no server. Deploys to GitHub Pages, Vercel, or Netlify. File-based routing. |
 | Language | **TypeScript (strict)** | |
 | Styling | **Tailwind CSS v4** + CSS variables for theme tokens | Fast theming with a dark/light token swap |
 | UI primitives | **Radix UI** (dialogs, tabs, tooltips, dropdowns) | Accessible by default |
 | Animations | **Framer Motion** (`motion`) + `canvas-confetti` | Game feel: XP pop, combo shake, level-up |
-| Theme switching | `next-themes` | No-flash dark/light with system preference |
+| Theme switching | Inline pre-paint script + `useSyncExternalStore` toggle (no `next-themes`) | The pattern from the Next 16 docs (`guides/preventing-flash-before-hydration`). It needs no dependency and leaves no flash. Implemented in Phase 0. |
 | State | **Zustand** + `persist` middleware (localStorage) | Tiny, supports migrations, no boilerplate |
 | Code editor | **Monaco Editor** (`@monaco-editor/react`), lazy-loaded | Real TS IntelliSense and **type diagnostics in the browser**, which TS challenges need |
 | Syntax highlighting (read-only) | **Shiki** (at build time) | Zero-JS highlighted snippets with a custom neon theme |
@@ -272,7 +282,7 @@ The 🆕 lessons are written as **code files in the repo's house style**: a `/* 
 | TS → JS in browser | `typescript` (`transpileModule`) inside a worker, or Monaco's TS worker | No server needed |
 | Diagrams | Mermaid (lazy) or hand-made SVG components | Event loop and prototype chain visuals |
 | Sound (optional, off by default) | `howler` or plain `Audio` | Correct/wrong/level-up blips |
-| Unit tests | **Vitest** + Testing Library | |
+| Unit tests | **Vitest 5** + Testing Library (jsdom) | Configured in Phase 0 |
 | E2E tests | **Playwright** | |
 | Lint/format | ESLint + Prettier | |
 
@@ -698,6 +708,12 @@ interface QuizQuestion {
 - Fix the content issues from §2 (`callee`, duplicates, folder typo) and normalize section dividers.
 - Scaffold `/web` (Next.js, TS, Tailwind v4, ESLint, Vitest, Playwright). Add `web/.next`, `web/out`, and `web/content/generated` to `.gitignore`.
 - **Done when:** `npm run dev` shows a themed empty shell, and CI runs.
+- **Status: ✅ done.** The shell ships:
+  - Neon dark/light tokens with no-flash theming and a System/Dark/Light toggle.
+  - A navbar, a home page, and a skip link.
+  - `withBase()` for GitHub Pages and `jslearn:` storage keys.
+  - Tests: Vitest (26 tests: token↔CSS sync, WCAG contrast, base path, toggle) and Playwright (4 smoke tests against `out/`).
+  - `.github/workflows/web.yml`: `lint → typecheck → format → unit → build → e2e`, then deploy to Pages on `master`.
 
 ### Phase 1 — Foundation (1–1.5 weeks)
 - Theme tokens, dark/light toggle, layout, navbar, and the XP bar placeholder.

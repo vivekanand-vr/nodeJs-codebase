@@ -2,7 +2,7 @@
 // JavaScript Interview Practice - File 3: Async Programming & Promises
 // =============================================================================
 
-// 1. Promise Resolution Order
+// ─── 1. Promise Resolution Order ───────────────────────────────────────────
 console.log('1');
 Promise.resolve().then(() => console.log('2'));
 console.log('3');
@@ -13,7 +13,7 @@ console.log('6');
 // Explanation: Synchronous code runs first, then microtasks (Promises),
 // then macrotasks (setTimeout). Event loop prioritizes microtask queue.
 
-// 2. Promise Constructor Gotcha
+// ─── 2. Promise Constructor Gotcha ─────────────────────────────────────────
 const promise = new Promise((resolve, reject) => {
   console.log('Promise executor runs immediately');
   resolve('Success');
@@ -24,7 +24,7 @@ promise.then(value => console.log(value));
 // Explanation: Promise executor function runs synchronously during construction.
 // Only .then() callbacks are asynchronous.
 
-// 3. Promise.all vs Promise.allSettled
+// ─── 3. Promise.all vs Promise.allSettled ──────────────────────────────────
 const promises = [
   Promise.resolve('Success 1'),
   Promise.reject('Error 1'),
@@ -45,7 +45,7 @@ Promise.allSettled(promises)
 // Explanation: Promise.all fails fast on first rejection.
 // Promise.allSettled waits for all promises and returns status of each.
 
-// 4. Async/Await Error Handling Trap
+// ─── 4. Async/Await Error Handling Trap ────────────────────────────────────
 async function fetchData() {
   try {
     const result = await fetch('/api/data').catch(err => {
@@ -60,7 +60,7 @@ async function fetchData() {
 // Explanation: .catch() converts rejected promise to resolved promise.
 // Use try-catch OR .catch(), not both, to avoid confusion.
 
-// 5. Promise Chain vs Nested Promises
+// ─── 5. Promise Chain vs Nested Promises ───────────────────────────────────
 // Nested (bad)
 function badChaining() {
   return fetch('/api/user')
@@ -90,7 +90,7 @@ async function bestApproach() {
 // Explanation: Avoid nested promises (callback hell). Use flat chains or async/await.
 // Async/await makes code more readable and easier to debug.
 
-// 6. Race Condition with Multiple Async Operations
+// ─── 6. Race Condition with Multiple Async Operations ──────────────────────
 let counter = 0;
 async function incrementCounter() {
   const current = counter;
@@ -103,7 +103,7 @@ Promise.all([incrementCounter(), incrementCounter(), incrementCounter()])
 // Explanation: Race condition occurs when multiple async operations modify shared state.
 // The order of completion affects the final result.
 
-// 7. Promise Memory Leak with Unhandled Rejections
+// ─── 7. Promise Memory Leak with Unhandled Rejections ──────────────────────
 function createMemoryLeak() {
   const largeData = new Array(1000000).fill('data');
   
@@ -123,7 +123,7 @@ createMemoryLeak(); // No .catch() - unhandled rejection keeps largeData in memo
 // Explanation: Unhandled promise rejections can prevent garbage collection
 // of variables in the promise scope.
 
-// 8. Async Function Return Value Confusion
+// ─── 8. Async Function Return Value Confusion ──────────────────────────────
 async function getValue() {
   return 42; // Actually returns Promise.resolve(42)
 }
@@ -138,7 +138,7 @@ console.log(await getPromise()); // 42 (automatically unwrapped)
 // Explanation: Async functions always return promises. Returning a promise
 // from async function wraps it in another promise (but await unwraps it).
 
-// 9. setTimeout vs setImmediate vs process.nextTick (Node.js)
+// ─── 9. setTimeout vs setImmediate vs process.nextTick (Node.js) ───────────
 console.log('start');
 
 setTimeout(() => console.log('setTimeout'), 0);
@@ -152,7 +152,7 @@ console.log('end');
 // Explanation: Event loop phases: nextTick > Promises > setTimeout > setImmediate.
 // process.nextTick has highest priority in microtask queue.
 
-// 10. Throttling with Promises
+// ─── 10. Throttling with Promises ──────────────────────────────────────────
 function throttlePromise(fn, delay) {
   let lastCall = 0;
   let timeoutId;

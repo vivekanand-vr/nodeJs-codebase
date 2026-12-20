@@ -41,9 +41,7 @@
  *    function overloads.
  * =================================================================== */
 
-/*
- * 1. Basic Class Definition
- */
+// ─── 1. Basic Class Definition ─────────────────────────────────────────────
 
 class Person {
   // Property declarations with types

@@ -46,7 +46,7 @@ function debounce(fn, wait) {
   };
 }
 
-// ─── 2. FULL DEBOUNCE: leading / trailing / cancel / flush ──
+// ─── 2. FULL DEBOUNCE: leading / trailing / cancel / flush ───
 
 function debounceAdvanced(fn, wait, { leading = false, trailing = true } = {}) {
   let timer = null;

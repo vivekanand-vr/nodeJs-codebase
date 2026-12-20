@@ -51,9 +51,7 @@
  * ============================================================
  */
 
-// -----------------------------
-// Example 1: Simple Generator
-// -----------------------------
+// ─── 1. Simple Generator ───────────────────────────────────────────────────
 function* simpleGenerator() {
   yield 1;
   yield 2;
@@ -68,9 +66,7 @@ console.log(gen1.next()); // { value: 2, done: false }
 console.log(gen1.next()); // { value: 3, done: false }
 console.log(gen1.next()); // { value: undefined, done: true }
 
-// -----------------------------
-// Example 2: Using Generator in a Loop
-// -----------------------------
+// ─── 2. Using Generator in a Loop ──────────────────────────────────────────
 function* loopGenerator() {
   for (let i = 0; i < 3; i++) {
     yield i;
@@ -82,9 +78,7 @@ for (const val of loopGenerator()) {
   console.log(val); // 0, 1, 2
 }
 
-// -----------------------------
-// Example 3: Passing Values into Generator
-// -----------------------------
+// ─── 3. Passing Values into Generator ──────────────────────────────────────
 function* bidirectionalGenerator() {
   const x = yield "First yield";
   const y = yield "Second yield";
@@ -98,9 +92,7 @@ console.log(gen2.next());         // { value: 'First yield', done: false }
 console.log(gen2.next(10));       // { value: 'Second yield', done: false }
 console.log(gen2.next(20));       // { value: 30, done: true }
 
-// -----------------------------
-// Example 4: Infinite Generator
-// -----------------------------
+// ─── 4. Infinite Generator ─────────────────────────────────────────────────
 function* infiniteCounter() {
   let count = 0;
   while (true) {
@@ -117,9 +109,7 @@ console.log(gen3.next()); // { value: 2, done: false }
 // Can continue infinitely...
 
 
-// -----------------------------
-// Example 5: Generator with Console logs
-// -----------------------------
+// ─── 5. Generator with Console logs ────────────────────────────────────────
 
 function* testGen() {
   console.log("Before first yield");

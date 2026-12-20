@@ -122,6 +122,11 @@ console.log(!false || true);       // Output: true  — (!false)=true, true || t
 console.log(!(5 > 10));            // Output: true  — (5>10)=false, !false=true
 console.log(!null && !!"valid");   // Output: true  — (!null)=true, (!!"valid")=true
 
+// || and && use ToBoolean to DECIDE, but return one of the ORIGINAL operands (not a boolean)
+console.log(0 || "Fallback value");        // Output: Fallback value  — 0 is falsy → right operand
+console.log(null && "Won't be reached");   // Output: null            — short-circuits on the falsy left operand
+console.log("Truthy" && "Next value");     // Output: Next value      — both truthy → last operand
+
 // ─── 7. THE [] == false PARADOX ─────────────────────────────────
 
 console.log("\n7. The [] == false Paradox:");
@@ -199,62 +204,3 @@ console.log(truthy); // Output: [1, "hi", true, []]  ← only truthy values rema
  *     it stops when it hits 0 (falsy). A classic pattern.
  * ============================================================
  */
-
-// 3. Implicit ToBoolean in Conditional Statements
-console.log("\n3. Implicit ToBoolean in Conditional Statements:");
-
-if (1) {
-  console.log("1 is truthy!"); // This block executes
-}
-
-if ("") {
-  console.log("This won't execute!"); // This block won't execute
-} else {
-  console.log("Empty strings are falsy!"); // This block executes
-}
-
-if ([]) {
-  console.log("Empty arrays are truthy!"); // This block executes
-}
-
-if ({}) {
-  console.log("Empty objects are truthy!"); // This block executes
-}
-
-// 4. Logical Operators and ToBoolean
-console.log("\n4. Logical Operators and ToBoolean:");
-console.log(0 || "Fallback value"); // Output: "Fallback value" (0 is falsy)
-console.log(null && "Won't execute"); // Output: null (short-circuit on falsy)
-console.log("Truthy" || "Won't execute"); // Output: "Truthy" (short-circuit on truthy)
-console.log("Truthy" && "Next value"); // Output: "Next value" (both truthy)
-
-// 5. Common Real-World Examples
-console.log("\n5. Common Real-World Examples:");
-
-// Checking if a variable is defined
-let variable = null;
-if (variable) {
-  console.log("Variable is defined and truthy.");
-} else {
-  console.log("Variable is either undefined, null, or falsy."); // Executes
-}
-
-// Defaulting to a fallback value
-let userInput2 = ""; // Simulate user input
-let value = userInput2 || "Default Value"; // Fallback if input is empty
-console.log("Value:", value); // Output: "Default Value"
-
-// Using logical NOT (!) for inversion
-let isAvailable = false;
-console.log("Available:", !isAvailable); // Output: true
-
-// Double NOT (!!) to explicitly convert to Boolean
-console.log("Explicit Boolean:", !!"Non-empty string"); // true
-console.log("Explicit Boolean:", !!0); // false
-
-// Summary Note
-console.log("\nSummary Note:");
-console.log(
-  "JavaScript uses ToBoolean in conditionals and logical operations. " +
-  "Understanding truthy and falsy values helps avoid unexpected behavior."
-);

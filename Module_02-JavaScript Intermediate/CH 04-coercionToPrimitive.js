@@ -94,7 +94,7 @@ console.log(`${objWithToString}`);           // Output: "MyValue"
 // In numeric context: valueOf tried first → {} (non-primitive), then toString → "MyValue" → NaN
 console.log(objWithToString - 0);            // Output: NaN  — "MyValue" is not a number
 
-// ─── 4. valueOf() TAKES PRECEDENCE OVER toString() IN NUMERIC CONTEXT
+// ─── 4. valueOf() TAKES PRECEDENCE OVER toString() IN NUMERIC CONTEXT ──────
 
 console.log("\n4. Both valueOf() and toString() overridden:");
 
