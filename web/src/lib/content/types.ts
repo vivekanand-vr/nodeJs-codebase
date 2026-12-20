@@ -1,0 +1,140 @@
+/**
+ * Shapes shared by the curriculum (content/curriculum.ts), the extractor
+ * (scripts/extract-lessons.ts) and the app. Type-only — safe for Node type stripping.
+ */
+
+export type Level = "beginner" | "intermediate" | "advanced";
+export type Runtime = "js" | "ts" | "node" | "dom";
+export type Language = "js" | "ts" | "tsx" | "json";
+
+/* ── Curriculum (hand-written) ─────────────────────────────────────────────── */
+
+/** A slice of another file shown under a lesson as "Interview gotchas". */
+export interface ExtraSource {
+  file: string; // repo-relative
+  sections?: number[]; // omit = all sections
+}
+
+export interface CurriculumLesson {
+  /** repo-relative path to the lesson file (kind "file") */
+  source?: string;
+  /** kind "project": several files rendered as a walkthrough */
+  project?: { root: string; files: string[]; title: string; summary: string };
+  /** override the slug derived from the filename */
+  slug?: string;
+  /** override the title parsed from the file header */
+  title?: string;
+  runtime?: Runtime;
+  extras?: ExtraSource[];
+}
+
+export interface CurriculumModule {
+  id: string;
+  title: string;
+  summary: string;
+  lessons: CurriculumLesson[];
+}
+
+export interface CurriculumTrack {
+  id: string;
+  title: string;
+  level: Level;
+  summary: string;
+  /** track ids that should be completed first (soft lock, Phase 3) */
+  prereqs: string[];
+  modules: CurriculumModule[];
+}
+
+/* ── Parsed theory (header / conclusion comments) ─────────────────────────── */
+
+export type TheoryChunk =
+  | { type: "p"; text: string }
+  | { type: "list"; ordered: boolean; items: { text: string; sub: string[] }[] }
+  | { type: "table"; text: string }
+  | { type: "pre"; text: string };
+
+export interface TheoryBlock {
+  heading: string | null;
+  chunks: TheoryChunk[];
+}
+
+export interface ParsedSection {
+  n: number;
+  title: string;
+  code: string;
+}
+
+export interface ParsedFile {
+  chapter: string | null; // "CH 01"
+  title: string | null;
+  theory: TheoryBlock[];
+  /** code before the first numbered section (imports, setup) */
+  preamble: string;
+  sections: ParsedSection[];
+  conclusion: TheoryBlock[];
+  outputComments: number;
+}
+
+/* ── Generated output (content/generated) ─────────────────────────────────── */
+
+export interface LessonMeta {
+  key: string; // `${moduleId}/${slug}` — globally unique, used for progress later
+  slug: string;
+  moduleId: string;
+  trackId: string;
+  title: string;
+  chapter: string | null;
+  runtime: Runtime;
+  language: Language;
+  sourcePath: string;
+  sectionCount: number;
+  outputComments: number;
+  lines: number;
+}
+
+export interface LessonExtra {
+  sourcePath: string;
+  title: string;
+  language: Language;
+  sections: ParsedSection[];
+}
+
+export interface ProjectFile {
+  path: string; // relative to the project root
+  language: Language;
+  code: string;
+}
+
+export interface LessonDoc extends LessonMeta {
+  theory: TheoryBlock[];
+  preamble: string;
+  sections: ParsedSection[];
+  conclusion: TheoryBlock[];
+  extras: LessonExtra[];
+  project: { root: string; summary: string; files: ProjectFile[] } | null;
+}
+
+export interface ModuleMeta {
+  id: string;
+  number: string; // "1.1"
+  title: string;
+  summary: string;
+  trackId: string;
+  lessons: LessonMeta[];
+}
+
+export interface TrackMeta {
+  id: string;
+  number: number;
+  title: string;
+  level: Level;
+  summary: string;
+  prereqs: string[];
+  modules: ModuleMeta[];
+}
+
+export interface CourseIndex {
+  generatedAt: string;
+  totals: { tracks: number; modules: number; lessons: number; sections: number; outputComments: number };
+  tracks: TrackMeta[];
+}

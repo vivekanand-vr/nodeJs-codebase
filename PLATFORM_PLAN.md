@@ -721,6 +721,13 @@ interface QuizQuestion {
 - `extract-lessons.ts` working for all 3 divider styles. All 📄 lessons render theory and snippets.
 - Course map, module page, and lesson page (read-only).
 - **Done when:** all about 60 existing lessons are browsable with highlighted code in both themes.
+- **Status: ✅ done.** What ships:
+  - **Content pipeline.** `web/content/curriculum.ts` maps every lesson file to 6 tracks and 44 modules. All 138 lessons are real files, so none are stubbed. A new module, **3.11 Interview Gotchas**, holds the 5 snippet files. Snippet sections are also attached to the lessons they reinforce as "Interview gotchas" extras.
+  - **Extractor.** `web/scripts/extract-lessons.ts` runs on Node's built-in type stripping (no build step) through `predev` and `prebuild`. It writes `content/generated/course.json` plus one JSON file per lesson. The run fails on a missing file, a duplicate slug or a missing extra section, and it warns about orphan `CH` files. Lesson keys use the form `<moduleId>/<slug>`, which is the key progress tracking will use.
+  - **Parser.** `web/src/lib/content/parse-lesson.ts` turns header comments into structured theory: headings, paragraphs, nested lists, box tables and diagrams. It also handles numbered sections (including indented ones), the preamble, the conclusion and `// Output` counts.
+  - **Pages.** `/learn/` is the course map. `/learn/<module>/` is the module page. `/learn/<module>/<lesson>/` is the lesson page: theory, setup, numbered code sections, takeaways, extras, prev/next and an "On this page" sidebar. Project lessons such as the Express TS template list every file.
+  - **Highlighting.** Shiki (build time) uses dual themes, github-light and github-dark, switched with CSS variables, so no JS ships for highlighting. A custom neon Shiki theme is a later polish item.
+  - **Tests.** Vitest now has 315 tests. They cover the parser fixtures and run the real parser over every curriculum file (sequential sections, files exist, unique slugs). Playwright has 8 tests: navigation, highlight colors changing with the theme, the project lesson, and all 138 lesson URLs returning highlighted HTML.
 
 ### Phase 2 — Sandbox & Editor (1.5 weeks)
 - Worker runner, console capture, Node-style formatter, timeout kill, async completion.

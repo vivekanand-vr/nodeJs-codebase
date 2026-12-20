@@ -1,0 +1,186 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CodeBlock } from "@/components/lesson/CodeBlock";
+import { Theory } from "@/components/lesson/Theory";
+import { Breadcrumbs, Chip, RuntimeBadge } from "@/components/ui/Badges";
+import {
+  allLessons,
+  getAdjacentLessons,
+  getLesson,
+  getModule,
+  getTrack,
+  lessonHref,
+  moduleHref,
+} from "@/lib/content/course";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return allLessons().map((l) => ({ moduleId: l.moduleId, lessonId: l.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/learn/[moduleId]/[lessonId]">): Promise<Metadata> {
+  const { moduleId, lessonId } = await params;
+  const lesson = getLesson(moduleId, lessonId);
+  return lesson ? { title: lesson.title, description: `${getModule(moduleId)?.title} · ${lesson.title}` } : {};
+}
+
+const sectionId = (n: number) => `s-${n}`;
+
+export default async function LessonPage({ params }: PageProps<"/learn/[moduleId]/[lessonId]">) {
+  const { moduleId, lessonId } = await params;
+  const lesson = getLesson(moduleId, lessonId);
+  if (!lesson) notFound();
+  const mod = getModule(moduleId)!;
+  const track = getTrack(lesson.trackId)!;
+  const { prev, next } = getAdjacentLessons(lesson.key);
+
+  const toc = [
+    ...(lesson.theory.length ? [{ id: "theory", label: "Theory" }] : []),
+    ...(lesson.project ? lesson.project.files.map((f, i) => ({ id: `f-${i}`, label: f.path })) : []),
+    ...lesson.sections.map((s) => ({ id: sectionId(s.n), label: `${s.n}. ${s.title}` })),
+    ...(lesson.conclusion.length ? [{ id: "takeaways", label: "Key takeaways" }] : []),
+    ...(lesson.extras.length ? [{ id: "gotchas", label: "Interview gotchas" }] : []),
+  ];
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <article className="flex min-w-0 flex-col gap-10">
+        <header className="flex flex-col gap-4">
+          <Breadcrumbs
+            items={[
+              { label: "Learn", href: "/learn/" },
+              { label: `${mod.number} ${mod.title}`, href: moduleHref(mod.id) },
+              { label: lesson.title },
+            ]}
+          />
+          <span className="font-mono text-sm text-accent-text">{track.title}</span>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{lesson.title}</h1>
+          <div className="flex flex-wrap gap-2">
+            {lesson.chapter && <Chip>{lesson.chapter}</Chip>}
+            <RuntimeBadge runtime={lesson.runtime} />
+            <Chip>
+              {lesson.sectionCount} {lesson.project ? "files" : "sections"}
+            </Chip>
+            <Chip>{lesson.lines} lines</Chip>
+          </div>
+          <p className="font-mono text-xs text-muted">
+            Source: <span className="break-all">{lesson.sourcePath}</span>
+          </p>
+        </header>
+
+        {lesson.theory.length > 0 && (
+          <section
+            id="theory"
+            aria-labelledby="theory-h"
+            className="scroll-mt-20 rounded-2xl border border-border bg-surface p-6"
+          >
+            <h2 id="theory-h" className="mb-5 text-xl font-semibold">
+              Theory
+            </h2>
+            <Theory blocks={lesson.theory} />
+          </section>
+        )}
+
+        {lesson.project && (
+          <section aria-label="Project files" className="flex flex-col gap-6">
+            <p className="max-w-3xl leading-7 text-muted">{lesson.project.summary}</p>
+            {lesson.project.files.map((file, i) => (
+              <div key={file.path} id={`f-${i}`} className="scroll-mt-20">
+                <CodeBlock code={file.code} language={file.language} label={file.path} />
+              </div>
+            ))}
+          </section>
+        )}
+
+        {lesson.preamble && <CodeBlock code={lesson.preamble} language={lesson.language} label="Setup" />}
+
+        {lesson.sections.map((section) => (
+          <section key={section.n} id={sectionId(section.n)} className="flex scroll-mt-20 flex-col gap-3">
+            <h2 className="flex items-baseline gap-3 text-xl font-semibold">
+              <span className="font-mono text-base text-accent-text">{String(section.n).padStart(2, "0")}</span>
+              {section.title}
+            </h2>
+            <CodeBlock code={section.code} language={lesson.language} />
+          </section>
+        ))}
+
+        {lesson.conclusion.length > 0 && (
+          <section
+            id="takeaways"
+            aria-labelledby="takeaways-h"
+            className="scroll-mt-20 rounded-2xl border border-accent/40 bg-surface p-6 shadow-glow"
+          >
+            <h2 id="takeaways-h" className="mb-5 text-xl font-semibold">
+              Key takeaways
+            </h2>
+            <Theory blocks={lesson.conclusion} />
+          </section>
+        )}
+
+        {lesson.extras.length > 0 && (
+          <section id="gotchas" aria-labelledby="gotchas-h" className="flex scroll-mt-20 flex-col gap-4">
+            <h2 id="gotchas-h" className="text-xl font-semibold">
+              Interview gotchas
+            </h2>
+            {lesson.extras.flatMap((extra) =>
+              extra.sections.map((s) => (
+                <CodeBlock
+                  key={`${extra.sourcePath}-${s.n}`}
+                  code={s.code}
+                  language={extra.language}
+                  label={`${extra.title} · ${s.title}`}
+                />
+              )),
+            )}
+          </section>
+        )}
+
+        <nav aria-label="Lessons" className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
+          {prev ? (
+            <Link
+              href={lessonHref(prev)}
+              className="flex flex-col rounded-xl border border-border bg-surface p-4 hover:border-accent"
+            >
+              <span className="text-xs text-muted">← Previous</span>
+              <span className="font-medium">{prev.title}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Link
+              href={lessonHref(next)}
+              className="flex flex-col rounded-xl border border-border bg-surface p-4 text-right hover:border-accent"
+            >
+              <span className="text-xs text-muted">Next →</span>
+              <span className="font-medium">{next.title}</span>
+            </Link>
+          )}
+        </nav>
+      </article>
+
+      <aside className="hidden lg:block">
+        <nav
+          aria-label="On this page"
+          className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col gap-2 overflow-y-auto"
+        >
+          <h2 className="font-mono text-xs uppercase tracking-wider text-muted">On this page</h2>
+          <ol className="flex flex-col gap-1 border-l border-border text-sm">
+            {toc.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  className="-ml-px block border-l border-transparent py-1 pl-3 break-words text-muted hover:border-accent hover:text-text [overflow-wrap:anywhere]"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
+    </div>
+  );
+}
