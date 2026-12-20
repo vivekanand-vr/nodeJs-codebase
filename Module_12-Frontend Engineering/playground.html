@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Frontend Lessons Playground</title>
+    <!--
+      HOW TO USE
+      Browsers block scripts loaded from file:// in some cases, so serve this folder:
+        npx serve "Module_12-Frontend Engineering"      (or: python -m http.server)
+      Then open http://localhost:3000/playground.html and pick a lesson.
+      Lesson output is mirrored below AND in DevTools → Console.
+    -->
+    <style>
+      :root { color-scheme: dark; --accent: #e6ff00; --bg: #0a0a0b; --surface: #141416; --text: #f2f2f0; }
+      body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+      header { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #2a2a30; }
+      header h1 { font-size: 16px; margin: 0; color: var(--accent); }
+      select, button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #2a2a30; background: var(--surface); color: var(--text); }
+      button { border-color: var(--accent); color: var(--accent); cursor: pointer; }
+      main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; }
+      section { background: var(--surface); border: 1px solid #2a2a30; border-radius: 10px; padding: 12px; min-height: 60vh; overflow: auto; }
+      h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: #a1a19a; margin: 0 0 8px; }
+      #console div { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; border-bottom: 1px dashed #26262e; padding: 2px 0; }
+      #console .warn { color: #ffd166; } #console .error { color: #ff4d6d; }
+      #app { color: var(--text); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Frontend Lessons</h1>
+      <select id="lesson">
+        <option>CH 01-domManipulation.js</option>
+        <option>CH 02-eventsPropagationAndDelegation.js</option>
+        <option>CH 03-customEventsAndEventTarget.js</option>
+        <option>CH 04-fetchAndAbortController.js</option>
+        <option>CH 05-browserStorageAndIndexedDB.js</option>
+        <option>CH 06-observers.js</option>
+        <option>CH 07-webWorkers.js</option>
+        <option>CH 08-renderingPipeline.js</option>
+        <option>CH 09-requestAnimationFrameAndLayoutThrashing.js</option>
+        <option>CH 10-coreWebVitalsAndPerformance.js</option>
+        <option>CH 11-xssCsrfAndCsp.js</option>
+        <option>CH 12-cookiesAndCors.js</option>
+        <option>CH 13-referentialEqualityAndImmutability.js</option>
+        <option>CH 14-staleClosuresAndHooksMentalModel.js</option>
+        <option>CH 16-bundlersAndTooling.js</option>
+        <option>CH 17-accessibilityEssentials.js</option>
+      </select>
+      <button id="run">▶ Run</button>
+    </header>
+    <main>
+      <section><h2>Sandbox (#app)</h2><div id="app"></div></section>
+      <section><h2>Console</h2><div id="console"></div></section>
+    </main>
+    <script>
+      const out = document.getElementById("console");
+      const fmt = (v) => (typeof v === "string" ? v : (() => { try { return JSON.stringify(v); } catch { return String(v); } })());
+      for (const level of ["log", "info", "warn", "error"]) {
+        const original = console[level].bind(console);
+        console[level] = (...args) => {
+          original(...args);
+          const line = document.createElement("div");
+          line.className = level;
+          line.textContent = args.map(fmt).join(" ");
+          out.append(line);
+        };
+      }
+      document.getElementById("run").addEventListener("click", () => {
+        out.replaceChildren();
+        document.getElementById("app").replaceChildren();
+        const s = document.createElement("script");
+        s.type = "module"; // module scope per run → re-running lessons never clashes on `const` names
+        s.src = encodeURI(document.getElementById("lesson").value) + "?t=" + Date.now();
+        document.body.append(s);
+      });
+    </script>
+  </body>
+</html>
