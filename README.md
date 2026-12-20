@@ -40,6 +40,20 @@ Detailed notes for each module are available in my Notion workspace. Click the b
                                            structured error handling, graceful shutdown)
 📂 Module_05-TypeScript Basics/  — Types, unions, arrays, interfaces, functions, enums
 📂 Module_06-TypeScript Intermediate/ — Narrowing, never/unknown, classes, objects, mapped types
+📂 Module_07-JavaScript Essentials/  — Strict mode & ASI, numbers, strings, arrays, objects,
+                                        destructuring, errors, JSON, dates & Intl, regex
+📂 Module_08-JavaScript Objects and Prototypes/ — this, call/apply/bind, prototypes, classes,
+                                        descriptors, Map/Set, Symbols, copying, ESM vs CommonJS
+📂 Module_09-JavaScript Advanced Patterns/ — Promise combinators, event loop, async patterns,
+                                        Proxy/Reflect, FP, design patterns, memory, polyfills
+📂 Module_10-TypeScript Advanced/    — Generics, conditional/mapped types, utility types,
+                                        branded types, .d.ts, tsconfig, decorators, type challenges
+📂 Module_11-Node.js Backend/        — Event loop phases, streams, Buffer, HTTP, JWT, hashing,
+                                        OWASP, databases, caching/queues, testing, workers, observability
+📂 Module_12-Frontend Engineering/   — DOM & events, fetch, storage, observers, workers, rendering,
+                                        Web Vitals, XSS/CSP, CORS, React mental models, bundlers, a11y
+                                        (open playground.html via `npx serve` to run lessons in a browser)
+📄 PLATFORM_PLAN.md                  — Plan for the interactive learning platform (/web)
 ```
 
 ---
