@@ -1,0 +1,4 @@
+{
+  "appName": "learning-platform",
+  "features": ["lessons", "quiz", "guess-the-output"]
+}
