@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { challengesFor } from "../../../../../content/challenges";
+import { ChallengeList } from "@/components/lesson/ChallengeList";
 import { CodeBlock } from "@/components/lesson/CodeBlock";
+import { SnippetRunner } from "@/components/lesson/SnippetRunner";
 import { Theory } from "@/components/lesson/Theory";
 import { Breadcrumbs, Chip, RuntimeBadge } from "@/components/ui/Badges";
 import {
@@ -35,12 +38,15 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
   const mod = getModule(moduleId)!;
   const track = getTrack(lesson.trackId)!;
   const { prev, next } = getAdjacentLessons(lesson.key);
+  const challenges = challengesFor(lesson.key);
+  const runLanguage = (l: string) => (l === "js" ? "js" : "ts");
 
   const toc = [
     ...(lesson.theory.length ? [{ id: "theory", label: "Theory" }] : []),
     ...(lesson.project ? lesson.project.files.map((f, i) => ({ id: `f-${i}`, label: f.path })) : []),
     ...lesson.sections.map((s) => ({ id: sectionId(s.n), label: `${s.n}. ${s.title}` })),
     ...(lesson.conclusion.length ? [{ id: "takeaways", label: "Key takeaways" }] : []),
+    ...(challenges.length ? [{ id: "challenges", label: "Challenges" }] : []),
     ...(lesson.extras.length ? [{ id: "gotchas", label: "Interview gotchas" }] : []),
   ];
 
@@ -102,7 +108,17 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
               <span className="font-mono text-base text-accent-text">{String(section.n).padStart(2, "0")}</span>
               {section.title}
             </h2>
-            <CodeBlock code={section.code} language={lesson.language} />
+            <CodeBlock code={section.code} language={lesson.language}>
+              <SnippetRunner
+                id={`${lesson.key}#${section.n}`}
+                title={`${section.n}. ${section.title}`}
+                context={lesson.title}
+                language={runLanguage(lesson.language)}
+                run={section.run}
+                viewOnly={section.viewOnly}
+                expected={section.expected}
+              />
+            </CodeBlock>
           </section>
         ))}
 
@@ -119,6 +135,18 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
           </section>
         )}
 
+        {challenges.length > 0 && (
+          <section id="challenges" aria-labelledby="challenges-h" className="flex scroll-mt-20 flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h2 id="challenges-h" className="text-xl font-semibold">
+                Challenges
+              </h2>
+              <p className="text-sm text-muted">Solve them in the editor — tests run right in your browser.</p>
+            </div>
+            <ChallengeList lessonKey={lesson.key} lessonTitle={lesson.title} challenges={challenges} />
+          </section>
+        )}
+
         {lesson.extras.length > 0 && (
           <section id="gotchas" aria-labelledby="gotchas-h" className="flex scroll-mt-20 flex-col gap-4">
             <h2 id="gotchas-h" className="text-xl font-semibold">
@@ -131,7 +159,17 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
                   code={s.code}
                   language={extra.language}
                   label={`${extra.title} · ${s.title}`}
-                />
+                >
+                  <SnippetRunner
+                    id={`${extra.sourcePath}#${s.n}`}
+                    title={s.title}
+                    context={extra.title}
+                    language={runLanguage(extra.language)}
+                    run={s.run}
+                    viewOnly={s.viewOnly}
+                    expected={s.expected}
+                  />
+                </CodeBlock>
               )),
             )}
           </section>

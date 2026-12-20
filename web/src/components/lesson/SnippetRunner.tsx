@@ -1,0 +1,88 @@
+"use client";
+
+import type { SectionRun, ViewOnlyReason } from "@/lib/content/types";
+import { useDock } from "@/lib/editor/store";
+import { describeLine, editorCode } from "@/lib/sandbox/program";
+import { useRun } from "@/lib/sandbox/use-run";
+import { ConsoleLines, ErrorBox, ExpectedOutput } from "@/components/sandbox/RunOutput";
+
+const VIEW_ONLY: Record<ViewOnlyReason, string> = {
+  node: "Uses Node.js APIs — run it locally with Node.",
+  dom: "Needs a browser page (DOM) — read-only for now.",
+  react: "React/JSX example — read-only.",
+  "ts-compiler": "Needs the full TypeScript compiler (decorators/namespaces) — run it with tsx or ts-node.",
+  module: "Imports other files — run it locally.",
+};
+
+interface Props {
+  /** draft id, e.g. "promises/promise-combinators#3" */
+  id: string;
+  title: string;
+  context: string;
+  language: "js" | "ts";
+  run: SectionRun | null;
+  viewOnly: ViewOnlyReason | null;
+  expected: string[];
+}
+
+const button =
+  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-accent-text disabled:opacity-50";
+
+export function SnippetRunner({ id, title, context, language, run: program, viewOnly, expected }: Props) {
+  const { state, run, stop } = useRun();
+  const openDoc = useDock((s) => s.openDoc);
+
+  if (!program) {
+    return (
+      <p className="border-t border-border bg-surface-2 px-4 py-2 text-xs text-muted">
+        <span aria-hidden="true">▷ </span>
+        {VIEW_ONLY[viewOnly ?? "node"]}
+      </p>
+    );
+  }
+
+  const running = state.phase === "running";
+  const started = state.phase !== "idle";
+  return (
+    <div className="border-t border-border bg-surface-2">
+      <div className="flex flex-wrap items-center gap-2 px-3 py-1.5">
+        {running ? (
+          <button type="button" onClick={stop} className={`${button} bg-danger/15 text-danger hover:bg-danger/25`}>
+            ■ Stop
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => run({ code: program.program, language, mutedLines: program.muted })}
+            className={`${button} bg-accent text-accent-contrast hover:brightness-95`}
+            aria-label={`Run: ${title}`}
+          >
+            ▶ Run
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => openDoc({ id, title, context, language, initialCode: editorCode(program), expected })}
+          className={`${button} text-muted hover:bg-surface hover:text-text`}
+        >
+          ✎ Open in editor
+        </button>
+        {program.deps.length > 0 && (
+          <span className="text-xs text-muted">
+            uses code from section{program.deps.length > 1 ? "s" : ""} {program.deps.join(", ")}
+          </span>
+        )}
+        {state.ms !== null && !running && (
+          <span className="ml-auto font-mono text-xs text-muted">{Math.round(state.ms)} ms</span>
+        )}
+      </div>
+      {started && (
+        <div className="border-t border-border bg-bg" aria-live="polite">
+          <ConsoleLines lines={state.lines} phase={state.phase} />
+          {state.error && <ErrorBox error={state.error} where={describeLine(program, state.error.line)} />}
+          {!running && <ExpectedOutput expected={expected} lines={state.lines} />}
+        </div>
+      )}
+    </div>
+  );
+}

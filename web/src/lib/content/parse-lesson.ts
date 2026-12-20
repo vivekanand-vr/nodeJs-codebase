@@ -11,7 +11,7 @@
  */
 import type { ParsedFile, ParsedSection, TheoryBlock, TheoryChunk } from "./types.ts";
 
-const SECTION_RE = /^[ \t]*\/\/ ─── (\d+)\. (.*?)[ \t]*─+[ \t]*$/;
+export const SECTION_RE = /^[ \t]*\/\/ ─── (\d+)\. (.*?)[ \t]*─+[ \t]*$/;
 const RULE_RE = /^[=─━\-_~*]{4,}$/;
 const TABLE_RE = /^[┌│├└╔║╠╚╭╰┬┴┼|]/;
 const LIST_RE = /^([ \t]*)([-•*]|->|→|\d+[.)])[ \t]+(.*)$/;
@@ -236,6 +236,34 @@ function parseTitle(line: string): { chapter: string | null; title: string } {
 
 /* ── main entry ─────────────────────────────────────────────────────────────── */
 
+const OUTPUT_RE = /\/\/\s*Output\s*:\s*(.*)$/;
+
+/**
+ * The `// Output: …` comments of a section, in order. `// Output:` alone takes the following
+ * `//` comment lines as a multi-line output.
+ */
+export function expectedOutputs(code: string): string[] {
+  const out: string[] = [];
+  const lines = code.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(OUTPUT_RE);
+    if (!m) continue;
+    if (m[1].trim()) {
+      out.push(m[1].trim());
+      continue;
+    }
+    while (i + 1 < lines.length && /^\s*\/\/\s?\S/.test(lines[i + 1]) && !OUTPUT_RE.test(lines[i + 1])) {
+      out.push(lines[++i].replace(/^\s*\/\/\s?/, "").trimEnd());
+    }
+  }
+  return out;
+}
+
+function toSection(s: { n: number; title: string; lines: string[] }): ParsedSection {
+  const code = dedent(s.lines.join("\n"));
+  return { n: s.n, title: s.title, code, expected: expectedOutputs(code) };
+}
+
 export function parseLessonSource(source: string): ParsedFile {
   let code = source.replace(/\r\n?/g, "\n").replace(/^#!.*\n/, "");
   const outputComments = (code.match(/\/\/\s*Output\b/g) ?? []).length;
@@ -280,12 +308,12 @@ export function parseLessonSource(source: string): ParsedFile {
   for (const line of lines) {
     const m = line.match(SECTION_RE);
     if (m) {
-      if (current) sections.push({ n: current.n, title: current.title, code: dedent(current.lines.join("\n")) });
+      if (current) sections.push(toSection(current));
       current = { n: Number(m[1]), title: prettyTitle(m[2]), lines: [] };
     } else if (current) current.lines.push(line);
     else preambleLines.push(line);
   }
-  if (current) sections.push({ n: current.n, title: current.title, code: dedent(current.lines.join("\n")) });
+  if (current) sections.push(toSection(current));
 
   return {
     chapter,

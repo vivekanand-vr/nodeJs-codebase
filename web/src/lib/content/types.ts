@@ -62,6 +62,29 @@ export interface ParsedSection {
   n: number;
   title: string;
   code: string;
+  /** `// Output: …` comments, in order */
+  expected: string[];
+}
+
+/** Why a section can't run in the browser sandbox. */
+export type ViewOnlyReason = "node" | "dom" | "react" | "ts-compiler" | "module";
+
+/** A self-contained program for one section (see src/lib/content/runnable.ts). */
+export interface SectionRun {
+  /** The lesson file with unrelated code blanked out; line numbers equal file line numbers. */
+  program: string;
+  /** 1-based program lines of the snippet's first and last displayed line */
+  start: number;
+  end: number;
+  /** program lines whose console output is hidden (setup, dependencies) */
+  muted: [number, number][];
+  /** earlier sections this one borrows declarations from */
+  deps: number[];
+}
+
+export interface LessonSection extends ParsedSection {
+  run: SectionRun | null;
+  viewOnly: ViewOnlyReason | null;
 }
 
 export interface ParsedFile {
@@ -96,7 +119,7 @@ export interface LessonExtra {
   sourcePath: string;
   title: string;
   language: Language;
-  sections: ParsedSection[];
+  sections: LessonSection[];
 }
 
 export interface ProjectFile {
@@ -108,7 +131,7 @@ export interface ProjectFile {
 export interface LessonDoc extends LessonMeta {
   theory: TheoryBlock[];
   preamble: string;
-  sections: ParsedSection[];
+  sections: LessonSection[];
   conclusion: TheoryBlock[];
   extras: LessonExtra[];
   project: { root: string; summary: string; files: ProjectFile[] } | null;

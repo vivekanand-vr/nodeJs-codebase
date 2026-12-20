@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { EditorDock } from "@/components/editor/EditorDock";
 import { Navbar } from "@/components/layout/Navbar";
 import { site } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme/theme-script";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-border py-6 text-center text-sm text-muted">
           Progress is stored only in this browser. No account, no tracking.
         </footer>
+        <EditorDock />
       </body>
     </html>
   );

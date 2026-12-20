@@ -10,7 +10,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { curriculum } from "../content/curriculum.ts";
-import { parseLessonSource } from "../src/lib/content/parse-lesson.ts";
+import { expectedOutputs, parseLessonSource } from "../src/lib/content/parse-lesson.ts";
+import { buildSectionPrograms } from "../src/lib/content/runnable.ts";
 import type {
   CourseIndex,
   CurriculumLesson,
@@ -18,7 +19,9 @@ import type {
   LessonDoc,
   LessonExtra,
   LessonMeta,
+  LessonSection,
   ModuleMeta,
+  ParsedSection,
   Runtime,
   TrackMeta,
 } from "../src/lib/content/types.ts";
@@ -108,17 +111,31 @@ function buildLesson(lesson: CurriculumLesson, moduleId: string, trackId: string
   const slug = lesson.slug ?? slugFromFile(sourcePath);
 
   // A file without numbered sections (e.g. Module_04 servers) becomes one "Full source" section.
-  const sections =
+  const programs = buildSectionPrograms(raw, language);
+  const withRun = (s: ParsedSection): LessonSection => ({
+    ...s,
+    run: programs.get(s.n)?.run ?? null,
+    viewOnly: programs.get(s.n)?.viewOnly ?? null,
+  });
+  const sections = (
     parsed.sections.length || !parsed.preamble
       ? parsed.sections
-      : [{ n: 1, title: "Full Source", code: parsed.preamble }];
+      : [{ n: 1, title: "Full Source", code: parsed.preamble, expected: expectedOutputs(parsed.preamble) }]
+  ).map(withRun);
   const preamble = parsed.sections.length ? parsed.preamble : "";
 
   const extras: LessonExtra[] = (lesson.extras ?? []).flatMap((extra) => {
     const extraRaw = read(extra.file);
     if (extraRaw == null) return [];
     const p = parseLessonSource(extraRaw);
-    const picked = extra.sections ? p.sections.filter((s) => extra.sections!.includes(s.n)) : p.sections;
+    const extraPrograms = buildSectionPrograms(extraRaw, languageOf(extra.file));
+    const picked = (extra.sections ? p.sections.filter((s) => extra.sections!.includes(s.n)) : p.sections).map(
+      (s): LessonSection => ({
+        ...s,
+        run: extraPrograms.get(s.n)?.run ?? null,
+        viewOnly: extraPrograms.get(s.n)?.viewOnly ?? null,
+      }),
+    );
     if (extra.sections && picked.length !== extra.sections.length)
       errors.push(`${extra.file}: sections ${extra.sections.join(",")} not all found (lesson ${moduleId}/${slug})`);
     return [

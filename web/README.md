@@ -14,6 +14,8 @@ Next.js 16 (App Router) static site, deployed to GitHub Pages. See [`../PLATFORM
 | `npm run preview`                             | Serve `out/` at http://localhost:4173                                                                |
 | `npm run lint` / `typecheck` / `format:check` | Quality gates (same as CI)                                                                           |
 | `npm test`                                    | Vitest unit tests (jsdom)                                                                            |
+| `npm run monaco`                              | Copy Monaco into `public/monaco/` (runs before `dev` and `build`; skipped when up to date)           |
+| `npm run verify:snippets`                     | Run every runnable lesson section in Node workers; `-- --report` lists `// Output` mismatches        |
 | `npm run test:e2e`                            | Playwright against `out/` — run `npm run build` first; first time: `npx playwright install chromium` |
 
 ## Notes
@@ -23,3 +25,7 @@ Next.js 16 (App Router) static site, deployed to GitHub Pages. See [`../PLATFORM
 - **Theme**: `<html data-theme>` is set before first paint by an inline script (`src/lib/theme/theme-script.ts`); tokens live in `globals.css` and `src/lib/theme/tokens.ts` (a test keeps them in sync and checks WCAG contrast).
 - **Storage**: every key is `jslearn:v<schema>:<name>` (`src/lib/site.ts`) so a rename never migrates user data.
 - **Content**: lesson files in the repo root stay the source of truth. `content/curriculum.ts` decides where each one appears (track → module → lesson). `scripts/extract-lessons.ts` parses them with `src/lib/content/parse-lesson.ts` into gitignored JSON, which the pages read at build time via `src/lib/content/course.ts`. Adding a lesson means adding its file and one curriculum entry; `src/lib/content/corpus.test.ts` checks every file parses cleanly.
+- **Sandbox**: `src/lib/sandbox/` runs user code in a fresh Worker per run (`runner.ts` → `sandbox.worker.ts` → `harness.ts`). The same harness runs under Node via `scripts/sandbox/node-runner.ts`, which the unit tests and `verify:snippets` use. Console output goes through `format.ts`, a port of Node's `util.inspect`; keep it byte-identical to Node (`format.test.ts` compares against `node:util`).
+- **Runnable sections**: `src/lib/content/runnable.ts` builds each section's program at extract time and marks Node/DOM/React-only sections as view-only. If a lesson snippet stops running, check `npm run verify:snippets`.
+- **Challenges**: `content/challenges/<moduleId>/<lesson>.ts`, registered in `content/challenges/index.ts`. `src/lib/content/challenges.test.ts` requires each solution to pass and each starter to fail.
+- **Windows builds**: `scripts/fix-export-segments.mjs` runs after `next build` to work around a Next 16 export bug that nests RSC segment files on Windows.

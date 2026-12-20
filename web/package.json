@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "predev": "npm run extract",
-    "build": "next build",
-    "prebuild": "npm run extract",
+    "predev": "npm run extract && npm run monaco",
+    "build": "next build && node scripts/fix-export-segments.mjs",
+    "prebuild": "npm run extract && npm run monaco",
     "extract": "node scripts/extract-lessons.ts",
+    "monaco": "node scripts/copy-monaco.mjs",
     "preview": "node scripts/serve-static.mjs out 4173",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -15,13 +16,18 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verify:snippets": "node scripts/verify-snippets.ts"
   },
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "monaco-editor": "^0.58.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "shiki": "^4.6.1"
+    "shiki": "^4.6.1",
+    "sucrase": "^3.35.1",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

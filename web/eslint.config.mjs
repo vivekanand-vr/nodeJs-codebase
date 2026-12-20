@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/monaco/**", // self-hosted Monaco build (scripts/copy-monaco.mjs)
   ]),
 ]);
 
