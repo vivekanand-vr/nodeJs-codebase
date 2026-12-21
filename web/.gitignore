@@ -48,3 +48,6 @@ next-env.d.ts
 
 # generated lesson content (Phase 1 extractor)
 /content/generated/
+
+# self-hosted Monaco (scripts/copy-monaco.mjs)
+/public/monaco/

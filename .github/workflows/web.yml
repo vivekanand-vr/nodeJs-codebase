@@ -35,6 +35,7 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - run: npm run verify:snippets # runs every runnable lesson section in Node workers (needs extract, done by prebuild)
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - if: failure()
