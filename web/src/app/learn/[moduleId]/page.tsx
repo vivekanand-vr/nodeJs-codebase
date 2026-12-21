@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LessonBadge, TrackProgress } from "@/components/progress/CourseProgress";
 import { Breadcrumbs, Chip, RuntimeBadge } from "@/components/ui/Badges";
 import { allModules, getAdjacentModules, getModule, getTrack, lessonHref, moduleHref } from "@/lib/content/course";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export const dynamicParams = false; // static export: only the modules generated below exist
 
@@ -67,14 +68,16 @@ export default async function ModulePage({ params }: PageProps<"/learn/[moduleId
       <nav aria-label="Modules" className="flex flex-wrap justify-between gap-3 border-t border-border pt-6 text-sm">
         {prev ? (
           <Link href={moduleHref(prev.id)} className="text-muted hover:text-accent-text">
-            ← {prev.number} {prev.title}
+            <ArrowLeft aria-hidden="true" className="mr-1 inline size-3.5 align-[-2px]" />
+            {prev.number} {prev.title}
           </Link>
         ) : (
           <span />
         )}
         {next && (
           <Link href={moduleHref(next.id)} className="text-muted hover:text-accent-text">
-            {next.number} {next.title} →
+            {next.number} {next.title}
+            <ArrowRight aria-hidden="true" className="ml-1 inline size-3.5 align-[-2px]" />
           </Link>
         )}
       </nav>

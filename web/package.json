@@ -17,10 +17,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "verify:snippets": "node scripts/verify-snippets.ts"
+    "verify:snippets": "node scripts/verify-snippets.ts",
+    "verify:questions": "node scripts/verify-questions.ts"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
+    "lucide-react": "^1.94.0",
     "monaco-editor": "^0.58.0",
     "next": "16.5.3",
     "react": "19.3.1",

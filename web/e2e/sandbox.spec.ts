@@ -18,7 +18,7 @@ test("an infinite loop is stopped instead of freezing the page", async ({ page }
   const editor = dock(page);
   await expect(editor).toBeVisible();
   await setCode(page, "while (true) {}");
-  await editor.getByRole("button", { name: /▶ Run/ }).click();
+  await editor.getByRole("button", { name: /^Run/ }).click();
   await expect(editor.getByRole("alert")).toContainText(/infinite loop/, { timeout: 20_000 });
 });
 
@@ -51,7 +51,7 @@ test("the dock can be minimized and restored", async ({ page }) => {
   await page.getByRole("button", { name: "Open in editor" }).first().click();
   await dock(page).getByRole("button", { name: "Minimize editor" }).click();
   await expect(dock(page)).toBeHidden();
-  await page.getByRole("button", { name: /^✎ Editor ·/ }).click();
+  await page.getByRole("button", { name: /^Editor ·/ }).click();
   await expect(dock(page)).toBeVisible();
 });
 

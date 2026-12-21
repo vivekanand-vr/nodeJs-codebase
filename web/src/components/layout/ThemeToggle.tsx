@@ -2,10 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 import { applyThemePreference, type ThemePreference } from "@/lib/theme/theme-script";
+import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 
 const ORDER: ThemePreference[] = ["system", "dark", "light"];
 const LABEL: Record<ThemePreference, string> = { system: "System", dark: "Dark", light: "Light" };
-const ICON: Record<ThemePreference, string> = { system: "◐", dark: "☾", light: "☀" };
+const ICON: Record<ThemePreference, LucideIcon> = { system: Monitor, dark: Moon, light: Sun };
 
 /**
  * The theme lives OUTSIDE React: on <html data-theme-pref> (set before first paint by the
@@ -33,6 +34,7 @@ export function ThemeToggle() {
   const pref = useSyncExternalStore(subscribe, getPreference, getServerPreference);
   const current = pref ?? "system";
   const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
+  const CurrentIcon = ICON[current];
 
   return (
     <button
@@ -42,9 +44,7 @@ export function ThemeToggle() {
       aria-label={`Theme: ${LABEL[current]}. Switch to ${LABEL[next]}`}
       data-testid="theme-toggle"
     >
-      <span aria-hidden="true" className="text-base leading-none">
-        {ICON[current]}
-      </span>
+      <CurrentIcon aria-hidden="true" className="size-4" />
       <span>{LABEL[current]}</span>
     </button>
   );

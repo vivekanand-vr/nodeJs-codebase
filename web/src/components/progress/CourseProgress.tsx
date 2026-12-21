@@ -3,6 +3,8 @@
 import { useHydrated } from "@/lib/editor/use-hydrated";
 import { useProgress } from "@/lib/progress/store";
 import { Stars } from "./LessonProgress";
+import { Check } from "lucide-react";
+import { StarCount } from "@/components/ui/StarCount";
 
 export function useCompletion(keys: string[]) {
   const hydrated = useHydrated();
@@ -54,8 +56,16 @@ export function ModuleProgress({ lessonKeys, title }: { lessonKeys: string[]; ti
         label={`${title}: ${c.completed} of ${c.total} lessons complete`}
       />
       <span className="flex justify-between font-mono text-[11px] text-muted">
-        <span>{c.completed === c.total ? "✓ complete" : `${c.completed}/${c.total} lessons`}</span>
-        {c.stars > 0 && <span className="text-accent-text">★ {c.stars}</span>}
+        <span className="inline-flex items-center gap-1">
+          {c.completed === c.total ? (
+            <>
+              <Check aria-hidden="true" className="size-3" /> complete
+            </>
+          ) : (
+            `${c.completed}/${c.total} lessons`
+          )}
+        </span>
+        {c.stars > 0 && <StarCount stars={c.stars} />}
       </span>
     </span>
   );

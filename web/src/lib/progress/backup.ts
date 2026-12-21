@@ -5,6 +5,7 @@
  * hand-edited file can't leave storage half-written or malformed.
  */
 import { STORAGE_PREFIX, THEME_STORAGE_KEY } from "../site.ts";
+import { normalizeHistory, normalizeStats } from "../guess/records.ts";
 import { normalize, normalizeProfile, SCHEMA_VERSION } from "./schema.ts";
 import { KEYS } from "./storage.ts";
 
@@ -80,10 +81,16 @@ export function parseBackup(text: string): ImportResult {
     });
     entries[KEYS.profile] = JSON.stringify({ state: normalizeProfile(normalized.profile), version: SCHEMA_VERSION });
     entries[KEYS.progress] = JSON.stringify({
-      state: { lessons: normalized.lessons, placements: normalized.placements },
+      state: { lessons: normalized.lessons, placements: normalized.placements, guess: normalized.guess },
       version: SCHEMA_VERSION,
     });
   }
+  const questions = state(KEYS.questions);
+  if (isObj(questions))
+    entries[KEYS.questions] = JSON.stringify({ state: { stats: normalizeStats(questions.stats) }, version: SCHEMA_VERSION }); // prettier-ignore
+  const history = state(KEYS.history);
+  if (isObj(history))
+    entries[KEYS.history] = JSON.stringify({ state: { sessions: normalizeHistory(history.sessions) }, version: SCHEMA_VERSION }); // prettier-ignore
   const drafts = state(KEYS.drafts);
   if (isObj(drafts) && isObj(drafts.drafts)) {
     const clean = Object.fromEntries(Object.entries(drafts.drafts).filter(([, v]) => typeof v === "string"));
@@ -104,13 +111,15 @@ export function parseBackup(text: string): ImportResult {
   return { ok: true, entries, summary: `${p.profile.xp} XP · ${done} lessons completed` };
 }
 
+const PROGRESS_KEYS = [KEYS.profile, KEYS.progress, KEYS.drafts, KEYS.questions, KEYS.history];
+
 /** Replace progress with the backup's (other keys of ours not in the backup are kept). */
 export function applyBackup(entries: Record<string, string>, storage: Storage): void {
-  for (const key of [KEYS.profile, KEYS.progress, KEYS.drafts]) if (!(key in entries)) storage.removeItem(key);
+  for (const key of PROGRESS_KEYS) if (!(key in entries)) storage.removeItem(key);
   for (const [key, value] of Object.entries(entries)) storage.setItem(key, value);
 }
 
-/** Forget all progress and drafts. Theme and editor layout are preferences, so they stay. */
+/** Forget all progress, question stats, history and drafts. Theme and editor layout are preferences, so they stay. */
 export function resetProgress(storage: Storage): void {
-  for (const key of [KEYS.profile, KEYS.progress, KEYS.drafts]) storage.removeItem(key);
+  for (const key of PROGRESS_KEYS) storage.removeItem(key);
 }

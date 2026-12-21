@@ -18,6 +18,7 @@ import {
   lessonHref,
   moduleHref,
 } from "@/lib/content/course";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export const dynamicParams = false;
 
@@ -199,7 +200,10 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
               href={lessonHref(prev)}
               className="flex flex-col rounded-xl border border-border bg-surface p-4 hover:border-accent"
             >
-              <span className="text-xs text-muted">← Previous</span>
+              <span className="text-xs text-muted">
+                <ArrowLeft aria-hidden="true" className="mr-1 inline size-3.5 align-[-2px]" />
+                Previous
+              </span>
               <span className="font-medium">{prev.title}</span>
             </Link>
           ) : (
@@ -210,7 +214,10 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
               href={lessonHref(next)}
               className="flex flex-col rounded-xl border border-border bg-surface p-4 text-right hover:border-accent"
             >
-              <span className="text-xs text-muted">Next →</span>
+              <span className="text-xs text-muted">
+                Next
+                <ArrowRight aria-hidden="true" className="ml-1 inline size-3.5 align-[-2px]" />
+              </span>
               <span className="font-medium">{next.title}</span>
             </Link>
           )}
@@ -220,7 +227,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
       <aside className="hidden lg:block">
         <nav
           aria-label="On this page"
-          className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col gap-2 overflow-y-auto"
+          className="sticky top-6 flex max-h-[calc(100vh-3rem)] flex-col gap-2 overflow-y-auto"
         >
           <h2 className="font-mono text-xs uppercase tracking-wider text-muted">On this page</h2>
           <ol className="flex flex-col gap-1 border-l border-border text-sm">

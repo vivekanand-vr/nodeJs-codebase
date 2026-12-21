@@ -46,3 +46,16 @@ test("skip link moves focus to main content", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("#main")).toBeFocused();
 });
+
+test("on a phone the sidebar folds into a menu", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav).toBeHidden();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(nav).toBeVisible();
+  await nav.getByRole("link", { name: "Guess the Output" }).click();
+  await expect(page).toHaveURL(/\/guess\/$/);
+  await expect(nav).toBeHidden();
+  await page.close();
+});

@@ -65,10 +65,27 @@ export interface PlacementResult {
   takenAt: string;
 }
 
+/** Guess the Output totals. Per-question stats and past sessions live in their own keys. */
+export interface GuessProgress {
+  answered: number;
+  correct: number;
+  sessions: number;
+  /** finished rounds of 5+ questions with every answer right */
+  perfectSessions: number;
+  bestCombo: number;
+  /** correct answers with under 3 seconds left */
+  closeCalls: number;
+  /** correct answers per topic id */
+  topicCorrect: Record<string, number>;
+  /** best score per mode + scope (see bestKey in guess/session.ts) */
+  bests: Record<string, number>;
+}
+
 export interface ProgressData {
   profile: Profile;
   lessons: Record<string, LessonProgress>;
   placements: Record<string, PlacementResult>;
+  guess: GuessProgress;
 }
 
 export const DAILY_GOALS = [20, 50, 100, 150] as const;
@@ -82,7 +99,23 @@ export const defaultProfile = (): Profile => ({
   lastLesson: null,
 });
 
-export const emptyProgress = (): ProgressData => ({ profile: defaultProfile(), lessons: {}, placements: {} });
+export const emptyGuess = (): GuessProgress => ({
+  answered: 0,
+  correct: 0,
+  sessions: 0,
+  perfectSessions: 0,
+  bestCombo: 0,
+  closeCalls: 0,
+  topicCorrect: {},
+  bests: {},
+});
+
+export const emptyProgress = (): ProgressData => ({
+  profile: defaultProfile(),
+  lessons: {},
+  placements: {},
+  guess: emptyGuess(),
+});
 
 /* ── normalization ─────────────────────────────────────────────────────────── */
 
@@ -171,6 +204,21 @@ function normalizePlacement(raw: unknown): PlacementResult | undefined {
   return { score, total, passed: total > 0 && score / total >= 0.8, takenAt: raw.takenAt };
 }
 
+export function normalizeGuess(raw: unknown): GuessProgress {
+  if (!isObj(raw)) return emptyGuess();
+  const answered = nat(raw.answered);
+  return {
+    answered,
+    correct: Math.min(nat(raw.correct), answered),
+    sessions: nat(raw.sessions),
+    perfectSessions: nat(raw.perfectSessions),
+    bestCombo: nat(raw.bestCombo),
+    closeCalls: nat(raw.closeCalls),
+    topicCorrect: entries(raw.topicCorrect, (v) => (nat(v, -1) > 0 ? nat(v) : undefined)),
+    bests: entries(raw.bests, (v) => (nat(v, -1) > 0 ? nat(v) : undefined)),
+  };
+}
+
 export function normalize(raw: unknown): ProgressData {
   const r = isObj(raw) ? raw : {};
   const now = new Date().toISOString();
@@ -178,5 +226,6 @@ export function normalize(raw: unknown): ProgressData {
     profile: normalizeProfile(r.profile),
     lessons: entries(r.lessons, (v) => normalizeLesson(v, now)),
     placements: entries(r.placements, normalizePlacement),
+    guess: normalizeGuess(r.guess),
   };
 }

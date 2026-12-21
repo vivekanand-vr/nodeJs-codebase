@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check, Copy } from "lucide-react";
 
 export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -19,7 +20,10 @@ export function CopyButton({ text }: { text: string }) {
       className="rounded px-2 py-0.5 text-xs text-muted transition hover:bg-surface hover:text-text focus-visible:outline-2 focus-visible:outline-accent-text"
       aria-label={copied ? "Copied" : "Copy code"}
     >
-      <span aria-live="polite">{copied ? "Copied ✓" : "Copy"}</span>
+      <span aria-live="polite" className="inline-flex items-center gap-1">
+        {copied ? <Check aria-hidden="true" className="size-3.5" /> : <Copy aria-hidden="true" className="size-3.5" />}
+        {copied ? "Copied" : "Copy"}
+      </span>
     </button>
   );
 }

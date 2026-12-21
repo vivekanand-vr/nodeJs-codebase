@@ -201,3 +201,69 @@ describe("starsFor", () => {
     expect(starsFor(undefined, req())).toBe(0);
   });
 });
+
+describe("Guess the Output events", () => {
+  const answer = (over: Partial<Extract<ProgressEvent, { type: "guess-answer" }>> = {}): ProgressEvent => ({
+    type: "guess-answer",
+    topic: "coercion",
+    correct: true,
+    points: 150,
+    combo: 1,
+    remainingMs: 10_000,
+    ...over,
+  });
+  const finish = (over: Partial<Extract<ProgressEvent, { type: "guess-finish" }>> = {}): ProgressEvent => ({
+    type: "guess-finish",
+    bestKey: "classic:all:mixed:10",
+    score: 800,
+    correct: 6,
+    total: 10,
+    ...over,
+  });
+
+  it("awards points / 10 XP for a correct answer, counts the topic, and starts a streak", () => {
+    const { data, effects } = play([answer()], { r: null });
+    expect(data.profile.xp).toBe(15 + 0); // no badge bonus XP for "First guess"
+    expect(data.guess).toMatchObject({ answered: 1, correct: 1, bestCombo: 1, closeCalls: 0, topicCorrect: { coercion: 1 } }); // prettier-ignore
+    expect(data.profile.streak.current).toBe(1);
+    expect(effects).toContainEqual({ type: "xp", amount: 15, reason: "Guess the Output" });
+    expect(effects).toContainEqual({ type: "achievement", id: "guess-first" });
+  });
+
+  it("gives nothing for a wrong answer except the tally", () => {
+    const { data } = play([answer({ correct: false, points: 0, combo: 0 })], { r: null });
+    expect(data.profile.xp).toBe(0);
+    expect(data.profile.streak.current).toBe(0);
+    expect(data.guess).toMatchObject({ answered: 1, correct: 0, topicCorrect: {} });
+  });
+
+  it("counts close calls and the best combo, and unlocks Ice cold and On fire", () => {
+    const events = [answer({ remainingMs: 2_999, combo: 1 }), answer({ combo: 10 }), answer({ combo: 2 })];
+    const { data } = play(events, { r: null });
+    expect(data.guess).toMatchObject({ closeCalls: 1, bestCombo: 10 });
+    expect(Object.keys(data.profile.achievements)).toEqual(expect.arrayContaining(["ice-cold", "combo-10"]));
+  });
+
+  it("records sessions, keeps the best score per key and flags perfect rounds of 5+", () => {
+    let { data } = play([finish()], { r: null });
+    ({ data } = play([finish({ score: 500 })], { data, r: null }));
+    expect(data.guess).toMatchObject({ sessions: 2, perfectSessions: 0, bests: { "classic:all:mixed:10": 800 } });
+    const perfect = play([finish({ correct: 5, total: 5, score: 900 })], { data, r: null });
+    expect(perfect.data.guess).toMatchObject({ perfectSessions: 1, bests: { "classic:all:mixed:10": 900 } });
+    expect(perfect.effects).toContainEqual({ type: "achievement", id: "perfect-round" });
+    const small = play([finish({ correct: 3, total: 3 })], { r: null });
+    expect(small.data.guess.perfectSessions).toBe(0);
+  });
+
+  it("unlocks the topic badges at their thresholds", () => {
+    const events = Array.from({ length: 50 }, () => answer({ topic: "event-loop", points: 0 }));
+    const { data } = play(events, { r: null });
+    expect(data.profile.achievements["loop-master"]).toBeTruthy();
+    expect(data.profile.achievements["tdz-survivor"]).toBeUndefined();
+  });
+
+  it("does not disturb lesson progress", () => {
+    const { data } = play([answer()], { r: null });
+    expect(data.lessons).toEqual({});
+  });
+});

@@ -15,6 +15,8 @@ export interface Toast {
   title: string;
   detail?: string;
   amount?: number;
+  /** stars earned, for kind "lesson" */
+  stars?: number;
   /** last update (ms) — toasts auto-dismiss relative to it */
   at: number;
 }
@@ -28,6 +30,9 @@ export interface Celebration {
 interface FeedbackState {
   toasts: Toast[];
   celebration: Celebration | null;
+  /** while true the level-up modal waits (a timed round must not be interrupted) */
+  hold: boolean;
+  setHold(hold: boolean): void;
   push(effects: Effect[]): void;
   dismiss(id: number): void;
   closeCelebration(): void;
@@ -39,6 +44,8 @@ const MERGE_MS = 2500;
 export const useFeedback = create<FeedbackState>()((set) => ({
   toasts: [],
   celebration: null,
+  hold: false,
+  setHold: (hold) => set({ hold }),
   push: (effects) =>
     set((s) => {
       const now = Date.now();
@@ -62,7 +69,7 @@ export const useFeedback = create<FeedbackState>()((set) => ({
             id: nextId++,
             kind: "lesson",
             title: "Lesson complete",
-            detail: "⭐".repeat(e.stars),
+            stars: e.stars,
             at: now,
           });
         if (e.type === "achievement") toasts.push({ id: nextId++, kind: "badge", title: "Badge unlocked", badge: e.id, at: now }); // prettier-ignore

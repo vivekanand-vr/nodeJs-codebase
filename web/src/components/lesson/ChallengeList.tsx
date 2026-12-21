@@ -5,6 +5,8 @@ import { useDock, useDrafts } from "@/lib/editor/store";
 import { useHydrated } from "@/lib/editor/use-hydrated";
 import { useProgress } from "@/lib/progress/store";
 import { renderInline } from "./inline";
+import { Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const DIFFICULTY: Record<Difficulty, { label: string; className: string }> = {
   easy: { label: "Easy", className: "border-success/50 text-success" },
@@ -42,8 +44,8 @@ export function ChallengeList({
                 {c.language === "ts" ? "TS" : "JS"}
               </span>
               {p?.passed ? (
-                <span className="ml-auto rounded-full bg-success/15 px-2 py-0.5 font-mono text-[11px] text-success">
-                  ✓ Passed{p.usedSolution ? " · solution" : ""}
+                <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-mono text-[11px] text-success">
+                  <Check aria-hidden="true" className="size-3" /> Passed{p.usedSolution ? " · solution" : ""}
                 </span>
               ) : (
                 <span className="ml-auto font-mono text-xs text-muted">
@@ -68,7 +70,8 @@ export function ChallengeList({
               }
               className="mt-auto self-start rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:brightness-95 focus-visible:outline-2 focus-visible:outline-accent-text"
             >
-              {hydrated && drafts[id] ? "Continue" : "Solve"} in editor →
+              {hydrated && drafts[id] ? "Continue" : "Solve"} in editor
+              <ArrowRight aria-hidden="true" className="ml-1 inline size-3.5 align-[-2px]" />
             </button>
           </li>
         );
