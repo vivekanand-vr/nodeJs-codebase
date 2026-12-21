@@ -4,11 +4,11 @@ import { MODES } from "./records.ts";
 import { TOPIC_IDS, type DifficultyFilter, type GuessMode, type TopicId } from "./types.ts";
 
 export const MODE_INFO: Record<GuessMode, { label: string; icon: string; blurb: string }> = {
-  classic: { label: "Classic", icon: "⏱️", blurb: "A fixed round. Every question has its own timer — 30, 45 or 60 seconds." },
-  blitz: { label: "Blitz", icon: "⚡", blurb: "90 seconds on one clock, +3 s for every correct answer. As many as you can." },
-  survival: { label: "Survival", icon: "❤️", blurb: "3 lives. Wrong answers and timeouts cost one, and the timer shrinks as you go." },
-  ordering: { label: "Event Loop Order", icon: "🔁", blurb: "In what order do the log lines print? Sync, microtasks, timers and async." },
-}; // prettier-ignore
+  classic: { label: "Classic", icon: "⏱️", blurb: "A fixed round of 10–30 questions, each on its own timer." },
+  blitz: { label: "Blitz", icon: "⚡", blurb: "One shared clock. Answer as many as you can." },
+  survival: { label: "Survival", icon: "❤️", blurb: "Keep going until you run out of lives." },
+  ordering: { label: "Event Loop Order", icon: "🔁", blurb: "Which line logs first? Sync, microtasks and timers." },
+};
 
 type Params = { get(name: string): string | null };
 

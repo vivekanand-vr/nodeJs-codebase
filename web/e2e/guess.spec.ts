@@ -99,14 +99,29 @@ test("blitz runs a shared clock and advances by itself", async ({ page }) => {
   expect((await shown(page, all)).id).not.toBe(first.id);
 });
 
-test("the lobby filters, starts a round and Event Loop Order only offers ordering questions", async ({ page }) => {
+test("the lobby filters topics, summarises the round and starts it", async ({ page }) => {
   await page.goto("/guess/");
-  await expect(page.getByTestId("start-round")).toBeEnabled();
+  const start = page.getByTestId("start-round");
+  await expect(start).toBeEnabled();
+  await expect(page.getByLabel("Your round")).toContainText("All 13 topics");
+
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(start).toBeDisabled();
+  await expect(page.getByLabel("Your round")).toContainText("Pick at least one topic.");
+  await page.getByRole("checkbox", { name: /^this/ }).click();
+  await page.getByRole("radio", { name: "Hard" }).click();
+  await expect(page.getByLabel("Your round")).toContainText("this");
+  await start.click();
+  await expect(page).toHaveURL(/mode=classic.*diff=3.*topics=this/);
+  await expect(page.getByText("What does this print?")).toBeVisible();
+});
+
+test("Event Loop Order uses only the ordering questions", async ({ page }) => {
+  await page.goto("/guess/");
   await page.getByRole("radio", { name: /Event Loop Order/ }).click();
-  await expect(page.getByRole("button", { name: /Type coercion/ })).toBeDisabled();
-  await expect(page.getByRole("button", { name: /^Event loop/ })).toBeEnabled();
-  await page.getByRole("button", { name: /^Event loop/ }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(page.getByLabel("Your round")).toContainText("Event loop (ordering)");
   await page.getByTestId("start-round").click();
-  await expect(page).toHaveURL(/mode=ordering.*topics=event-loop/);
+  await expect(page).toHaveURL(/mode=ordering/);
   await expect(page.getByText("What does this print?")).toBeVisible();
 });
