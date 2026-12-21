@@ -1,2 +1,6 @@
 node_modules/
 .env
+# web platform (also covered by web/.gitignore)
+web/.next/
+web/out/
+web/content/generated/

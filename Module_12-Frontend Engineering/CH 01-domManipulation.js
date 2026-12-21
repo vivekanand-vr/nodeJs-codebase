@@ -157,7 +157,7 @@ const rect = card.getBoundingClientRect();    // position/size relative to the v
 console.log(typeof rect.width, typeof card.offsetHeight); // Output: number number
 // (Values are 0 in non-visual environments like jsdom; real sizes in a browser.)
 
-// ─── 11. A TINY RENDER FUNCTION (the idea behind frameworks) ─
+// ─── 11. A TINY RENDER FUNCTION (the idea behind frameworks) ───
 
 function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);

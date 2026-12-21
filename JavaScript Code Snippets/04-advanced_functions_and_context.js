@@ -2,7 +2,7 @@
 // JavaScript Interview Practice - File 4: Advanced Functions & Context
 // =============================================================================
 
-// 1. Call, Apply, Bind Differences
+// ─── 1. Call, Apply, Bind Differences ──────────────────────────────────────
 function greet(greeting, punctuation) {
   return `${greeting} ${this.name}${punctuation}`;
 }
@@ -16,7 +16,7 @@ console.log(boundGreet('?')); // "Hey John?"
 // Explanation: call takes individual arguments, apply takes array,
 // bind returns new function with bound context and optional pre-filled arguments.
 
-// 2. Function Currying Implementation
+// ─── 2. Function Currying Implementation ───────────────────────────────────
 function curry(fn) {
   return function curried(...args) {
     if (args.length >= fn.length) {
@@ -40,7 +40,7 @@ console.log(curriedAdd(1)(2, 3)); // 6
 // Explanation: Currying transforms function to be callable with partial arguments.
 // Returns new function until all arguments are provided.
 
-// 3. Function Memoization
+// ─── 3. Function Memoization ───────────────────────────────────────────────
 function memoize(fn) {
   const cache = new Map();
   
@@ -72,7 +72,7 @@ console.log(expensiveFunction(1000)); // "Cache hit" then result
 // Explanation: Memoization caches function results to avoid recalculation.
 // Trades memory for performance in functions with expensive computations.
 
-// 4. Function Context Loss and Solutions
+// ─── 4. Function Context Loss and Solutions ────────────────────────────────
 const obj = {
   name: 'Object',
   method: function() {
@@ -95,7 +95,7 @@ obj.asyncMethod();
 // Explanation: Regular functions lose 'this' context in callbacks.
 // Solutions: arrow functions, explicit binding, or storing context in variable.
 
-// 5. Higher-Order Function with Multiple Returns
+// ─── 5. Higher-Order Function with Multiple Returns ────────────────────────
 function createValidator(rules) {
   return function validate(value) {
     const errors = [];
@@ -124,7 +124,7 @@ console.log(emailValidator('test@example.com')); // { isValid: true, errors: [],
 // Explanation: Higher-order functions return functions with encapsulated logic.
 // Useful for creating configurable, reusable functionality.
 
-// 6. Function Composition and Pipe
+// ─── 6. Function Composition and Pipe ──────────────────────────────────────
 const compose = (...fns) => (value) => fns.reduceRight((acc, fn) => fn(acc), value);
 const pipe = (...fns) => (value) => fns.reduce((acc, fn) => fn(acc), value);
 
@@ -140,7 +140,7 @@ console.log(piped(5)); // same operations, different order
 // Explanation: Compose applies functions right-to-left, pipe left-to-right.
 // Both create function pipelines for data transformation.
 
-// 7. Debounce Implementation
+// ─── 7. Debounce Implementation ────────────────────────────────────────────
 function debounce(func, delay) {
   let timeoutId;
   
@@ -165,7 +165,7 @@ expensiveSearch('app'); // Will execute after 300ms
 // Explanation: Debouncing delays function execution until after delay period
 // of inactivity. Useful for search inputs, resize handlers, etc.
 
-// 8. Partial Application vs Currying
+// ─── 8. Partial Application vs Currying ────────────────────────────────────
 // Partial Application
 function partial(fn, ...presetArgs) {
   return function(...remainingArgs) {
@@ -186,7 +186,7 @@ console.log(curriedGreet('Hi')('Alice')('.')); // "Hi Alice."
 // Explanation: Partial application fixes some arguments upfront.
 // Currying transforms to chain of single-argument functions.
 
-// 9. Function Overloading Simulation
+// ─── 9. Function Overloading Simulation ────────────────────────────────────
 function createOverloadedFunction() {
   const functions = new Map();
   
@@ -220,7 +220,7 @@ console.log(math(7)); // 14
 // Explanation: JavaScript doesn't have native function overloading.
 // This pattern simulates it by checking argument types.
 
-// 10. Recursive Fibonacci with Trampolines
+// ─── 10. Recursive Fibonacci with Trampolines ──────────────────────────────
 function trampoline(fn) {
   return function(...args) {
     let result = fn.apply(this, args);

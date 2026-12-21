@@ -49,9 +49,7 @@
  * ============================================================
  */
 
-/*
- * Example 1: Basic Closure
- */
+// ─── 1. Basic Closure ──────────────────────────────────────────────────────
 function outerFunction(outerVariable) {
     return function innerFunction(innerVariable) {
         console.log(`Outer Variable: ${outerVariable}`);
@@ -65,9 +63,7 @@ closureExample("inside");
 // Outer Variable: outside
 // Inner Variable: inside
 
-/*
- * Example 2: Closure for Private Variables
- */
+// ─── 2. Closure for Private Variables ──────────────────────────────────────
 function counter() {
     let count = 0; // Private variable
     return {
@@ -87,9 +83,7 @@ myCounter.increment(); // Count: 1
 myCounter.increment(); // Count: 2
 myCounter.decrement(); // Count: 1
 
-/*
- * Example 3: Closure with Loops (Using let)
- */
+// ─── 3. Closure with Loops (Using let) ─────────────────────────────────────
 function createFunctions() {
     const functions = [];
     for (let i = 0; i < 3; i++) {
@@ -105,9 +99,7 @@ funcs[0](); // Value of i: 0
 funcs[1](); // Value of i: 1
 funcs[2](); // Value of i: 2
 
-/*
- * Example 4: Closure with Loops (Using var - Fixed with IIFE)
- */
+// ─── 4. Closure with Loops (Using var - Fixed with IIFE) ───────────────────
 function createFunctionsVar() {
     const functions = [];
     for (var i = 0; i < 3; i++) {
@@ -125,9 +117,8 @@ funcsVar[0](); // Value of i: 0
 funcsVar[1](); // Value of i: 1
 funcsVar[2](); // Value of i: 2
 
-/**
- * Example 5: Real-World Use Case of Closures (Debounce)
- *
+// ─── 5. Real-World Use Case of Closures (Debounce) ─────────────────────────
+/*
  * 🔍 What is Debounce?
  * ---------------------
  * Debouncing is a programming pattern used to control how often a function is executed.
@@ -171,9 +162,7 @@ const debouncedLog = debounce((message) => console.log(message), 2000);
 debouncedLog("First call"); // Only this call will be logged after 2 seconds if no further calls occur
 debouncedLog("Second call");
 
-/*
- * Example 6: Closures in Asynchronous Code
- */
+// ─── 6. Closures in Asynchronous Code ──────────────────────────────────────
 function asyncClosureExample() {
     for (var i = 1; i <= 3; i++) {
         setTimeout(function () {
@@ -190,9 +179,7 @@ function asyncClosureExample() {
 
 asyncClosureExample();
 
-/*
- * Example 7: Closure with Function Factories
- */
+// ─── 7. Closure with Function Factories ────────────────────────────────────
 function multiplier(factor) {
     return function (number) {
         return number * factor;

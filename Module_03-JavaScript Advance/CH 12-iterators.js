@@ -45,9 +45,7 @@
  * ============================================================
  */
 
-// -----------------------------
-// Example 1: Using Array Iterator
-// -----------------------------
+// ─── 1. Using Array Iterator ───────────────────────────────────────────────
 const arr = [10, 20, 30];
 const arrIterator = arr[Symbol.iterator]();
 
@@ -57,9 +55,7 @@ console.log(arrIterator.next()); // { value: 20, done: false }
 console.log(arrIterator.next()); // { value: 30, done: false }
 console.log(arrIterator.next()); // { value: undefined, done: true }
 
-// -----------------------------
-// Example 2: Custom Iterator Object
-// -----------------------------
+// ─── 2. Custom Iterator Object ─────────────────────────────────────────────
 const customRange = {
   start: 1,
   end: 5,
@@ -83,9 +79,7 @@ for (const num of customRange) {
   console.log(num); // 1, 2, 3, 4, 5
 }
 
-// -----------------------------
-// Example 3: Manual Iteration with next()
-// -----------------------------
+// ─── 3. Manual Iteration with next() ───────────────────────────────────────
 const string = "Hi";
 const stringIterator = string[Symbol.iterator]();
 
@@ -96,9 +90,7 @@ while (!result.done) {
   result = stringIterator.next();
 }
 
-// -----------------------------
-// Example 4: Infinite Iterator (concept)
-// -----------------------------
+// ─── 4. Infinite Iterator (concept) ────────────────────────────────────────
 function createInfiniteCounter() {
   let i = 0;
   return {

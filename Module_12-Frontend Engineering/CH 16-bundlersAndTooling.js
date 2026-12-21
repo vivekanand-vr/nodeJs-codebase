@@ -189,7 +189,7 @@ const fileName = `main.${hash(output)}.js`;
 console.log(/^main\.[0-9a-f]{8}\.js$/.test(fileName)); // Output: true
 // index.html references main.<hash>.js; serve it with Cache-Control: public, max-age=31536000, immutable
 
-// ─── 8. MINIFICATION (whitespace/comments only — real ones rename & fold) ──
+// ─── 8. MINIFICATION (whitespace/comments only — real ones rename & fold) ───
 
 const minify = (code) => code.replace(/\/\/.*$/gm, "").replace(/\s+/g, " ").replace(/\s*([{}();,=+])\s*/g, "$1").trim();
 console.log(`size: ${output.length} → ${minify(output).length} bytes`); // Output: size: 1140 → 936 bytes  (real minifiers also rename variables → far smaller)

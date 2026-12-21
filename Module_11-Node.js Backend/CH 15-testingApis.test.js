@@ -39,7 +39,7 @@ const { describe, it, before, after, beforeEach, mock } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 
-// ─── CODE UNDER TEST ─────────────────────────────────────────
+// ─── 1. CODE UNDER TEST ─────────────────────────────────────────
 
 function applyDiscount(total, code) {
   if (!Number.isFinite(total) || total < 0) throw new RangeError("total must be a non-negative number");
@@ -79,7 +79,7 @@ function createApp(service) {
   });
 }
 
-// ─── 1. UNIT TESTS — PURE FUNCTIONS ──────────────────────────
+// ─── 2. UNIT TESTS — PURE FUNCTIONS ──────────────────────────
 
 describe("applyDiscount", () => {
   it("applies a known code case-insensitively", () => {
@@ -101,7 +101,7 @@ describe("applyDiscount", () => {
   }
 });
 
-// ─── 2. UNIT TESTS WITH MOCKS / FAKES ────────────────────────
+// ─── 3. UNIT TESTS WITH MOCKS / FAKES ────────────────────────
 
 describe("OrderService.checkout", () => {
   let repo;
@@ -132,7 +132,7 @@ describe("OrderService.checkout", () => {
   });
 });
 
-// ─── 3. MOCKING TIMERS ───────────────────────────────────────
+// ─── 4. MOCKING TIMERS ───────────────────────────────────────
 
 describe("timers", () => {
   it("runs a debounced callback only after the delay", (t) => {
@@ -146,7 +146,7 @@ describe("timers", () => {
   });
 });
 
-// ─── 4. INTEGRATION TEST — REAL HTTP SERVER ──────────────────
+// ─── 5. INTEGRATION TEST — REAL HTTP SERVER ──────────────────
 
 describe("POST /checkout (integration)", () => {
   let server;
@@ -185,7 +185,7 @@ describe("POST /checkout (integration)", () => {
   });
 });
 
-// ─── 5. RUNNER CHEAT SHEET (reference) ───────────────────────
+// ─── 6. RUNNER CHEAT SHEET (reference) ───────────────────────
 
 /*
    node --test                               run all *.test.js files

@@ -46,7 +46,7 @@
  * ============================================================
  */
 
-// 1. Basic Callback Example
+// ─── 1. Basic Callback Example ─────────────────────────────────────────────
 function greet(name, callback) {
     console.log(`Hello, ${name}!`);
     callback(); // Execute the callback after greeting
@@ -61,7 +61,7 @@ greet("Alice", afterGreeting);
 // Hello, Alice!
 // This is the callback function being executed.
 
-// 2. Callbacks with Asynchronous Operations (Simulating setTimeout)
+// ─── 2. Callbacks with Asynchronous Operations (Simulating setTimeout) ─────
 function fetchData(callback) {
     console.log("Fetching data...");
     setTimeout(() => {
@@ -80,7 +80,7 @@ fetchData(processData);
 // (After 2 seconds)
 // Data received: { id: 1, name: 'John Doe' }
 
-// 3. Using Callbacks with Array Methods
+// ─── 3. Using Callbacks with Array Methods ─────────────────────────────────
 const numbers = [1, 2, 3, 4, 5];
 
 // Using map with a callback function
@@ -91,7 +91,7 @@ console.log(doubled); // Output: [2, 4, 6, 8, 10]
 const evenNumbers = numbers.filter((num) => num % 2 === 0);
 console.log(evenNumbers); // Output: [2, 4]
 
-// 4. Callback Example with Error Handling (Common in Node.js)
+// ─── 4. Callback Example with Error Handling (Common in Node.js) ───────────
 function divide(a, b, callback) {
     if (b === 0) {
         callback("Error: Division by zero");
@@ -116,7 +116,7 @@ divide(10, 0, (error, result) => {
     }
 });
 
-// 5. Callback Hell (Nested Callbacks)
+// ─── 5. Callback Hell (Nested Callbacks) ───────────────────────────────────
 function firstTask(callback) {
     setTimeout(() => {
         console.log("First task completed");
@@ -148,7 +148,7 @@ firstTask(() => {
 // Second task completed
 // Third task completed
 
-// 6. Using Callbacks with setTimeout for Delayed Execution
+// ─── 6. Using Callbacks with setTimeout for Delayed Execution ──────────────
 function delayMessage(message, delay, callback) {
     setTimeout(() => {
         console.log(message);

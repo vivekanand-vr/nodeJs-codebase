@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/*
+ * Theme tokens — PLATFORM_PLAN.md §12.1. Values mirror src/lib/theme/tokens.ts
+ * (a unit test fails if they drift). <html data-theme> is set before first paint.
+ */
+:root,
+[data-theme="dark"] {
+  --bg: #0a0a0b;
+  --surface: #141416;
+  --surface-2: #1c1c20;
+  --border: #2a2a30;
+  --text: #f2f2f0;
+  --text-muted: #a1a19a;
+  --accent: #e6ff00;
+  --accent-text: #e6ff00;
+  --accent-contrast: #0a0a0b;
+  --success: #3dff9a;
+  --danger: #ff4d6d;
+  --info: #4dd8ff;
+  --accent-glow: 0 0 24px rgb(230 255 0 / 0.35);
+  --grid-line: rgb(255 255 255 / 0.035);
+}
+
+[data-theme="light"] {
+  --bg: #fffdf0;
+  --surface: #ffffff;
+  --surface-2: #fff8d6;
+  --border: #ede3b0;
+  --text: #17170f;
+  --text-muted: #5c5a45;
+  --accent: #ffe600;
+  --accent-text: #7a6a00;
+  --accent-contrast: #17170f;
+  --success: #0f9d58;
+  --danger: #d62846;
+  --info: #0277bd;
+  --accent-glow: 0 0 0 3px rgb(255 230 0 / 0.45);
+  --grid-line: rgb(23 23 15 / 0.04);
+}
+
+/* Expose tokens as Tailwind utilities: bg-surface, text-muted, border-border, text-accent-text… */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --shadow-glow: var(--accent-glow);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  /* "arcade terminal" grid in dark, "graph paper" in light */
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Highlighter underline for headings in light mode (§12.2) */
+[data-theme="light"] .highlight {
+  background: linear-gradient(transparent 60%, rgb(255 230 0 / 0.6) 60%);
+}
+[data-theme="dark"] .highlight {
+  color: var(--accent-text);
+  text-shadow: 0 0 18px rgb(230 255 0 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

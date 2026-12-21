@@ -38,7 +38,7 @@
  * ============================================================
  */
 
-// ─── 0. A MOCK BACKEND (returns real Response objects) ───────
+// ─── 1. A MOCK BACKEND (returns real Response objects) ───────
 
 const db = { users: [{ id: 1, name: "Ana" }, { id: 2, name: "Ben" }, { id: 3, name: "Anil" }] };
 function mockFetch(url, { method = "GET", body, signal } = {}) {
@@ -68,18 +68,18 @@ function mockFetch(url, { method = "GET", body, signal } = {}) {
 }
 
 async function main() {
-  // ─── 1. GET + JSON ─────────────────────────────────────────
+  // ─── 2. GET + JSON ─────────────────────────────────────────
 
   const res = await mockFetch("/users");
   console.log(res.ok, res.status, res.headers.get("content-type")); // Output: true 200 application/json
   console.log((await res.json()).length);                          // Output: 3
 
-  // ─── 2. HTTP ERRORS DON'T REJECT ───────────────────────────
+  // ─── 3. HTTP ERRORS DON'T REJECT ───────────────────────────
 
   const notFound = await mockFetch("/nope");
   console.log("resolved with", notFound.status, "ok =", notFound.ok); // Output: resolved with 404 ok = false
 
-  // ─── 3. POST JSON ──────────────────────────────────────────
+  // ─── 4. POST JSON ──────────────────────────────────────────
 
   const created = await mockFetch("/users", {
     method: "POST",
@@ -88,7 +88,7 @@ async function main() {
   });
   console.log(created.status, await created.json()); // Output: 201 { id: 4, name: 'Cleo' }
 
-  // ─── 4. A SMALL, ROBUST API CLIENT ─────────────────────────
+  // ─── 5. A SMALL, ROBUST API CLIENT ─────────────────────────
 
   class HttpError extends Error {
     constructor(status, body) {
@@ -124,7 +124,7 @@ async function main() {
     console.log("timed out:", e.name); // Output: timed out: TimeoutError
   }
 
-  // ─── 5. CANCEL STALE REQUESTS (search-as-you-type) ─────────
+  // ─── 6. CANCEL STALE REQUESTS (search-as-you-type) ─────────
 
   let controller;
   const rendered = [];
@@ -142,12 +142,12 @@ async function main() {
   await Promise.all([search("a", 200), search("an", 20)]);
   console.log(rendered); // Output: [ 'an → Ana,Anil' ]
 
-  // ─── 6. PARALLEL REQUESTS ──────────────────────────────────
+  // ─── 7. PARALLEL REQUESTS ──────────────────────────────────
 
   const [ana, ben] = await Promise.all([api("/users?q=ana"), api("/users?q=ben")]);
   console.log(ana[0].name, ben[0].name); // Output: Ana Ben
 
-  // ─── 7. OTHER BODY TYPES (reference) ───────────────────────
+  // ─── 8. OTHER BODY TYPES (reference) ───────────────────────
 
   /*
      // HTML form / file upload — DON'T set Content-Type; the browser adds the boundary
@@ -170,7 +170,7 @@ async function main() {
      navigator.sendBeacon("/analytics", JSON.stringify(evt));  // or fetch(..., { keepalive: true })
   */
 
-  // ─── 8. REACT: CANCEL ON UNMOUNT (reference) ───────────────
+  // ─── 9. REACT: CANCEL ON UNMOUNT (reference) ───────────────
 
   /*
      useEffect(() => {

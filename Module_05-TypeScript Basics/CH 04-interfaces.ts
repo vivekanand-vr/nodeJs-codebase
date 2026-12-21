@@ -269,10 +269,6 @@ console.log("My dog says:", myDog.makeSound());
 myDog.wagTail();
 console.log("Service dog:", serviceDog.name, "Type:", serviceDog.serviceType);
 
-/*
-* 6. Generic Interfaces
-*/
-
 // ─── 6. Generic Interfaces ────────────────────────────────────────────────────
 //
 // Generic interfaces allow flexible structures that work with various types.

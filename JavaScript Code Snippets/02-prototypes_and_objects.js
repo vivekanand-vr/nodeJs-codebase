@@ -2,7 +2,7 @@
 // JavaScript Interview Practice - File 2: Prototypes & Objects
 // =============================================================================
 
-// 1. Prototype Chain Confusion
+// ─── 1. Prototype Chain Confusion ──────────────────────────────────────────
 function Person(name) {
   this.name = name;
 }
@@ -17,7 +17,7 @@ console.log(john.__proto__ === Person.prototype); // true
 // Explanation: Methods defined on prototype are shared among all instances.
 // hasOwnProperty returns false because sayHello is on the prototype, not the instance.
 
-// 2. Object.create vs Constructor Function
+// ─── 2. Object.create vs Constructor Function ──────────────────────────────
 const animal = {
   type: 'animal',
   speak() { return `${this.type} makes a sound`; }
@@ -30,7 +30,7 @@ console.log(dog.hasOwnProperty('speak')); // false
 // Explanation: Object.create creates a new object with animal as its prototype.
 // speak method is inherited from prototype, not owned by the instance.
 
-// 3. Property Descriptor Gotcha
+// ─── 3. Property Descriptor Gotcha ─────────────────────────────────────────
 const obj = {};
 Object.defineProperty(obj, 'prop', {
   value: 42,
@@ -45,7 +45,7 @@ console.log(Object.keys(obj)); // []
 // Explanation: Property descriptors control property behavior.
 // Non-writable properties can't be changed, non-enumerable don't show in Object.keys.
 
-// 4. Prototype Pollution Example
+// ─── 4. Prototype Pollution Example ────────────────────────────────────────
 const user = { name: 'John' };
 const admin = { isAdmin: true };
 
@@ -58,7 +58,7 @@ const safeAdmin = Object.assign(Object.create(null), { name: 'Admin', isAdmin: t
 // Explanation: Modifying Object.prototype affects all objects.
 // Using Object.create(null) creates object without prototype chain.
 
-// 5. Constructor Function vs Class
+// ─── 5. Constructor Function vs Class ──────────────────────────────────────
 function FunctionConstructor(name) {
   this.name = name;
 }
@@ -80,7 +80,7 @@ console.log(typeof ClassConstructor); // function
 // Explanation: Classes are syntactic sugar over constructor functions.
 // Both create similar prototype chains, but classes have stricter behavior.
 
-// 6. Getters and Setters Trap
+// ─── 6. Getters and Setters Trap ───────────────────────────────────────────
 const person = {
   _age: 0,
   get age() {
@@ -98,7 +98,7 @@ console.log(person.age); // "Getting age", then 0
 // Explanation: Getters/setters allow computed properties and validation.
 // They're called every time property is accessed or modified.
 
-// 7. Prototype Chain Method Overriding
+// ─── 7. Prototype Chain Method Overriding ──────────────────────────────────
 function Vehicle() {}
 Vehicle.prototype.start = function() { return 'Vehicle started'; };
 
@@ -113,7 +113,7 @@ console.log(Vehicle.prototype.start.call(myCar)); // "Vehicle started"
 // Explanation: Method resolution follows prototype chain.
 // Closer methods in chain override distant ones. .call() can invoke parent method.
 
-// 8. Object.freeze vs Object.seal vs Object.preventExtensions
+// ─── 8. Object.freeze vs Object.seal vs Object.preventExtensions ───────────
 const obj1 = { a: 1 };
 Object.freeze(obj1);
 obj1.a = 2; // Silently fails
@@ -134,7 +134,7 @@ console.log(obj3); // { a: 2 }
 // Explanation: freeze prevents all changes, seal allows modifications but no additions/deletions,
 // preventExtensions only prevents adding new properties.
 
-// 9. Circular Reference in JSON
+// ─── 9. Circular Reference in JSON ─────────────────────────────────────────
 const objA = { name: 'A' };
 const objB = { name: 'B' };
 objA.ref = objB;
@@ -155,18 +155,18 @@ console.log(safeStringify); // {"name":"A","ref":"[Circular]"}
 // Explanation: JSON.stringify can't handle circular references.
 // Replacer function can be used to handle such cases.
 
-// 10. WeakMap vs Map for Object Metadata
+// ─── 10. WeakMap vs Map for Object Metadata ────────────────────────────────
 const map = new Map();
 const weakMap = new WeakMap();
-let obj = { id: 1 };
+let metaKey = { id: 1 };
 
-map.set(obj, 'metadata');
-weakMap.set(obj, 'metadata');
+map.set(metaKey, 'metadata');
+weakMap.set(metaKey, 'metadata');
 
-console.log(map.has(obj)); // true
-console.log(weakMap.has(obj)); // true
+console.log(map.has(metaKey)); // true
+console.log(weakMap.has(metaKey)); // true
 
-obj = null; // Remove reference
+metaKey = null; // Remove reference
 
 // In Map, the object is still referenced and won't be garbage collected
 // In WeakMap, the object can be garbage collected

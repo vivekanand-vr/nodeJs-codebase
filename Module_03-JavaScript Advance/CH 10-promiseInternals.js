@@ -61,7 +61,7 @@
  * ============================================================
  */
 
-// Example 1: Understanding internal execution of Promises with setTimeout and handlers
+// ─── 1. Understanding internal execution of Promises with setTimeout and handlers ───
 
 function getRandomInt(max) {
   return Math.floor(Math.random() * max); // Generates a random int between 0 and max - 1
@@ -117,6 +117,7 @@ p.then(
  */
 
 
+// ─── 2. Microtasks vs the callback queue ───────────────────────────────────
 // Simple Promise that resolves immediately
 const simplePromise = new Promise((resolve, reject) => {
   console.log("1. Inside Promise constructor");
@@ -154,7 +155,7 @@ console.log("5. Script ends");
  */
 
 
-// Example 3: Promise fetch simulation
+// ─── 3. Promise fetch simulation ───────────────────────────────────────────
 function fetchData(url) {
   return new Promise(function (resolve, reject) {
     console.log("Started downloading from", url);

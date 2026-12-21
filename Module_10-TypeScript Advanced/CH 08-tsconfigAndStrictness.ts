@@ -79,7 +79,7 @@
 }
 */
 
-// ─── 2. Recommended Frontend (Vite / Next.js) tsconfig (reference) ─
+// ─── 2. Recommended Frontend (Vite / Next.js) tsconfig (reference) ───
 
 /*
 {
