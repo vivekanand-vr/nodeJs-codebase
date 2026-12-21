@@ -21,7 +21,7 @@
  *   │  → Promise .then/.catch/.finally handlers               │
  *   │  → queueMicrotask()                                     │
  *   │  → MutationObserver                                     │
- *   │  Drained FULLY before moving on                        │
+ *   │  Drained FULLY before moving on                         │
  *   └─────────────────────────────────────────────────────────┘
  *            ↓  (when microtask queue is empty)
  *   ┌─────────────────────────────────────────────────────────┐
@@ -29,7 +29,7 @@
  *   │  → setTimeout, setInterval callbacks                    │
  *   │  → setImmediate (Node.js)                               │
  *   │  → I/O callbacks                                        │
- *   │  ONE task picked per event loop iteration              │
+ *   │  ONE task picked per event loop iteration               │
  *   └─────────────────────────────────────────────────────────┘
  *
  * EXECUTION ORDER RULE (memorize):

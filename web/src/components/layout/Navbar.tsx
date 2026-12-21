@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { NavLink } from "./NavLink";
 import { ThemeToggle } from "./ThemeToggle";
 
 export const NAV_ITEMS = [
-  { href: "/learn/", label: "Learn" },
-  { href: "/guess/", label: "Guess the Output" },
-  { href: "/quiz/", label: "Quiz" },
-  { href: "/playground/", label: "Playground" },
+  { href: "/learn/", label: "Learn", ready: true },
+  { href: "/guess/", label: "Guess the Output", ready: false },
+  { href: "/quiz/", label: "Quiz", ready: false },
+  { href: "/playground/", label: "Playground", ready: false },
 ] as const;
 
 export function Navbar() {
@@ -25,13 +26,17 @@ export function Navbar() {
         <ul className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
-              <span
-                className="cursor-not-allowed rounded-md px-3 py-1.5 text-sm text-muted"
-                title="Coming in a later phase"
-                aria-disabled="true"
-              >
-                {item.label}
-              </span>
+              {item.ready ? (
+                <NavLink href={item.href}>{item.label}</NavLink>
+              ) : (
+                <span
+                  className="cursor-not-allowed rounded-md px-3 py-1.5 text-sm text-muted/70"
+                  title="Coming in a later phase"
+                  aria-disabled="true"
+                >
+                  {item.label}
+                </span>
+              )}
             </li>
           ))}
         </ul>

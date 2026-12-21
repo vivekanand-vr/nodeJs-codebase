@@ -95,3 +95,36 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Shiki dual-theme code (colours chosen per <html data-theme>) ─────────── */
+.code-block pre.shiki {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  background: transparent !important;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  tab-size: 2;
+}
+.code-block .shiki,
+.code-block .shiki span {
+  color: var(--shiki-light);
+}
+[data-theme="dark"] .code-block .shiki,
+[data-theme="dark"] .code-block .shiki span {
+  color: var(--shiki-dark);
+}
+/* make `// Output: …` comments pop a little in the neon theme */
+[data-theme="dark"] .code-block .shiki span[style*="--shiki-dark:#6A737D"] {
+  color: #8b949e;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ASCII/box diagrams need a font that has box-drawing glyphs at the same advance width as
+   the text (Geist Mono doesn't ship ─ │ ┌ …, so the fallback font misaligns the right edge). */
+.diagram {
+  font-family:
+    ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+  font-variant-ligatures: none;
+}
