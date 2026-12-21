@@ -100,12 +100,15 @@ function LevelUpDialog() {
   const close = useFeedback((s) => s.closeCelebration);
   const ref = useRef<HTMLDialogElement>(null);
 
+  const hold = useFeedback((s) => s.hold);
+
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (celebration && !dialog.open) dialog.showModal?.();
-    if (!celebration && dialog.open) dialog.close();
-  }, [celebration]);
+    const show = !!celebration && !hold;
+    if (show && !dialog.open) dialog.showModal?.();
+    if (!show && dialog.open) dialog.close();
+  }, [celebration, hold]);
 
   return (
     <dialog

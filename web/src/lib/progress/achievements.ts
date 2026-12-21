@@ -1,7 +1,7 @@
 /**
  * Badges (PLATFORM_PLAN.md §10.5). Each `test` reads the whole progress state, so a badge
  * can't be missed because of the order things happened in, and importing a backup simply
- * re-checks them all. Quiz/Guess badges arrive with those modes (Phases 4–5).
+ * re-checks them all. Guess the Output badges arrived with Phase 4; Quiz badges follow in Phase 5.
  */
 import { dateKey } from "./dates.ts";
 import { levelForXp } from "./levels.ts";
@@ -39,6 +39,12 @@ export function stats(data: ProgressData) {
     challengesPassed: passed.length,
     challengesNoHelp: passed.filter((c) => !c.usedHint && !c.usedSolution).length,
     firstTry: passed.filter((c) => c.firstTry).length,
+    guessCorrect: data.guess.correct,
+    guessBestCombo: data.guess.bestCombo,
+    guessCloseCalls: data.guess.closeCalls,
+    guessPerfect: data.guess.perfectSessions,
+    loopCorrect: data.guess.topicCorrect["event-loop"] ?? 0,
+    hoistingCorrect: data.guess.topicCorrect["hoisting"] ?? 0,
   };
 }
 
@@ -80,6 +86,13 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   { id: "challenges-10", icon: "🛠️", title: "Ten down", description: "Pass 10 challenges.", test: count((s) => s.challengesPassed, 10) }, // prettier-ignore
   { id: "no-hints-25", icon: "🧠", title: "No hints", description: "Pass 25 challenges without hints or solutions.", test: count((s) => s.challengesNoHelp, 25) }, // prettier-ignore
+  { id: "guess-first", icon: "🔮", title: "First guess", description: "Answer a Guess the Output question correctly.", test: count((s) => s.guessCorrect, 1) }, // prettier-ignore
+  { id: "guess-100", icon: "🧙", title: "Mind reader", description: "Answer 100 Guess the Output questions correctly.", test: count((s) => s.guessCorrect, 100) }, // prettier-ignore
+  { id: "combo-10", icon: "💥", title: "On fire", description: "Get 10 correct answers in a row.", test: count((s) => s.guessBestCombo, 10) }, // prettier-ignore
+  { id: "ice-cold", icon: "🧊", title: "Ice cold", description: "Answer correctly with under 3 seconds left.", test: count((s) => s.guessCloseCalls, 1) }, // prettier-ignore
+  { id: "perfect-round", icon: "💯", title: "Perfect round", description: "Get every answer right in a round of 5 or more.", test: count((s) => s.guessPerfect, 1) }, // prettier-ignore
+  { id: "loop-master", icon: "🌀", title: "Loop master", description: "Answer 50 event loop questions correctly.", test: count((s) => s.loopCorrect, 50) }, // prettier-ignore
+  { id: "tdz-survivor", icon: "🧟", title: "TDZ survivor", description: "Answer 25 hoisting & TDZ questions correctly.", test: count((s) => s.hoistingCorrect, 25) }, // prettier-ignore
   { id: "streak-3", icon: "✨", title: "Warming up", description: "Learn 3 days in a row.", test: streak(3) },
   { id: "streak-7", icon: "📅", title: "Committed", description: "Learn 7 days in a row.", xp: 100, test: streak(7) },
   { id: "streak-30", icon: "🔥", title: "Habit formed", description: "Learn 30 days in a row.", xp: 500, test: streak(30) }, // prettier-ignore

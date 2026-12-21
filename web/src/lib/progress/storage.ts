@@ -1,7 +1,8 @@
 /**
  * localStorage writes that survive a full quota (PLATFORM_PLAN.md §11.1): on
  * QuotaExceededError, drop the oldest half of the editor drafts (the only large, expendable
- * data) and retry once. Progress itself is small and is never trimmed.
+ * data) and retry once. Progress, question stats and history are small and never trimmed
+ * (the history is capped by its own limit).
  */
 import { storageKey } from "../site.ts";
 
@@ -9,6 +10,8 @@ export const KEYS = {
   profile: storageKey("profile"),
   progress: storageKey("progress"),
   drafts: storageKey("drafts"),
+  questions: storageKey("questions"),
+  history: storageKey("history"),
   dock: storageKey("dock"),
 } as const;
 

@@ -6,17 +6,18 @@ Next.js 16 (App Router) static site, deployed to GitHub Pages. See [`../PLATFORM
 
 ## Scripts
 
-| Command                                       | What it does                                                                                         |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `npm run extract`                             | Parse the lesson files into `content/generated/` (runs automatically before `dev` and `build`)       |
-| `npm run dev`                                 | Dev server at http://localhost:3000                                                                  |
-| `npm run build`                               | Static export to `out/`                                                                              |
-| `npm run preview`                             | Serve `out/` at http://localhost:4173                                                                |
-| `npm run lint` / `typecheck` / `format:check` | Quality gates (same as CI)                                                                           |
-| `npm test`                                    | Vitest unit tests (jsdom)                                                                            |
-| `npm run monaco`                              | Copy Monaco into `public/monaco/` (runs before `dev` and `build`; skipped when up to date)           |
-| `npm run verify:snippets`                     | Run every runnable lesson section in Node workers; `-- --report` lists `// Output` mismatches        |
-| `npm run test:e2e`                            | Playwright against `out/` — run `npm run build` first; first time: `npx playwright install chromium` |
+| Command                                       | What it does                                                                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `npm run extract`                             | Parse the lesson files into `content/generated/` (runs automatically before `dev` and `build`)                         |
+| `npm run dev`                                 | Dev server at http://localhost:3000                                                                                    |
+| `npm run build`                               | Static export to `out/`                                                                                                |
+| `npm run preview`                             | Serve `out/` at http://localhost:4173                                                                                  |
+| `npm run lint` / `typecheck` / `format:check` | Quality gates (same as CI)                                                                                             |
+| `npm test`                                    | Vitest unit tests (jsdom)                                                                                              |
+| `npm run monaco`                              | Copy Monaco into `public/monaco/` (runs before `dev` and `build`; skipped when up to date)                             |
+| `npm run verify:questions`                    | Run every Guess the Output question and fail if its answer differs from the real output; `-- --report` prints coverage |
+| `npm run verify:snippets`                     | Run every runnable lesson section in Node workers; `-- --report` lists `// Output` mismatches                          |
+| `npm run test:e2e`                            | Playwright against `out/` — run `npm run build` first; first time: `npx playwright install chromium`                   |
 
 ## Notes
 
@@ -30,3 +31,4 @@ Next.js 16 (App Router) static site, deployed to GitHub Pages. See [`../PLATFORM
 - **Challenges**: `content/challenges/<moduleId>/<lesson>.ts`, registered in `content/challenges/index.ts`. `src/lib/content/challenges.test.ts` requires each solution to pass and each starter to fail.
 - **Windows builds**: `scripts/fix-export-segments.mjs` runs after `next build` to work around a Next 16 export bug that nests RSC segment files on Windows.
 - **Progress**: `src/lib/progress/`. `engine.ts` is a pure reducer: add a new XP source as an event there and test it in `engine.test.ts`. `store.ts` persists it to `jslearn:v1:profile` and `jslearn:v1:progress`. Anything read from storage or a backup goes through `schema.ts#normalize`. A schema change bumps `SCHEMA_VERSION`, adds a `migrate` step and adds a test. UI that reads progress must render only after `useHydrated()`, so it matches the static HTML.
+- **Guess the Output**: `content/questions/guess-output/<topic>.ts` (one file per topic, authored with the `q(difficulty, code, answer, [3 wrong options], explanation)` helper from `define.ts`) and `src/lib/guess/`. Every question is a multiple-choice quiz, so nothing a learner types ever has to be graded. Each option is the exact console output, and `npm run verify:questions` (in CI) runs the code through the real sandbox harness and fails if the answer differs. Add a topic by creating its file, then add it to `index.ts`, `topics.ts` and `TOPIC_IDS` in `types.ts`. Scoring, the round state machine, selection and spaced repetition are pure and unit-tested (`scoring.ts`, `session.ts`, `select.ts`, `srs.ts`). `scripts/seed-guess-output.ts` mines lesson `// Output:` comments into drafts (`content/generated/question-drafts.json`) to speed up authoring.

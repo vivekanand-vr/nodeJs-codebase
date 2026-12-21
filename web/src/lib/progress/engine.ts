@@ -24,7 +24,8 @@ export interface LessonReq {
   moduleLessons: string[];
 }
 
-export type ProgressEvent =
+/** Events that belong to a lesson (they carry its key). */
+export type LessonEvent =
   | { type: "visit"; lessonKey: string }
   | { type: "read"; lessonKey: string }
   | { type: "snippet-run"; lessonKey: string; snippetId: string }
@@ -37,6 +38,22 @@ export type ProgressEvent =
       xp: number;
       passed: boolean;
     };
+
+/** Guess the Output: one event per answer and one when a round ends (PLATFORM_PLAN.md §10.2). */
+export type GuessEvent =
+  | {
+      type: "guess-answer";
+      topic: string;
+      correct: boolean;
+      /** points already include the speed bonus and combo multiplier */
+      points: number;
+      /** the streak after this answer */
+      combo: number;
+      remainingMs: number;
+    }
+  | { type: "guess-finish"; bestKey: string; score: number; correct: number; total: number };
+
+export type ProgressEvent = LessonEvent | GuessEvent;
 
 export type Effect =
   | { type: "xp"; amount: number; reason: string }
@@ -131,60 +148,78 @@ export function reduce(
   const challengeOf = (lesson: LessonProgress, id: string): ChallengeProgress =>
     (lesson.challenges[id] ??= { passed: false, attempts: 0, usedHint: false, usedSolution: false, firstTry: false });
 
-  const lesson = lessonOf(event.lessonKey);
-  switch (event.type) {
-    case "visit":
-      lesson.lastVisited = iso;
-      data.profile.lastLesson = event.lessonKey;
-      break;
-    case "read":
-      if (!lesson.read) {
-        lesson.read = true;
-        gain(XP.read, "Lesson read");
-      }
-      break;
-    case "snippet-run":
-      if (!lesson.snippetsRun.includes(event.snippetId)) {
-        lesson.snippetsRun.push(event.snippetId);
-        gain(XP.snippetFirstRun, "New snippet run");
-      }
-      break;
-    case "challenge-help": {
-      const c = challengeOf(lesson, event.challengeId);
-      if (!c.passed) c[event.kind === "hint" ? "usedHint" : "usedSolution"] = true;
-      break;
+  if (event.type === "guess-answer") {
+    const g = data.guess;
+    g.answered += 1;
+    g.bestCombo = Math.max(g.bestCombo, event.combo);
+    if (event.correct) {
+      g.correct += 1;
+      g.topicCorrect[event.topic] = (g.topicCorrect[event.topic] ?? 0) + 1;
+      if (event.remainingMs < 3000) g.closeCalls += 1;
+      gain(Math.round(event.points / 10), "Guess the Output");
     }
-    case "challenge-result": {
-      const c = challengeOf(lesson, event.challengeId);
-      c.difficulty = event.difficulty;
-      if (c.passed) break; // re-runs after passing change nothing
-      if (!event.passed) {
-        c.attempts += 1;
+  } else if (event.type === "guess-finish") {
+    const g = data.guess;
+    g.sessions += 1;
+    if (event.total >= 5 && event.correct === event.total) g.perfectSessions += 1;
+    // an empty key (a "retry missed" round) never sets a personal best
+    if (event.bestKey && event.score > (g.bests[event.bestKey] ?? 0)) g.bests[event.bestKey] = event.score;
+  } else {
+    const lesson = lessonOf(event.lessonKey);
+    switch (event.type) {
+      case "visit":
+        lesson.lastVisited = iso;
+        data.profile.lastLesson = event.lessonKey;
+        break;
+      case "read":
+        if (!lesson.read) {
+          lesson.read = true;
+          gain(XP.read, "Lesson read");
+        }
+        break;
+      case "snippet-run":
+        if (!lesson.snippetsRun.includes(event.snippetId)) {
+          lesson.snippetsRun.push(event.snippetId);
+          gain(XP.snippetFirstRun, "New snippet run");
+        }
+        break;
+      case "challenge-help": {
+        const c = challengeOf(lesson, event.challengeId);
+        if (!c.passed) c[event.kind === "hint" ? "usedHint" : "usedSolution"] = true;
         break;
       }
-      c.passed = true;
-      c.passedAt = iso;
-      c.firstTry = c.attempts === 0 && !c.usedSolution;
-      // the solution is free to look at, but then the challenge gives no XP (§7.4)
-      gain(c.usedSolution ? 0 : event.xp, "Challenge passed");
-      break;
-    }
-  }
-
-  // completion and stars, when we know what this lesson asks for
-  if (req && req.key === event.lessonKey) {
-    const stars = starsFor(lesson, req);
-    if (stars > 0) {
-      const before = lesson.stars;
-      if (lesson.status !== "completed") {
-        lesson.status = "completed";
-        lesson.completedAt = iso;
-        gain(XP.lessonComplete, "Lesson complete");
+      case "challenge-result": {
+        const c = challengeOf(lesson, event.challengeId);
+        c.difficulty = event.difficulty;
+        if (c.passed) break; // re-runs after passing change nothing
+        if (!event.passed) {
+          c.attempts += 1;
+          break;
+        }
+        c.passed = true;
+        c.passedAt = iso;
+        c.firstTry = c.attempts === 0 && !c.usedSolution;
+        // the solution is free to look at, but then the challenge gives no XP (§7.4)
+        gain(c.usedSolution ? 0 : event.xp, "Challenge passed");
+        break;
       }
-      if (stars > before) {
-        lesson.stars = stars;
-        if (stars === 3) gain(XP.threeStarBonus, "⭐⭐⭐ bonus");
-        effects.push({ type: "lesson-complete", lessonKey: event.lessonKey, stars });
+    }
+
+    // completion and stars, when we know what this lesson asks for
+    if (req && req.key === event.lessonKey) {
+      const stars = starsFor(lesson, req);
+      if (stars > 0) {
+        const before = lesson.stars;
+        if (lesson.status !== "completed") {
+          lesson.status = "completed";
+          lesson.completedAt = iso;
+          gain(XP.lessonComplete, "Lesson complete");
+        }
+        if (stars > before) {
+          lesson.stars = stars;
+          if (stars === 3) gain(XP.threeStarBonus, "⭐⭐⭐ bonus");
+          effects.push({ type: "lesson-complete", lessonKey: event.lessonKey, stars });
+        }
       }
     }
   }

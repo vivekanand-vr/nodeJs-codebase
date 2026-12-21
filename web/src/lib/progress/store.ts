@@ -19,7 +19,12 @@ export interface ProgressStore extends ProgressData {
   setSettings(patch: Partial<Settings>): void;
 }
 
-const pick = (s: ProgressData): ProgressData => ({ profile: s.profile, lessons: s.lessons, placements: s.placements });
+const pick = (s: ProgressData): ProgressData => ({
+  profile: s.profile,
+  lessons: s.lessons,
+  placements: s.placements,
+  guess: s.guess,
+});
 
 const lastWritten = new Map<string, string>();
 function write(key: string, value: unknown) {
@@ -48,13 +53,17 @@ const splitStorage: PersistStorage<ProgressData> = {
         profile: profile?.state,
         lessons: progress?.state?.lessons,
         placements: progress?.state?.placements,
+        guess: progress?.state?.guess,
       } as unknown as ProgressData,
       version: Math.min(profile?.version ?? SCHEMA_VERSION, progress?.version ?? SCHEMA_VERSION),
     };
   },
   setItem: (_name, { state, version }: StorageValue<ProgressData>) => {
     write(KEYS.profile, { state: state.profile, version });
-    write(KEYS.progress, { state: { lessons: state.lessons, placements: state.placements }, version });
+    write(KEYS.progress, {
+      state: { lessons: state.lessons, placements: state.placements, guess: state.guess },
+      version,
+    });
   },
   removeItem: () => {
     localStorage.removeItem(KEYS.profile);
@@ -71,7 +80,9 @@ export const useProgress = create<ProgressStore>()(
       register: (req) => set((s) => ({ reqs: { ...s.reqs, [req.key]: req } })),
       dispatch: (event) => {
         const s = get();
-        const { data, effects } = reduce(pick(s), event, { req: s.reqs[event.lessonKey] });
+        const { data, effects } = reduce(pick(s), event, {
+          req: "lessonKey" in event ? s.reqs[event.lessonKey] : undefined,
+        });
         set(data);
         if (effects.length) useFeedback.getState().push(effects);
       },

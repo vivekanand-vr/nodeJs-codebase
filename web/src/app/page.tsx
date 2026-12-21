@@ -15,8 +15,8 @@ const MODES = [
     title: "Guess the Output",
     icon: "⏱️",
     text: "Timed rounds on coercion, the event loop, closures, this-binding and more.",
-    phase: "Phase 4",
-    href: null,
+    phase: "Live",
+    href: "/guess/",
   },
   {
     title: "Quiz",

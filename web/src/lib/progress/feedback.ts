@@ -28,6 +28,9 @@ export interface Celebration {
 interface FeedbackState {
   toasts: Toast[];
   celebration: Celebration | null;
+  /** while true the level-up modal waits (a timed round must not be interrupted) */
+  hold: boolean;
+  setHold(hold: boolean): void;
   push(effects: Effect[]): void;
   dismiss(id: number): void;
   closeCelebration(): void;
@@ -39,6 +42,8 @@ const MERGE_MS = 2500;
 export const useFeedback = create<FeedbackState>()((set) => ({
   toasts: [],
   celebration: null,
+  hold: false,
+  setHold: (hold) => set({ hold }),
   push: (effects) =>
     set((s) => {
       const now = Date.now();

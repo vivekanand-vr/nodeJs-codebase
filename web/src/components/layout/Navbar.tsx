@@ -6,7 +6,7 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export const NAV_ITEMS = [
   { href: "/learn/", label: "Learn", ready: true },
-  { href: "/guess/", label: "Guess the Output", ready: false },
+  { href: "/guess/", label: "Guess the Output", ready: true },
   { href: "/quiz/", label: "Quiz", ready: false },
   { href: "/playground/", label: "Playground", ready: false },
 ] as const;
