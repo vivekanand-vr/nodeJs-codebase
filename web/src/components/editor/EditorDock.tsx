@@ -4,8 +4,9 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { renderInline } from "@/components/lesson/inline";
 import { ConsoleLines, ErrorBox, ExpectedOutput, TestList } from "@/components/sandbox/RunOutput";
-import { useAttempts, useDock, useDrafts, type DockDoc } from "@/lib/editor/store";
+import { useDock, useDrafts, type DockDoc } from "@/lib/editor/store";
 import { useHydrated } from "@/lib/editor/use-hydrated";
+import { useProgress } from "@/lib/progress/store";
 import type { TestEvent } from "@/lib/sandbox/protocol";
 import { useRun } from "@/lib/sandbox/use-run";
 import type { EditorApi } from "./CodeEditor";
@@ -104,14 +105,17 @@ function DockBody({
   const draft = useDrafts((s) => s.drafts[doc.id]);
   const saveDraft = useDrafts((s) => s.save);
   const discardDraft = useDrafts((s) => s.discard);
-  const bump = useAttempts((s) => s.bump);
-  const attempts = useAttempts((s) => s.attempts[doc.id] ?? 0);
+  const dispatch = useProgress((s) => s.dispatch);
+  const challenge = doc.challenge;
+  const lessonKey = doc.lessonKey;
+  const attempts = useProgress((s) =>
+    lessonKey && challenge ? (s.lessons[lessonKey]?.challenges[challenge.id]?.attempts ?? 0) : 0,
+  );
   const [code, setCode] = useState(draft ?? doc.initialCode);
   const { state, run, stop, reset } = useRun();
   const [typeTests, setTypeTests] = useState<TestEvent[]>([]);
   const [hintsShown, setHintsShown] = useState(0);
   const [confirmSolution, setConfirmSolution] = useState(false);
-  const challenge = doc.challenge;
   const [tab, setTab] = useState<Tab>(challenge ? "task" : "console");
   const api = useRef<EditorApi | null>(null);
 
@@ -141,6 +145,7 @@ function DockBody({
     setTypeTests([]);
     if (!challenge) {
       setTab("console");
+      if (lessonKey && doc.snippetId) dispatch({ type: "snippet-run", lessonKey, snippetId: doc.snippetId });
       await run({ code, language: doc.language });
       return;
     }
@@ -177,19 +182,26 @@ function DockBody({
       expectConsole: challenge.expectedConsole,
     });
     void status;
-  }, [challenge, code, draft, doc.initialCode, doc.language, persistCode, run]);
+  }, [challenge, code, draft, doc.initialCode, doc.language, doc.snippetId, lessonKey, dispatch, persistCode, run]);
 
   const allTests = useMemo(() => [...typeTests, ...state.tests], [typeTests, state.tests]);
   const finished = state.phase !== "idle" && state.phase !== "running";
   const passed = challenge && finished && allTests.length > 0 && allTests.every((t) => t.pass);
 
-  // count failed attempts once per finished run
-  const counted = useRef<unknown>(null);
+  // report each finished test run once (attempts, pass, XP)
+  const reported = useRef<unknown>(null);
   useEffect(() => {
-    if (!challenge || !finished || counted.current === state) return;
-    counted.current = state;
-    if (!passed) bump(doc.id);
-  }, [challenge, finished, passed, state, bump, doc.id]);
+    if (!challenge || !lessonKey || !finished || reported.current === state) return;
+    reported.current = state;
+    dispatch({
+      type: "challenge-result",
+      lessonKey,
+      challengeId: challenge.id,
+      difficulty: challenge.difficulty,
+      xp: challenge.xp,
+      passed: !!passed,
+    });
+  }, [challenge, lessonKey, finished, passed, state, dispatch]);
 
   const running = state.phase === "running";
   const solutionSuggested = attempts >= 3;
@@ -237,6 +249,7 @@ function DockBody({
               disabled={hintsShown >= challenge.hints.length}
               onClick={() => {
                 setHintsShown((n) => n + 1);
+                if (lessonKey) dispatch({ type: "challenge-help", lessonKey, challengeId: challenge.id, kind: "hint" });
                 setTab("task");
               }}
               className={`${btn} text-muted hover:bg-surface-2 hover:text-text`}
@@ -251,6 +264,7 @@ function DockBody({
                   onClick={() => {
                     setCode(challenge.solution);
                     setConfirmSolution(false);
+                    if (lessonKey) dispatch({ type: "challenge-help", lessonKey, challengeId: challenge.id, kind: "solution" }); // prettier-ignore
                   }}
                   className={`${btn} bg-surface-2 text-text`}
                 >

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ModuleProgress, TrackProgress } from "@/components/progress/CourseProgress";
 import { LevelBadge } from "@/components/ui/Badges";
 import { getCourse, getTrack, moduleHref } from "@/lib/content/course";
 
@@ -40,6 +41,7 @@ export default function CourseMapPage() {
               {track.title}
             </h2>
             <p className="max-w-3xl text-muted">{track.summary}</p>
+            <TrackProgress title={track.title} lessonKeys={track.modules.flatMap((m) => m.lessons.map((l) => l.key))} />
           </div>
 
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -57,6 +59,7 @@ export default function CourseMapPage() {
                   </div>
                   <h3 className="font-semibold group-hover:text-accent-text">{mod.title}</h3>
                   <p className="text-sm text-muted">{mod.summary}</p>
+                  <ModuleProgress title={mod.title} lessonKeys={mod.lessons.map((l) => l.key)} />
                 </Link>
               </li>
             ))}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LessonBadge, TrackProgress } from "@/components/progress/CourseProgress";
 import { Breadcrumbs, Chip, RuntimeBadge } from "@/components/ui/Badges";
 import { allModules, getAdjacentModules, getModule, getTrack, lessonHref, moduleHref } from "@/lib/content/course";
 
@@ -31,6 +32,7 @@ export default async function ModulePage({ params }: PageProps<"/learn/[moduleId
         </span>
         <h1 className="text-3xl font-bold tracking-tight">{mod.title}</h1>
         <p className="max-w-2xl text-muted">{mod.summary}</p>
+        <TrackProgress title={mod.title} lessonKeys={mod.lessons.map((l) => l.key)} />
       </header>
 
       <ol className="flex flex-col gap-3">
@@ -44,7 +46,10 @@ export default async function ModulePage({ params }: PageProps<"/learn/[moduleId
                 {i + 1}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <h2 className="font-semibold group-hover:text-accent-text">{lesson.title}</h2>
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="font-semibold group-hover:text-accent-text">{lesson.title}</h2>
+                  <LessonBadge lessonKey={lesson.key} />
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {lesson.chapter && <Chip>{lesson.chapter}</Chip>}
                   <RuntimeBadge runtime={lesson.runtime} />

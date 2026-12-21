@@ -3,6 +3,7 @@
 import type { Challenge, Difficulty } from "@/lib/content/challenge-types";
 import { useDock, useDrafts } from "@/lib/editor/store";
 import { useHydrated } from "@/lib/editor/use-hydrated";
+import { useProgress } from "@/lib/progress/store";
 import { renderInline } from "./inline";
 
 const DIFFICULTY: Record<Difficulty, { label: string; className: string }> = {
@@ -25,11 +26,13 @@ export function ChallengeList({
   const openDoc = useDock((s) => s.openDoc);
   const drafts = useDrafts((s) => s.drafts);
   const hydrated = useHydrated();
+  const progress = useProgress((s) => s.lessons[lessonKey]?.challenges);
   return (
     <ol className="grid gap-4 md:grid-cols-2">
       {challenges.map((c, i) => {
         const id = challengeDocId(lessonKey, c.id);
         const d = DIFFICULTY[c.difficulty];
+        const p = hydrated ? progress?.[c.id] : undefined;
         return (
           <li key={c.id} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5">
             <div className="flex items-center gap-2">
@@ -38,7 +41,15 @@ export function ChallengeList({
               <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[11px] text-muted">
                 {c.language === "ts" ? "TS" : "JS"}
               </span>
-              <span className="ml-auto font-mono text-xs text-muted">+{c.xp} XP</span>
+              {p?.passed ? (
+                <span className="ml-auto rounded-full bg-success/15 px-2 py-0.5 font-mono text-[11px] text-success">
+                  ✓ Passed{p.usedSolution ? " · solution" : ""}
+                </span>
+              ) : (
+                <span className="ml-auto font-mono text-xs text-muted">
+                  {p?.attempts ? `${p.attempts} ${p.attempts === 1 ? "try" : "tries"} · ` : ""}+{c.xp} XP
+                </span>
+              )}
             </div>
             <h3 className="font-semibold">{c.title}</h3>
             <p className="text-sm leading-6 text-muted">{renderInline(c.prompt.split(/\n{2,}/)[0])}</p>
@@ -52,6 +63,7 @@ export function ChallengeList({
                   language: c.language,
                   initialCode: c.starterCode,
                   challenge: c,
+                  lessonKey,
                 })
               }
               className="mt-auto self-start rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:brightness-95 focus-visible:outline-2 focus-visible:outline-accent-text"

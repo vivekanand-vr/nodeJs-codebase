@@ -2,6 +2,7 @@
 
 import type { SectionRun, ViewOnlyReason } from "@/lib/content/types";
 import { useDock } from "@/lib/editor/store";
+import { useProgress } from "@/lib/progress/store";
 import { describeLine, editorCode } from "@/lib/sandbox/program";
 import { useRun } from "@/lib/sandbox/use-run";
 import { ConsoleLines, ErrorBox, ExpectedOutput } from "@/components/sandbox/RunOutput";
@@ -23,14 +24,28 @@ interface Props {
   run: SectionRun | null;
   viewOnly: ViewOnlyReason | null;
   expected: string[];
+  /** progress: the lesson this snippet counts toward, and its id within it */
+  lessonKey: string;
+  snippetId: string;
 }
 
 const button =
   "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-accent-text disabled:opacity-50";
 
-export function SnippetRunner({ id, title, context, language, run: program, viewOnly, expected }: Props) {
+export function SnippetRunner({
+  id,
+  title,
+  context,
+  language,
+  run: program,
+  viewOnly,
+  expected,
+  lessonKey,
+  snippetId,
+}: Props) {
   const { state, run, stop } = useRun();
   const openDoc = useDock((s) => s.openDoc);
+  const dispatch = useProgress((s) => s.dispatch);
 
   if (!program) {
     return (
@@ -53,7 +68,10 @@ export function SnippetRunner({ id, title, context, language, run: program, view
         ) : (
           <button
             type="button"
-            onClick={() => run({ code: program.program, language, mutedLines: program.muted })}
+            onClick={() => {
+              dispatch({ type: "snippet-run", lessonKey, snippetId });
+              void run({ code: program.program, language, mutedLines: program.muted });
+            }}
             className={`${button} bg-accent text-accent-contrast hover:brightness-95`}
             aria-label={`Run: ${title}`}
           >
@@ -62,7 +80,9 @@ export function SnippetRunner({ id, title, context, language, run: program, view
         )}
         <button
           type="button"
-          onClick={() => openDoc({ id, title, context, language, initialCode: editorCode(program), expected })}
+          onClick={() =>
+            openDoc({ id, title, context, language, initialCode: editorCode(program), expected, lessonKey, snippetId })
+          }
           className={`${button} text-muted hover:bg-surface hover:text-text`}
         >
           ✎ Open in editor

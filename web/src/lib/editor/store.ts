@@ -6,6 +6,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Challenge } from "@/lib/content/challenge-types";
+import { safeSetItem } from "@/lib/progress/storage";
 import { storageKey } from "@/lib/site";
 
 export interface DockDoc {
@@ -19,6 +20,9 @@ export interface DockDoc {
   /** `// Output:` comments to diff against */
   expected?: string[];
   challenge?: Challenge;
+  /** progress tracking: the lesson this belongs to, and (for snippets) the snippet's id */
+  lessonKey?: string;
+  snippetId?: string;
 }
 
 interface DockState {
@@ -52,6 +56,9 @@ export const useDock = create<DockState>()(
   ),
 );
 
+/** Cap on stored drafts (§11.1): the oldest are dropped first. */
+export const MAX_DRAFTS = 200;
+
 interface DraftState {
   drafts: Record<string, string>;
   save(id: string, code: string): void;
@@ -62,7 +69,14 @@ export const useDrafts = create<DraftState>()(
   persist(
     (set) => ({
       drafts: {},
-      save: (id, code) => set((s) => ({ drafts: { ...s.drafts, [id]: code } })),
+      // least-recently-saved first: re-inserting moves a draft to the end; keep the newest MAX_DRAFTS
+      save: (id, code) =>
+        set((s) => {
+          const rest = { ...s.drafts };
+          delete rest[id];
+          const entries = Object.entries({ ...rest, [id]: code });
+          return { drafts: Object.fromEntries(entries.slice(-MAX_DRAFTS)) };
+        }),
       discard: (id) =>
         set((s) => {
           const rest = { ...s.drafts };
@@ -70,20 +84,20 @@ export const useDrafts = create<DraftState>()(
           return { drafts: rest };
         }),
     }),
-    { name: storageKey("drafts"), storage: createJSONStorage(() => localStorage) },
+    {
+      name: storageKey("drafts"),
+      storage: createJSONStorage(() => ({
+        getItem: (k) => localStorage.getItem(k),
+        setItem: (k, v) => void safeSetItem(k, v),
+        removeItem: (k) => localStorage.removeItem(k),
+      })),
+    },
   ),
 );
 
-/** In-memory attempt counters (Phase 3 moves challenge progress into the progress store). */
-interface AttemptState {
-  attempts: Record<string, number>;
-  bump(id: string): number;
+// drafts edited in another tab
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key === storageKey("drafts")) void useDrafts.persist.rehydrate();
+  });
 }
-export const useAttempts = create<AttemptState>()((set, get) => ({
-  attempts: {},
-  bump: (id) => {
-    const n = (get().attempts[id] ?? 0) + 1;
-    set((s) => ({ attempts: { ...s.attempts, [id]: n } }));
-    return n;
-  },
-}));

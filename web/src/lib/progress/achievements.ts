@@ -1,0 +1,105 @@
+/**
+ * Badges (PLATFORM_PLAN.md §10.5). Each `test` reads the whole progress state, so a badge
+ * can't be missed because of the order things happened in, and importing a backup simply
+ * re-checks them all. Quiz/Guess badges arrive with those modes (Phases 4–5).
+ */
+import { dateKey } from "./dates.ts";
+import { levelForXp } from "./levels.ts";
+import type { LessonReq } from "./engine.ts";
+import type { ProgressData } from "./schema.ts";
+
+export interface AchievementContext {
+  data: ProgressData;
+  now: Date;
+  /** the lesson the event happened in, when known */
+  req?: LessonReq;
+}
+
+export interface Achievement {
+  id: string;
+  icon: string;
+  title: string;
+  description: string;
+  /** bonus XP granted on unlock */
+  xp?: number;
+  test(ctx: AchievementContext): boolean;
+}
+
+export function stats(data: ProgressData) {
+  const lessons = Object.values(data.lessons);
+  const challenges = lessons.flatMap((l) => Object.values(l.challenges));
+  const passed = challenges.filter((c) => c.passed);
+  const completed = lessons.filter((l) => l.status === "completed");
+  return {
+    lessonsStarted: lessons.length,
+    lessonsCompleted: completed.length,
+    stars: completed.reduce((n, l) => n + l.stars, 0),
+    threeStar: completed.filter((l) => l.stars === 3).length,
+    snippetsRun: lessons.reduce((n, l) => n + l.snippetsRun.length, 0),
+    challengesPassed: passed.length,
+    challengesNoHelp: passed.filter((c) => !c.usedHint && !c.usedSolution).length,
+    firstTry: passed.filter((c) => c.firstTry).length,
+  };
+}
+
+type Stats = ReturnType<typeof stats>;
+const count =
+  (pick: (s: Stats) => number, n: number) =>
+  ({ data }: AchievementContext) =>
+    pick(stats(data)) >= n;
+const streak = (n: number) => (c: AchievementContext) => c.data.profile.streak.longest >= n;
+const level = (n: number) => (c: AchievementContext) => levelForXp(c.data.profile.xp) >= n;
+
+export const ACHIEVEMENTS: Achievement[] = [
+  { id: "first-run", icon: "🚀", title: "Hello, console", description: "Run your first snippet.", test: count((s) => s.snippetsRun, 1) }, // prettier-ignore
+  { id: "snippets-25", icon: "🧪", title: "Lab rat", description: "Run 25 different snippets.", test: count((s) => s.snippetsRun, 25) }, // prettier-ignore
+  { id: "snippets-100", icon: "⚗️", title: "Mad scientist", description: "Run 100 different snippets.", test: count((s) => s.snippetsRun, 100) }, // prettier-ignore
+  { id: "first-lesson", icon: "🎓", title: "First steps", description: "Complete a lesson.", test: count((s) => s.lessonsCompleted, 1) }, // prettier-ignore
+  { id: "lessons-10", icon: "📚", title: "Bookworm", description: "Complete 10 lessons.", test: count((s) => s.lessonsCompleted, 10) }, // prettier-ignore
+  { id: "lessons-50", icon: "🏛️", title: "Scholar", description: "Complete 50 lessons.", test: count((s) => s.lessonsCompleted, 50) }, // prettier-ignore
+  { id: "stars-10", icon: "⭐", title: "Star collector", description: "Earn ⭐⭐⭐ on 10 lessons.", test: count((s) => s.threeStar, 10) }, // prettier-ignore
+  {
+    id: "module-complete",
+    icon: "🧩",
+    title: "Module master",
+    description: "Complete every lesson in a module.",
+    test: ({ data, req }) =>
+      !!req && req.moduleLessons.length > 0 && req.moduleLessons.every((k) => data.lessons[k]?.status === "completed"),
+  },
+  { id: "first-challenge", icon: "✅", title: "Problem solver", description: "Pass your first challenge.", test: count((s) => s.challengesPassed, 1) }, // prettier-ignore
+  { id: "first-try", icon: "🎯", title: "Flawless", description: "Pass a challenge on the first run.", test: count((s) => s.firstTry, 1) }, // prettier-ignore
+  {
+    id: "hard-challenge",
+    icon: "💪",
+    title: "Hard mode",
+    description: "Pass a hard challenge.",
+    test: ({ data }) =>
+      Object.values(data.lessons).some((l) =>
+        Object.values(l.challenges).some((c) => c.passed && c.difficulty === "hard"),
+      ),
+  },
+  { id: "challenges-10", icon: "🛠️", title: "Ten down", description: "Pass 10 challenges.", test: count((s) => s.challengesPassed, 10) }, // prettier-ignore
+  { id: "no-hints-25", icon: "🧠", title: "No hints", description: "Pass 25 challenges without hints or solutions.", test: count((s) => s.challengesNoHelp, 25) }, // prettier-ignore
+  { id: "streak-3", icon: "✨", title: "Warming up", description: "Learn 3 days in a row.", test: streak(3) },
+  { id: "streak-7", icon: "📅", title: "Committed", description: "Learn 7 days in a row.", xp: 100, test: streak(7) },
+  { id: "streak-30", icon: "🔥", title: "Habit formed", description: "Learn 30 days in a row.", xp: 500, test: streak(30) }, // prettier-ignore
+  { id: "streak-100", icon: "💎", title: "Unstoppable", description: "Learn 100 days in a row.", xp: 2000, test: streak(100) }, // prettier-ignore
+  {
+    id: "goal-met",
+    icon: "🥅",
+    title: "Goal!",
+    description: "Hit your daily XP goal.",
+    test: ({ data, now }) => (data.profile.activity[dateKey(now)] ?? 0) >= data.profile.settings.dailyGoalXp,
+  },
+  {
+    id: "night-owl",
+    icon: "🌙",
+    title: "Night owl",
+    description: "Earn XP between midnight and 5 am.",
+    test: ({ data, now }) => now.getHours() < 5 && (data.profile.activity[dateKey(now)] ?? 0) > 0,
+  },
+  { id: "level-5", icon: "🌟", title: "Rising star", description: "Reach level 5.", test: level(5) },
+  { id: "level-10", icon: "🏅", title: "Promise keeper", description: "Reach level 10.", test: level(10) },
+];
+
+export const achievementById = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));

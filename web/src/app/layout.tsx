@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { EditorDock } from "@/components/editor/EditorDock";
 import { Navbar } from "@/components/layout/Navbar";
+import { FeedbackLayer } from "@/components/progress/FeedbackLayer";
 import { site } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme/theme-script";
 import "./globals.css";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Progress is stored only in this browser. No account, no tracking.
         </footer>
         <EditorDock />
+        <FeedbackLayer />
       </body>
     </html>
   );
