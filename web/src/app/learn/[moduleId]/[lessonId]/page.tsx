@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { challengesFor } from "../../../../../content/challenges";
 import { ChallengeList } from "@/components/lesson/ChallengeList";
+import { LessonChecklist, LessonStatus, LessonTracker, ReadMarker } from "@/components/progress/LessonProgress";
 import { CodeBlock } from "@/components/lesson/CodeBlock";
 import { SnippetRunner } from "@/components/lesson/SnippetRunner";
 import { Theory } from "@/components/lesson/Theory";
 import { Breadcrumbs, Chip, RuntimeBadge } from "@/components/ui/Badges";
+import type { LessonReq } from "@/lib/progress/engine";
 import {
   allLessons,
   getAdjacentLessons,
@@ -40,6 +42,13 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
   const { prev, next } = getAdjacentLessons(lesson.key);
   const challenges = challengesFor(lesson.key);
   const runLanguage = (l: string) => (l === "js" ? "js" : "ts");
+  const req: LessonReq = {
+    key: lesson.key,
+    moduleId: mod.id,
+    hasRunnable: [...lesson.sections, ...lesson.extras.flatMap((e) => e.sections)].some((s) => s.run),
+    challenges: challenges.map((c) => ({ id: c.id, difficulty: c.difficulty })),
+    moduleLessons: mod.lessons.map((l) => l.key),
+  };
 
   const toc = [
     ...(lesson.theory.length ? [{ id: "theory", label: "Theory" }] : []),
@@ -53,6 +62,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
       <article className="flex min-w-0 flex-col gap-10">
+        <LessonTracker req={req} />
         <header className="flex flex-col gap-4">
           <Breadcrumbs
             items={[
@@ -64,6 +74,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
           <span className="font-mono text-sm text-accent-text">{track.title}</span>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{lesson.title}</h1>
           <div className="flex flex-wrap gap-2">
+            <LessonStatus lessonKey={lesson.key} />
             {lesson.chapter && <Chip>{lesson.chapter}</Chip>}
             <RuntimeBadge runtime={lesson.runtime} />
             <Chip>
@@ -117,6 +128,8 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
                 run={section.run}
                 viewOnly={section.viewOnly}
                 expected={section.expected}
+                lessonKey={lesson.key}
+                snippetId={String(section.n)}
               />
             </CodeBlock>
           </section>
@@ -168,12 +181,17 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
                     run={s.run}
                     viewOnly={s.viewOnly}
                     expected={s.expected}
+                    lessonKey={lesson.key}
+                    snippetId={`${extra.sourcePath}#${s.n}`}
                   />
                 </CodeBlock>
               )),
             )}
           </section>
         )}
+
+        <ReadMarker lessonKey={lesson.key} />
+        <LessonChecklist req={req} />
 
         <nav aria-label="Lessons" className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
           {prev ? (

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getCourse } from "@/lib/content/course";
+import { Dashboard } from "@/components/progress/Dashboard";
+import { getCourse, lessonHref } from "@/lib/content/course";
 import { site } from "@/lib/site";
 
 const MODES = [
@@ -28,13 +29,24 @@ const MODES = [
     title: "Playground",
     icon: "🧪",
     text: "Run JS & TS in a sandboxed editor, right in the browser.",
-    phase: "Phase 2",
+    phase: "Soon",
     href: null,
   },
 ] as const;
 
 export default function Home() {
-  const { totals } = getCourse();
+  const { totals, tracks } = getCourse();
+  const lessonIndex = tracks.flatMap((t) =>
+    t.modules.flatMap((m) =>
+      m.lessons.map((l) => ({ key: l.key, title: l.title, href: lessonHref(l), module: `${m.number} ${m.title}` })),
+    ),
+  );
+  const trackIndex = tracks.map((t) => ({
+    id: t.id,
+    number: t.number,
+    title: t.title,
+    lessonKeys: t.modules.flatMap((m) => m.lessons.map((l) => l.key)),
+  }));
   return (
     <div className="flex flex-col gap-12">
       <section className="flex flex-col gap-5 pt-6">
@@ -61,6 +73,8 @@ export default function Home() {
           </span>
         </div>
       </section>
+
+      <Dashboard lessons={lessonIndex} tracks={trackIndex} />
 
       <section aria-labelledby="modes-heading" className="flex flex-col gap-4">
         <h2 id="modes-heading" className="text-sm font-semibold uppercase tracking-wider text-muted">

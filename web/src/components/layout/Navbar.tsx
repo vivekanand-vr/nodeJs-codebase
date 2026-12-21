@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { XpPill } from "@/components/progress/XpPill";
 import { NavLink } from "./NavLink";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -41,12 +42,7 @@ export function Navbar() {
           ))}
         </ul>
         <div className="ml-auto flex items-center gap-3">
-          <span
-            className="hidden rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-muted sm:inline"
-            aria-label="Level 1, 0 XP"
-          >
-            LV 1 · 0 XP
-          </span>
+          <XpPill />
           <ThemeToggle />
         </div>
       </nav>
