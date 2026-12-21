@@ -1,10 +1,11 @@
 /**
- * Single place for branding. The final name is still TBD (see PLATFORM_PLAN.md §17),
- * so everything user-visible reads from here and a rename is a one-line change.
+ * Single place for branding (the name was chosen in PLATFORM_PLAN.md §17). Everything
+ * user-visible reads from here, so a rename is a one-line change.
  */
 export const site = {
-  name: "JSMastery",
-  tagline: "Learn JavaScript & TypeScript by playing — from first variable to senior engineer.",
+  name: "Event Loopers",
+  tagline:
+    "Master JavaScript and TypeScript by predicting what your code does — from your first variable to the last tick of the event loop.",
   description:
     "A gamified, in-browser course: theory, runnable snippets, coding challenges, Guess the Output and timed quizzes. Progress is saved locally.",
 } as const;

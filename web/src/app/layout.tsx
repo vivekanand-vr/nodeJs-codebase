@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { EditorDock } from "@/components/editor/EditorDock";
-import { Navbar } from "@/components/layout/Navbar";
+import { Sidebar } from "@/components/layout/Sidebar";
 import { FeedbackLayer } from "@/components/progress/FeedbackLayer";
 import { site } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme/theme-script";
@@ -41,10 +41,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <Navbar />
-        <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-10 sm:px-6">
-          {children}
-        </main>
+        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-3 sm:px-6 lg:flex-row lg:gap-10">
+          <Sidebar />
+          <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col px-1 py-8 lg:px-0 lg:py-10">
+            {children}
+          </main>
+        </div>
         <footer className="border-t border-border py-6 text-center text-sm text-muted">
           Progress is stored only in this browser. No account, no tracking.
         </footer>

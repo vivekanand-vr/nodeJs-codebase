@@ -1,38 +1,8 @@
+import { ArrowRight, Timer } from "lucide-react";
 import Link from "next/link";
 import { Dashboard } from "@/components/progress/Dashboard";
 import { getCourse, lessonHref } from "@/lib/content/course";
 import { site } from "@/lib/site";
-
-const MODES = [
-  {
-    title: "Learn",
-    icon: "📚",
-    text: "Theory, highlighted code and key takeaways — from first variable to senior frontend & Node backend.",
-    phase: "Live",
-    href: "/learn/",
-  },
-  {
-    title: "Guess the Output",
-    icon: "⏱️",
-    text: "Timed rounds on coercion, the event loop, closures, this-binding and more.",
-    phase: "Live",
-    href: "/guess/",
-  },
-  {
-    title: "Quiz",
-    icon: "🎯",
-    text: "Pick a module, get random scored questions against the clock.",
-    phase: "Phase 5",
-    href: null,
-  },
-  {
-    title: "Playground",
-    icon: "🧪",
-    text: "Run JS & TS in a sandboxed editor, right in the browser.",
-    phase: "Soon",
-    href: null,
-  },
-] as const;
 
 export default function Home() {
   const { totals, tracks } = getCourse();
@@ -66,7 +36,13 @@ export default function Home() {
             href="/learn/"
             className="inline-flex h-11 items-center rounded-lg bg-accent px-5 font-semibold text-accent-contrast shadow-glow transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
           >
-            Start learning →
+            Start learning <ArrowRight aria-hidden="true" className="ml-2 size-4" />
+          </Link>
+          <Link
+            href="/guess/"
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-surface px-5 font-medium transition hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+          >
+            <Timer aria-hidden="true" className="size-4 text-accent-text" /> Guess the Output
           </Link>
           <span className="inline-flex h-11 items-center rounded-lg border border-border bg-surface px-5 text-muted">
             Take the placement quiz
@@ -75,49 +51,6 @@ export default function Home() {
       </section>
 
       <Dashboard lessons={lessonIndex} tracks={trackIndex} />
-
-      <section aria-labelledby="modes-heading" className="flex flex-col gap-4">
-        <h2 id="modes-heading" className="text-sm font-semibold uppercase tracking-wider text-muted">
-          Game modes
-        </h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {MODES.map((m) => {
-            const body = (
-              <>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold">
-                    <span aria-hidden="true" className="mr-2">
-                      {m.icon}
-                    </span>
-                    {m.title}
-                  </h3>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 font-mono text-xs ${m.href ? "bg-accent text-accent-contrast" : "bg-surface-2 text-muted"}`}
-                  >
-                    {m.phase}
-                  </span>
-                </div>
-                <p className="text-sm text-muted">{m.text}</p>
-              </>
-            );
-            const cls = "flex h-full flex-col gap-2 rounded-xl border border-border bg-surface p-5 transition";
-            return (
-              <li key={m.title}>
-                {m.href ? (
-                  <Link
-                    href={m.href}
-                    className={`${cls} hover:border-accent hover:shadow-glow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text`}
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <div className={`${cls} opacity-80`}>{body}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
     </div>
   );
 }

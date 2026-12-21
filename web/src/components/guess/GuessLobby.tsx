@@ -14,6 +14,8 @@ import { MODES } from "@/lib/guess/records";
 import { TOPIC_IDS, type DifficultyFilter, type GuessMode, type GuessQuestion, type TopicId } from "@/lib/guess/types";
 import { useHydrated } from "@/lib/editor/use-hydrated";
 import { useProgress } from "@/lib/progress/store";
+import { ArrowRight, Check } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 const DIFFICULTIES: { value: DifficultyFilter; label: string }[] = [
   { value: "mixed", label: "Mixed" },
@@ -180,9 +182,9 @@ export function GuessLobby() {
                   >
                     <span
                       aria-hidden="true"
-                      className={`grid size-11 shrink-0 place-items-center rounded-lg text-xl ${on ? "bg-accent/15" : "bg-surface-2"}`}
+                      className={`grid size-11 shrink-0 place-items-center rounded-lg ${on ? "bg-accent/15 text-accent-text" : "bg-surface-2 text-muted"}`}
                     >
-                      {MODE_INFO[m].icon}
+                      <Icon name={MODE_INFO[m].icon} className="size-5" />
                     </span>
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="font-semibold">{MODE_INFO[m].label}</span>
@@ -191,11 +193,11 @@ export function GuessLobby() {
                     </span>
                     <span
                       aria-hidden="true"
-                      className={`absolute top-3 right-3 grid size-5 place-items-center rounded-full border text-[11px] ${
+                      className={`absolute top-3 right-3 grid size-5 place-items-center rounded-full border ${
                         on ? "border-accent bg-accent text-accent-contrast" : "border-border"
                       }`}
                     >
-                      {on && "✓"}
+                      {on && <Check className="size-3" strokeWidth={3} />}
                     </span>
                   </button>
                 );
@@ -260,7 +262,7 @@ export function GuessLobby() {
                           on ? "border-accent bg-accent text-accent-contrast" : "border-border"
                         }`}
                       >
-                        {on && "✓"}
+                        {on && <Check className="size-3" strokeWidth={3} />}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className={`text-sm font-medium ${on ? "" : "text-muted"}`}>{t.label}</span>
@@ -300,7 +302,7 @@ export function GuessLobby() {
           </Step>
         </div>
 
-        <aside className="flex flex-col gap-6 lg:sticky lg:top-20">
+        <aside className="flex flex-col gap-6 lg:sticky lg:top-6">
           <section
             aria-labelledby="summary-heading"
             className="flex flex-col gap-4 rounded-2xl border border-accent/40 bg-surface p-5 shadow-glow"
@@ -312,7 +314,7 @@ export function GuessLobby() {
               Your round
             </h2>
             <p className="flex items-center gap-3 text-xl font-bold">
-              <span aria-hidden="true">{MODE_INFO[mode].icon}</span>
+              <Icon name={MODE_INFO[mode].icon} className="size-5 text-accent-text" />
               {MODE_INFO[mode].label}
             </p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
@@ -338,7 +340,8 @@ export function GuessLobby() {
               data-testid="start-round"
               className={`rounded-lg bg-accent px-6 py-3 text-base font-semibold text-accent-contrast shadow-glow transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none ${focusRing}`}
             >
-              Start {MODE_INFO[mode].label} →
+              Start {MODE_INFO[mode].label}
+              <ArrowRight aria-hidden="true" className="ml-2 inline size-4" />
             </button>
             <p className="min-h-5 text-center text-xs text-muted" aria-live="polite">
               {status ?? (
@@ -383,8 +386,9 @@ export function GuessLobby() {
                       .map((s) => (
                         <li key={s.at} className="flex flex-col gap-0.5 py-2">
                           <span className="flex items-baseline justify-between gap-2">
-                            <span className="font-medium">
-                              {MODE_INFO[s.mode].icon} {MODE_INFO[s.mode].label}
+                            <span className="inline-flex items-center gap-1.5 font-medium">
+                              <Icon name={MODE_INFO[s.mode].icon} className="size-3.5 text-muted" />
+                              {MODE_INFO[s.mode].label}
                             </span>
                             <span className="font-mono text-accent-text">{s.score.toLocaleString()} pts</span>
                           </span>
@@ -414,8 +418,9 @@ export function GuessLobby() {
       {/* phones: the summary sits below everything, so keep Start in reach */}
       <div className="sticky bottom-3 z-30 flex items-center gap-3 rounded-xl border border-accent/40 bg-surface/95 p-3 shadow-glow backdrop-blur lg:hidden">
         <span className="min-w-0 flex-1 text-sm">
-          <span className="block truncate font-semibold">
-            {MODE_INFO[mode].icon} {MODE_INFO[mode].label}
+          <span className="flex items-center gap-1.5 truncate font-semibold">
+            <Icon name={MODE_INFO[mode].icon} className="size-4 shrink-0 text-accent-text" />
+            {MODE_INFO[mode].label}
           </span>
           <span className="block truncate text-xs text-muted">
             {status ?? `${topicSummary} · ${openEnded ? `up to ${available}` : round} questions`}
@@ -427,7 +432,7 @@ export function GuessLobby() {
           disabled={!round || (!ordering && selected.length === 0)}
           className={`shrink-0 rounded-lg bg-accent px-5 py-2.5 font-semibold text-accent-contrast transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
         >
-          Start →
+          Start <ArrowRight aria-hidden="true" className="ml-1 inline size-4" />
         </button>
       </div>
     </div>

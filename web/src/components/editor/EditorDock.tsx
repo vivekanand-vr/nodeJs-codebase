@@ -10,6 +10,7 @@ import { useProgress } from "@/lib/progress/store";
 import type { TestEvent } from "@/lib/sandbox/protocol";
 import { useRun } from "@/lib/sandbox/use-run";
 import type { EditorApi } from "./CodeEditor";
+import { CircleCheck, Lightbulb, Play, RotateCcw, Square, SquarePen } from "lucide-react";
 
 // Monaco is big: load it only when the dock first opens.
 const CodeEditor = dynamic(() => import("./CodeEditor").then((m) => m.CodeEditor), {
@@ -42,7 +43,8 @@ export function EditorDock() {
         onClick={() => setOpen(true)}
         className="fixed right-4 bottom-4 z-40 rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium shadow-glow hover:border-accent"
       >
-        ✎ Editor · {doc.title}
+        <SquarePen aria-hidden="true" className="mr-1.5 inline size-4" />
+        Editor · {doc.title}
       </button>
     );
   }
@@ -218,7 +220,7 @@ function DockBody({
         </span>
         {running ? (
           <button type="button" onClick={stop} className={`${btn} bg-danger/15 text-danger hover:bg-danger/25`}>
-            ■ Stop
+            <Square aria-hidden="true" className="size-3 fill-current" /> Stop
           </button>
         ) : (
           <button
@@ -227,7 +229,7 @@ function DockBody({
             title="Ctrl/⌘ + Enter"
             className={`${btn} bg-accent text-accent-contrast hover:brightness-95`}
           >
-            ▶ {challenge ? "Run tests" : "Run"}
+            <Play aria-hidden="true" className="size-3 fill-current" /> {challenge ? "Run tests" : "Run"}
           </button>
         )}
         <button
@@ -240,7 +242,7 @@ function DockBody({
           }}
           className={`${btn} text-muted hover:bg-surface-2 hover:text-text`}
         >
-          ↺ Reset
+          <RotateCcw aria-hidden="true" className="size-3.5" /> Reset
         </button>
         {challenge && (
           <>
@@ -254,7 +256,7 @@ function DockBody({
               }}
               className={`${btn} text-muted hover:bg-surface-2 hover:text-text`}
             >
-              💡 Hint ({challenge.hints.length - hintsShown})
+              <Lightbulb aria-hidden="true" className="size-3.5" /> Hint ({challenge.hints.length - hintsShown})
             </button>
             {confirmSolution ? (
               <span className="flex items-center gap-1 text-xs">
@@ -363,9 +365,10 @@ function DockBody({
                 {passed && (
                   <p
                     role="status"
-                    className="border-b border-border bg-success/10 px-3 py-2 text-sm font-semibold text-success"
+                    className="flex items-center gap-1.5 border-b border-border bg-success/10 px-3 py-2 text-sm font-semibold text-success"
                   >
-                    ✓ Challenge passed{attempts === 0 ? " on the first try" : ""}!
+                    <CircleCheck aria-hidden="true" className="size-4" /> Challenge passed
+                    {attempts === 0 ? " on the first try" : ""}!
                   </p>
                 )}
                 {allTests.length ? (

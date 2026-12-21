@@ -1,6 +1,6 @@
-# JSMastery (working name) — Interactive JavaScript & TypeScript Learning Platform
+# Event Loopers — Interactive JavaScript & TypeScript Learning Platform
 
-> **Working name:** *JSMastery* (alternatives and a brand-conflict note are in [§17](#17-decisions-log)). A gamified platform that runs entirely in the browser. It lives in this repository and turns the existing `Module_*` code files into a structured course, from complete beginner to senior engineer. Each lesson has theory, runnable snippets, coding challenges, a "Guess the Output" arena, timed quizzes, and progress tracking saved in localStorage.
+> **Name:** *Event Loopers* (it replaced the working name *JSMastery*; see [§17](#17-decisions-log)). A gamified platform that runs entirely in the browser. It lives in this repository and turns the existing `Module_*` code files into a structured course, from complete beginner to senior engineer. Each lesson has theory, runnable snippets, coding challenges, a "Guess the Output" arena, timed quizzes, and progress tracking saved in localStorage.
 
 ---
 
@@ -781,7 +781,8 @@ interface QuizQuestion {
   - **Selection and spaced repetition.** Weighted sampling without repeats (unseen 3, box 1 → 3, box 2 → 2, box 3+ → 1, doubled when due) using the per-question Leitner stats, which now persist under `jslearn:v1:questions`. The last 100 rounds persist under `jslearn:v1:history`. Both are normalized on read and import, and both are included in backups and in Reset. The Review page that reads the stats arrives in Phase 5.
   - **UI.** `/guess/` is a three-step lobby (mode cards with their timer rule, topic checkboxes with live counts and Select all / Clear, difficulty and length) beside a sticky "Your round" summary with the Start button, the personal best for that setup, the scoring rules, your record and recent rounds. On phones the summary moves below and a sticky bar keeps Start in reach. `/guess/play/` shows the timer bar, score, combo and lives, the code, the options (keys 1–4) and, after answering, the result, the explanation, **▶ Run it** (the real sandbox) and Next (N). Blitz auto-advances and leaves explanations for the results page. The results page shows score, accuracy, best combo, XP, a per-topic breakdown, a personal-best banner, every missed question with its explanation, and Play again / Retry missed / Copy result. Code is coloured by a small client-side tokenizer, because Shiki only runs at build time.
   - **Progress integration.** `guess-answer` and `guess-finish` are new engine events, and `ProgressData.guess` holds the totals. Seven new badges bring the total to 28: First guess, Mind reader (100 correct), On fire (10 in a row), Ice cold (correct with under 3 s left), Perfect round, Loop master (50 event loop answers) and TDZ survivor (25 hoisting answers; changed from "all", since the bank grows). The level-up modal is held until the round ends, so a timed question is never covered.
-  - **Tests.** Vitest has 611 tests (+41: scoring, session, selection, SRS, records, tokenizer, URL config, engine events and badges, backup, and the bank itself). Playwright has 24 (+7): a perfect round with XP, badge and history, a wrong answer with explanation and ▶ Run it, the keyboard and a timeout, Survival to the end and retry, Blitz, the lobby topic filter and summary, and Event Loop Order.
+  - **Shell and branding** (done alongside Phase 4). The platform is now named **Event Loopers** (see §17), with a new tagline. The top navbar became a left sidebar (`Sidebar.tsx`): a floating card that is only as tall as its content, holding the logo, the XP pill, the navigation with icons and the theme toggle. On phones it is a top bar with a fold-out menu. The home page no longer lists the game modes; it links to Learn and Guess the Output directly. Every emoji in the UI was replaced by a [lucide-react](https://lucide.dev) icon, badges included: they store an icon name (`src/lib/icons.ts`).
+  - **Tests.** Vitest has 611 tests (+41: scoring, session, selection, SRS, records, tokenizer, URL config, engine events and badges, backup, and the bank itself). Playwright has 25 (+8): a perfect round with XP, badge and history, a wrong answer with explanation and ▶ Run it, the keyboard and a timeout, Survival to the end and retry, Blitz, the lobby topic filter and summary, Event Loop Order, and the phone menu.
 
 ### Phase 5 — Quiz (1 week)
 - Scope picker (track/module/topic), settings, all question types, weighted random selection, results page with breakdown, Review deck (SRS).
@@ -834,7 +835,9 @@ interface QuizQuestion {
 | 4 | **New lessons as code files** | **Yes.** They are added as `Module_07`–`Module_12` (see §4.1). MDX in `/web/content` is used only for enrichment (callouts, diagrams, challenge prose). |
 
 ### Name
-*JSMastery* works well, but **"JavaScript Mastery" / "JS Mastery" is already a large, well-known JS education brand** (YouTube channel and courses). That brings a confusion/trademark risk and SEO competition. Alternatives:
+**Decision: *Event Loopers*.** It is named after the event loop, the topic the platform keeps coming back to, and it avoids the clash below. Storage keys keep the brand-neutral `jslearn:` prefix, so the rename moved no user data.
+
+The working name *JSMastery* worked well, but **"JavaScript Mastery" / "JS Mastery" is already a large, well-known JS education brand** (YouTube channel and courses). That brings a confusion/trademark risk and SEO competition. Alternatives:
 
 | Name | Why it fits |
 |---|---|

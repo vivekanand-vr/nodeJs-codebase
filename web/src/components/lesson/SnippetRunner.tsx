@@ -6,6 +6,7 @@ import { useProgress } from "@/lib/progress/store";
 import { describeLine, editorCode } from "@/lib/sandbox/program";
 import { useRun } from "@/lib/sandbox/use-run";
 import { ConsoleLines, ErrorBox, ExpectedOutput } from "@/components/sandbox/RunOutput";
+import { Play, Square, SquarePen } from "lucide-react";
 
 const VIEW_ONLY: Record<ViewOnlyReason, string> = {
   node: "Uses Node.js APIs — run it locally with Node.",
@@ -63,7 +64,7 @@ export function SnippetRunner({
       <div className="flex flex-wrap items-center gap-2 px-3 py-1.5">
         {running ? (
           <button type="button" onClick={stop} className={`${button} bg-danger/15 text-danger hover:bg-danger/25`}>
-            ■ Stop
+            <Square aria-hidden="true" className="size-3 fill-current" /> Stop
           </button>
         ) : (
           <button
@@ -75,7 +76,7 @@ export function SnippetRunner({
             className={`${button} bg-accent text-accent-contrast hover:brightness-95`}
             aria-label={`Run: ${title}`}
           >
-            ▶ Run
+            <Play aria-hidden="true" className="size-3 fill-current" /> Run
           </button>
         )}
         <button
@@ -85,7 +86,7 @@ export function SnippetRunner({
           }
           className={`${button} text-muted hover:bg-surface hover:text-text`}
         >
-          ✎ Open in editor
+          <SquarePen aria-hidden="true" className="size-3.5" /> Open in editor
         </button>
         {program.deps.length > 0 && (
           <span className="text-xs text-muted">

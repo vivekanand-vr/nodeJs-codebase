@@ -4,6 +4,10 @@ import { useEffect, useRef } from "react";
 import { achievementById } from "@/lib/progress/achievements";
 import { useFeedback, type Toast } from "@/lib/progress/feedback";
 import { useProgress } from "@/lib/progress/store";
+import { GraduationCap, X } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { Stars } from "./LessonProgress";
+import { ArrowRight } from "lucide-react";
 
 const TOAST_MS = { xp: 2600, lesson: 4000, badge: 5000 } as const;
 const CONFETTI = ["var(--accent)", "var(--success)", "var(--info)", "var(--danger)"];
@@ -23,7 +27,7 @@ export function FeedbackLayer() {
       <ol
         aria-live="polite"
         aria-label="Notifications"
-        className="pointer-events-none fixed top-16 right-4 z-50 flex w-72 flex-col gap-2"
+        className="pointer-events-none fixed top-20 right-4 z-50 lg:top-6 flex w-72 flex-col gap-2"
       >
         {toasts.map((t) => (
           <ToastItem key={t.id} toast={t} />
@@ -60,21 +64,17 @@ function ToastItem({ toast }: { toast: Toast }) {
       )}
       {toast.kind === "lesson" && (
         <>
-          <span aria-hidden="true" className="text-xl">
-            🎓
-          </span>
+          <GraduationCap aria-hidden="true" className="size-6 shrink-0 text-accent-text" />
           <span className="flex flex-col">
             <span className="text-sm font-semibold">{toast.title}</span>
-            <span className="text-xs" aria-label={`${toast.detail?.length ?? 0} stars`}>
-              {toast.detail}
-            </span>
+            <Stars stars={toast.stars ?? 0} className="text-xs" />
           </span>
         </>
       )}
       {badge && (
         <>
-          <span aria-hidden="true" className="text-2xl">
-            {badge.icon}
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent-text">
+            <Icon name={badge.icon} className="size-5" />
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="text-xs text-accent-text">Badge unlocked</span>
@@ -89,7 +89,7 @@ function ToastItem({ toast }: { toast: Toast }) {
         aria-label="Dismiss"
         className="ml-auto self-start text-xs text-muted hover:text-text"
       >
-        ✕
+        <X aria-hidden="true" className="size-3.5" />
       </button>
     </li>
   );
@@ -159,7 +159,8 @@ function LevelUpDialog() {
             onClick={close}
             className="mt-2 rounded-lg bg-accent px-5 py-2 font-semibold text-accent-contrast hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
           >
-            Keep going →
+            Keep going
+            <ArrowRight aria-hidden="true" className="ml-1 inline size-3.5 align-[-2px]" />
           </button>
         </div>
       )}

@@ -217,7 +217,7 @@ export function reduce(
         }
         if (stars > before) {
           lesson.stars = stars;
-          if (stars === 3) gain(XP.threeStarBonus, "⭐⭐⭐ bonus");
+          if (stars === 3) gain(XP.threeStarBonus, "3-star bonus");
           effects.push({ type: "lesson-complete", lessonKey: event.lessonKey, stars });
         }
       }

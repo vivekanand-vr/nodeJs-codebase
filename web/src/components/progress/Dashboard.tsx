@@ -9,6 +9,10 @@ import { levelProgress, rankFor } from "@/lib/progress/levels";
 import { useProgress } from "@/lib/progress/store";
 import { ProgressBar } from "./CourseProgress";
 import { Stars } from "./LessonProgress";
+import { Flame, PartyPopper, Snowflake } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { StarCount } from "@/components/ui/StarCount";
+import { ArrowRight } from "lucide-react";
 
 export interface LessonIndexEntry {
   key: string;
@@ -70,11 +74,15 @@ export function Dashboard({ lessons, tracks }: { lessons: LessonIndexEntry[]; tr
                 href={next.href}
                 className="mt-auto self-start rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
               >
-                {nextProgress ? "Continue →" : "Start →"}
+                {nextProgress ? "Continue" : "Start"}
+                <ArrowRight aria-hidden="true" className="ml-1 inline size-3.5 align-[-2px]" />
               </Link>
             </>
           ) : (
-            <p className="text-sm">You&apos;ve completed every lesson. 🎉</p>
+            <p className="text-sm">
+              You&apos;ve completed every lesson.{" "}
+              <PartyPopper aria-hidden="true" className="inline size-4 text-accent-text" />
+            </p>
           )}
         </div>
 
@@ -97,11 +105,15 @@ export function Dashboard({ lessons, tracks }: { lessons: LessonIndexEntry[]; tr
             <p className="text-lg font-semibold">
               {todayXp >= goal ? "Goal reached!" : `${goal - todayXp} XP to goal`}
             </p>
-            <p className={`text-sm ${streak.activeToday ? "" : "text-muted"}`}>
-              🔥 {streak.days}-day streak
+            <p className={`flex items-center gap-1 text-sm ${streak.activeToday ? "" : "text-muted"}`}>
+              <Flame aria-hidden="true" className="size-4 text-accent-text" />
+              {streak.days}-day streak
               {streak.freezes > 0 && (
-                <span className="ml-1 text-xs text-info" title="Each freeze forgives one missed day">
-                  · ❄️ {streak.freezes}
+                <span
+                  className="ml-1 inline-flex items-center gap-1 text-xs text-info"
+                  title="Each freeze forgives one missed day"
+                >
+                  · <Snowflake aria-hidden="true" className="size-3.5" /> {streak.freezes}
                 </span>
               )}
             </p>
@@ -128,7 +140,7 @@ export function Dashboard({ lessons, tracks }: { lessons: LessonIndexEntry[]; tr
                     </span>
                     <span className="shrink-0 font-mono text-xs text-muted">
                       {done}/{t.lessonKeys.length}
-                      {stars > 0 && <span className="ml-2 text-accent-text">★ {stars}</span>}
+                      {stars > 0 && <StarCount stars={stars} className="ml-2" />}
                     </span>
                   </div>
                   <ProgressBar value={done} max={t.lessonKeys.length} label={`${t.title} progress`} />
@@ -141,7 +153,8 @@ export function Dashboard({ lessons, tracks }: { lessons: LessonIndexEntry[]; tr
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold">Recent badges</h3>
             <Link href="/profile/" className="text-xs text-muted hover:text-accent-text">
-              All badges →
+              All badges
+              <ArrowRight aria-hidden="true" className="ml-1 inline size-3.5 align-[-2px]" />
             </Link>
           </div>
           {badges.length ? (
@@ -150,8 +163,8 @@ export function Dashboard({ lessons, tracks }: { lessons: LessonIndexEntry[]; tr
                 const a = achievementById[id];
                 return (
                   <li key={id} className="flex items-center gap-3">
-                    <span aria-hidden="true" className="text-2xl">
-                      {a.icon}
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent-text">
+                      <Icon name={a.icon} className="size-5" />
                     </span>
                     <span className="flex flex-col">
                       <span className="text-sm font-medium">{a.title}</span>

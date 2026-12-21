@@ -28,6 +28,8 @@ test("a perfect classic round scores, earns XP and a badge, and is remembered", 
     const q = await shown(page, all);
     await optionButton(page, q.answer).click();
     await expect(page.getByTestId("feedback")).toContainText("Correct");
+    // the badge toast shows on the first correct answer and disappears after a few seconds
+    if (i === 0) await expect(page.getByRole("list", { name: "Notifications" })).toContainText("First guess");
     await page.getByTestId("next").click();
   }
   // the coercion bank has 6 easy questions: the round ends after them
@@ -35,7 +37,6 @@ test("a perfect classic round scores, earns XP and a badge, and is remembered", 
   await expect(page.getByTestId("results")).toContainText("6/6");
   const points = Number((await page.getByTestId("final-score").innerText()).replace(/\D/g, ""));
   expect(points).toBeGreaterThan(600); // 6 × 100 base + speed bonus + combo multipliers
-  await expect(page.getByRole("list", { name: "Notifications" })).toContainText("First guess");
   await expect(page.getByTestId("xp-pill")).not.toContainText("0 XP");
 
   await page.goto("/guess/");

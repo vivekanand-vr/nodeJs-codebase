@@ -52,7 +52,9 @@ test("reading, running and passing the required challenges completes the lesson"
   await expect(page.getByTestId("lesson-status").getByLabel("2 of 3 stars")).toBeVisible();
 
   await page.goto("/learn/functions-1/");
-  await expect(page.getByRole("link", { name: /Functions in JavaScript/ })).toContainText("★");
+  await expect(
+    page.getByRole("link", { name: /Functions in JavaScript/ }).getByRole("img", { name: /of 3 stars/ }),
+  ).toBeVisible();
   await page.goto("/");
   await expect(page.getByTestId("dashboard")).toBeVisible();
   await expect(page.getByTestId("dashboard")).toContainText("Up next");

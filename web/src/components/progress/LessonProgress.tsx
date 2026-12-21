@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useHydrated } from "@/lib/editor/use-hydrated";
 import { requirements, XP, type LessonReq } from "@/lib/progress/engine";
 import { useProgress } from "@/lib/progress/store";
+import { Check as CheckIcon, Star } from "lucide-react";
 
 /** Tells the store what this lesson asks for and records the visit. Renders nothing. */
 export function LessonTracker({ req }: { req: LessonReq }) {
@@ -40,14 +41,15 @@ export function ReadMarker({ lessonKey }: { lessonKey: string }) {
 
 export function Stars({ stars, className = "" }: { stars: number; className?: string }) {
   return (
-    <span className={`font-mono tracking-tight ${className}`} aria-label={`${stars} of 3 stars`}>
-      {"★".repeat(stars)}
-      <span className="opacity-30">{"★".repeat(3 - stars)}</span>
+    <span role="img" className={`inline-flex items-center gap-0.5 ${className}`} aria-label={`${stars} of 3 stars`}>
+      {[0, 1, 2].map((i) => (
+        <Star key={i} aria-hidden="true" className={`size-[1.1em] ${i < stars ? "fill-current" : "opacity-30"}`} />
+      ))}
     </span>
   );
 }
 
-/** Header chip: "★★☆ Completed" / "In progress". */
+/** Header chip: stars + "Completed" / "In progress". */
 export function LessonStatus({ lessonKey }: { lessonKey: string }) {
   const hydrated = useHydrated();
   const lesson = useProgress((s) => s.lessons[lessonKey]);
@@ -121,7 +123,7 @@ export function LessonChecklist({ req }: { req: LessonReq }) {
         </ul>
       )}
       <p className="text-xs text-muted">
-        +{XP.lessonComplete} XP for completing, +{XP.threeStarBonus} more for ★★★.
+        +{XP.lessonComplete} XP for completing, +{XP.threeStarBonus} more for 3 stars.
       </p>
     </section>
   );
@@ -136,7 +138,7 @@ function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
           ok ? "border-success bg-success/15 text-success" : "border-border"
         }`}
       >
-        {ok ? "✓" : ""}
+        {ok && <CheckIcon className="size-3" strokeWidth={3} />}
       </span>
       {children}
       <span className="sr-only">{ok ? " — done" : " — not yet"}</span>

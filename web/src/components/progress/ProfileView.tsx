@@ -12,6 +12,9 @@ import { DAILY_GOALS } from "@/lib/progress/schema";
 import { useProgress } from "@/lib/progress/store";
 import { ProgressBar } from "./CourseProgress";
 import { Heatmap } from "./Heatmap";
+import { Download, Flame, Lock, Upload } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { StarCount } from "@/components/ui/StarCount";
 
 const card = "flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5";
 const btn =
@@ -27,6 +30,21 @@ export function ProfileView({ totalLessons }: { totalLessons: number }) {
   const s = stats(data);
   const streak = streakView(profile.streak, dateKey(new Date()));
   const unlocked = ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length;
+
+  const tiles: [string, React.ReactNode][] = [
+    ["Lessons", `${s.lessonsCompleted}/${totalLessons}`],
+    ["Stars", <StarCount key="stars" stars={s.stars} />],
+    ["Challenges", s.challengesPassed],
+    ["Snippets run", s.snippetsRun],
+    [
+      "Streak",
+      <span key="streak" className="inline-flex items-center gap-1">
+        <Flame aria-hidden="true" className="size-5 text-accent-text" />
+        {streak.days}
+      </span>,
+    ],
+    ["Longest streak", profile.streak.longest],
+  ];
 
   return (
     <div className="flex flex-col gap-8">
@@ -46,14 +64,7 @@ export function ProfileView({ totalLessons }: { totalLessons: number }) {
       </header>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {[
-          ["Lessons", `${s.lessonsCompleted}/${totalLessons}`],
-          ["Stars", `★ ${s.stars}`],
-          ["Challenges", s.challengesPassed],
-          ["Snippets run", s.snippetsRun],
-          ["Streak", `🔥 ${streak.days}`],
-          ["Longest streak", profile.streak.longest],
-        ].map(([label, value]) => (
+        {tiles.map(([label, value]) => (
           <div key={label} className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4">
             <dt className="text-xs text-muted">{label}</dt>
             <dd className="font-mono text-xl font-semibold">{value}</dd>
@@ -83,8 +94,10 @@ export function ProfileView({ totalLessons }: { totalLessons: number }) {
                 key={a.id}
                 className={`flex items-center gap-3 rounded-xl border p-3 ${at ? "border-accent/60 bg-accent/5" : "border-border opacity-60"}`}
               >
-                <span aria-hidden="true" className={`text-2xl ${at ? "" : "grayscale"}`}>
-                  {at ? a.icon : "🔒"}
+                <span
+                  className={`grid size-10 shrink-0 place-items-center rounded-lg ${at ? "bg-accent/15 text-accent-text" : "bg-surface-2 text-muted"}`}
+                >
+                  {at ? <Icon name={a.icon} className="size-5" /> : <Lock aria-hidden="true" className="size-4" />}
                 </span>
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm font-semibold">
@@ -219,12 +232,12 @@ function DataControls() {
           onClick={exportFile}
           className={`${btn} bg-accent text-accent-contrast hover:brightness-105`}
         >
-          ⤓ Export progress
+          <Download aria-hidden="true" className="size-4" /> Export progress
         </button>
         <label
           className={`${btn} cursor-pointer border border-border hover:border-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-text`}
         >
-          ⤒ Import backup…
+          <Upload aria-hidden="true" className="size-4" /> Import backup…
           <input
             ref={fileRef}
             type="file"

@@ -1,13 +1,18 @@
 /** A round's settings travel in the URL (`/guess/play/?mode=…`), so a refresh replays the same questions. */
+import type { IconName } from "../icons.ts";
 import { LENGTHS, type SessionConfig } from "./select.ts";
 import { MODES } from "./records.ts";
 import { TOPIC_IDS, type DifficultyFilter, type GuessMode, type TopicId } from "./types.ts";
 
-export const MODE_INFO: Record<GuessMode, { label: string; icon: string; blurb: string }> = {
-  classic: { label: "Classic", icon: "⏱️", blurb: "A fixed round of 10–30 questions, each on its own timer." },
-  blitz: { label: "Blitz", icon: "⚡", blurb: "One shared clock. Answer as many as you can." },
-  survival: { label: "Survival", icon: "❤️", blurb: "Keep going until you run out of lives." },
-  ordering: { label: "Event Loop Order", icon: "🔁", blurb: "Which line logs first? Sync, microtasks and timers." },
+export const MODE_INFO: Record<GuessMode, { label: string; icon: IconName; blurb: string }> = {
+  classic: { label: "Classic", icon: "Timer", blurb: "A fixed round of 10–30 questions, each on its own timer." },
+  blitz: { label: "Blitz", icon: "Zap", blurb: "One shared clock. Answer as many as you can." },
+  survival: { label: "Survival", icon: "Heart", blurb: "Keep going until you run out of lives." },
+  ordering: {
+    label: "Event Loop Order",
+    icon: "ListOrdered",
+    blurb: "Which line logs first? Sync, microtasks and timers.",
+  },
 };
 
 type Params = { get(name: string): string | null };

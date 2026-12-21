@@ -7,6 +7,8 @@ import { renderInline } from "@/components/lesson/inline";
 import { configToQuery, MODE_INFO, newSeed } from "@/lib/guess/config";
 import { accuracy, totalXp, type SessionState } from "@/lib/guess/session";
 import { CodeView } from "./CodeView";
+import { Trophy } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 const topicLabel = Object.fromEntries(TOPICS.map((t) => [t.id, t.label]));
 const END_TEXT = {
@@ -52,8 +54,9 @@ export function GuessResults({
   return (
     <div className="flex flex-col gap-8" data-testid="results">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-sm text-accent-text">
-          {MODE_INFO[config.mode].icon} {MODE_INFO[config.mode].label} · {END_TEXT[session.endReason ?? "completed"]}
+        <p className="inline-flex items-center gap-1.5 font-mono text-sm text-accent-text">
+          <Icon name={MODE_INFO[config.mode].icon} className="size-4" />
+          {MODE_INFO[config.mode].label} · {END_TEXT[session.endReason ?? "completed"]}
         </p>
         <h1 className="text-3xl font-bold tracking-tight">
           <span className="highlight" data-testid="final-score">
@@ -61,8 +64,9 @@ export function GuessResults({
           </span>
         </h1>
         {isBest && (
-          <p role="status" className="font-semibold text-success">
-            🏆 New personal best{previousBest ? ` — beat ${previousBest.toLocaleString()}` : "!"}
+          <p role="status" className="inline-flex items-center gap-2 font-semibold text-success">
+            <Trophy aria-hidden="true" className="size-5" /> New personal best
+            {previousBest ? ` — beat ${previousBest.toLocaleString()}` : "!"}
           </p>
         )}
         {!recorded && <p className="text-muted">No answers were given, so nothing was recorded.</p>}

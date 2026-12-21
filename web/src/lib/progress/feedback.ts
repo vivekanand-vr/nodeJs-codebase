@@ -15,6 +15,8 @@ export interface Toast {
   title: string;
   detail?: string;
   amount?: number;
+  /** stars earned, for kind "lesson" */
+  stars?: number;
   /** last update (ms) — toasts auto-dismiss relative to it */
   at: number;
 }
@@ -67,7 +69,7 @@ export const useFeedback = create<FeedbackState>()((set) => ({
             id: nextId++,
             kind: "lesson",
             title: "Lesson complete",
-            detail: "⭐".repeat(e.stars),
+            stars: e.stars,
             at: now,
           });
         if (e.type === "achievement") toasts.push({ id: nextId++, kind: "badge", title: "Badge unlocked", badge: e.id, at: now }); // prettier-ignore

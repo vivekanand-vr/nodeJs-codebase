@@ -7,7 +7,7 @@ const lessons = course.tracks.flatMap((t) => t.modules.flatMap((m) => m.lessons)
 
 test("course map → module → lesson navigation", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Start learning →" }).click();
+  await page.getByRole("link", { name: "Start learning" }).click();
   await expect(page).toHaveURL(/\/learn\/$/);
   await expect(page.getByRole("heading", { level: 2, name: "JavaScript Foundations" })).toBeVisible();
 
@@ -19,7 +19,7 @@ test("course map → module → lesson navigation", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Theory" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Key takeaways" })).toBeVisible();
 
-  await page.getByRole("link", { name: /Next →/ }).click();
+  await page.getByRole("link", { name: /^Next/ }).click();
   await expect(page).toHaveURL(/\/learn\/values-and-types\/typeof\/$/);
 });
 

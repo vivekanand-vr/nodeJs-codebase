@@ -3,6 +3,7 @@
 import type { ConsoleEvent, ErrorEvent, TestEvent } from "@/lib/sandbox/protocol";
 import type { RunPhase } from "@/lib/sandbox/use-run";
 import { compareOutput } from "@/lib/sandbox/expected";
+import { Check, Dot, X } from "lucide-react";
 
 const LEVEL_CLASS: Record<ConsoleEvent["level"], string> = {
   log: "text-text",
@@ -67,8 +68,8 @@ export function TestList({ tests }: { tests: TestEvent[] }) {
       <ul aria-label="Test results" className="flex flex-col">
         {tests.map((t, i) => (
           <li key={i} className="flex gap-2 border-t border-border px-3 py-1.5 text-sm">
-            <span aria-hidden="true" className={t.pass ? "text-success" : "text-danger"}>
-              {t.pass ? "✓" : "✗"}
+            <span aria-hidden="true" className={`mt-0.5 ${t.pass ? "text-success" : "text-danger"}`}>
+              {t.pass ? <Check className="size-4" /> : <X className="size-4" />}
             </span>
             <span className="flex min-w-0 flex-col">
               <span>
@@ -105,8 +106,8 @@ export function ExpectedOutput({ expected, lines }: { expected: string[]; lines:
       <ul className="px-3 py-1.5 font-mono text-xs">
         {cmp.items.map((item, i) => (
           <li key={i} className="flex gap-2">
-            <span aria-hidden="true" className={item.matched ? "text-success" : "text-muted"}>
-              {item.matched ? "✓" : "·"}
+            <span aria-hidden="true" className={`mt-px ${item.matched ? "text-success" : "text-muted"}`}>
+              {item.matched ? <Check className="size-3.5" /> : <Dot className="size-3.5" />}
             </span>
             <span className={item.matched ? "text-muted" : "text-text"}>
               {item.text}

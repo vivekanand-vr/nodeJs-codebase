@@ -24,6 +24,8 @@ import { useProgress } from "@/lib/progress/store";
 import { useRun } from "@/lib/sandbox/use-run";
 import { CodeView } from "./CodeView";
 import { GuessResults } from "./GuessResults";
+import { AlarmClock, CircleCheck, CircleX, Heart, HeartCrack, Play } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 type Phase = "loading" | "question" | "feedback" | "results";
 
@@ -202,8 +204,9 @@ export function GuessPlay() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-        <span className="font-semibold">
-          {MODE_INFO[mode].icon} {MODE_INFO[mode].label}
+        <span className="inline-flex items-center gap-1.5 font-semibold">
+          <Icon name={MODE_INFO[mode].icon} className="size-4 text-accent-text" />
+          {MODE_INFO[mode].label}
         </span>
         <span className="font-mono text-muted" aria-label="Question number">
           {mode === "classic" || mode === "ordering"
@@ -211,9 +214,14 @@ export function GuessPlay() {
             : `Question ${answeredCount + (feedback ? 0 : 1)}`}
         </span>
         {mode === "survival" && (
-          <span aria-label={`${session.lives} lives left`} role="img" className="tracking-wider">
-            {"❤️".repeat(session.lives)}
-            <span className="opacity-30">{"🖤".repeat(Math.max(0, 3 - session.lives))}</span>
+          <span aria-label={`${session.lives} lives left`} role="img" className="inline-flex gap-0.5 text-danger">
+            {[0, 1, 2].map((i) =>
+              i < session.lives ? (
+                <Heart key={i} aria-hidden="true" className="size-4 fill-current" />
+              ) : (
+                <HeartCrack key={i} aria-hidden="true" className="size-4 opacity-40" />
+              ),
+            )}
           </span>
         )}
         <span className="ml-auto font-mono" data-testid="score">
@@ -289,7 +297,12 @@ export function GuessPlay() {
                 {i + 1}
               </kbd>
               <pre className="min-w-0 flex-1 font-mono text-sm break-words whitespace-pre-wrap">{option}</pre>
-              {status !== "idle" && <span aria-hidden="true">{status === "correct" ? "✅" : "❌"}</span>}
+              {status !== "idle" &&
+                (status === "correct" ? (
+                  <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-success" />
+                ) : (
+                  <CircleX aria-hidden="true" className="size-5 shrink-0 text-danger" />
+                ))}
               {status !== "idle" && (
                 <span className="sr-only">{status === "correct" ? "Correct answer" : "Your answer, wrong"}</span>
               )}
@@ -307,16 +320,21 @@ export function GuessPlay() {
         >
           <p className="text-lg font-semibold">
             {last.correct ? (
-              <span className="text-success">
-                ✅ Correct <span className="font-mono text-base">+{last.points} pts</span>
+              <span className="inline-flex flex-wrap items-center gap-2 text-success">
+                <CircleCheck aria-hidden="true" className="size-5" /> Correct{" "}
+                <span className="font-mono text-base">+{last.points} pts</span>
                 {last.combo >= 3 && (
                   <span className="ml-2 text-sm text-accent-text">×{comboMultiplier(last.combo)} combo</span>
                 )}
               </span>
             ) : last.chosen === null ? (
-              <span className="text-danger">⏰ Time&apos;s up</span>
+              <span className="inline-flex items-center gap-2 text-danger">
+                <AlarmClock aria-hidden="true" className="size-5" /> Time&apos;s up
+              </span>
             ) : (
-              <span className="text-danger">❌ Not quite</span>
+              <span className="inline-flex items-center gap-2 text-danger">
+                <CircleX aria-hidden="true" className="size-5" /> Not quite
+              </span>
             )}
           </p>
           {mode !== "blitz" && <p className="text-muted">{renderInline(q.explanation)}</p>}
@@ -333,7 +351,7 @@ export function GuessPlay() {
                 disabled={runState.phase === "running"}
                 className={`${btn} border border-border bg-surface hover:border-accent`}
               >
-                ▶ Run it
+                <Play aria-hidden="true" className="size-3.5 fill-current" /> Run it
               </button>
               <button
                 ref={nextButton}
