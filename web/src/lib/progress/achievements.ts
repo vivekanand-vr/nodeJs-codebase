@@ -10,7 +10,7 @@ import type { LessonReq } from "./engine.ts";
 import type { ProgressData } from "./schema.ts";
 
 /** one per module of Tracks 1–3 with new lessons (challenges.test.ts keeps this in step) */
-export const BOSS_COUNT = 16;
+export const BOSS_COUNT = 19;
 
 export interface AchievementContext {
   data: ProgressData;

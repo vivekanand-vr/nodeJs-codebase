@@ -8,6 +8,7 @@ import { useDock, useDrafts, type DockDoc } from "@/lib/editor/store";
 import { useHydrated } from "@/lib/editor/use-hydrated";
 import { useProgress } from "@/lib/progress/store";
 import type { TestEvent } from "@/lib/sandbox/protocol";
+import { buildTypeProgram, gradeTypes, needsTypeCheck } from "@/lib/typecheck/program";
 import { useRun } from "@/lib/sandbox/use-run";
 import type { EditorApi } from "./CodeEditor";
 import { CircleCheck, Lightbulb, Play, RotateCcw, Square, SquarePen } from "lucide-react";
@@ -116,6 +117,7 @@ function DockBody({
   const [code, setCode] = useState(draft ?? doc.initialCode);
   const { state, run, stop, reset } = useRun();
   const [typeTests, setTypeTests] = useState<TestEvent[]>([]);
+  const [checking, setChecking] = useState(false);
   const [hintsShown, setHintsShown] = useState(0);
   const [confirmSolution, setConfirmSolution] = useState(false);
   const [tab, setTab] = useState<Tab>(challenge ? "task" : "console");
@@ -142,7 +144,9 @@ function DockBody({
     api.current?.markError(state.error?.line ?? null, state.error ? `${state.error.name}: ${state.error.message}` : "");
   }, [state.error]);
 
+  const busy = useRef(false); // type-checking: a second Ctrl+Enter must not start another run
   const execute = useCallback(async () => {
+    if (busy.current) return;
     if (code !== (draft ?? doc.initialCode)) persistCode(code);
     setTypeTests([]);
     if (!challenge) {
@@ -152,39 +156,44 @@ function DockBody({
       return;
     }
     setTab("tests");
-    const typeResults: TestEvent[] = [];
-    if (challenge.language === "ts" && (challenge.mustCompile || challenge.mustNotCompile)) {
-      const diags = await (api.current?.diagnostics() ?? Promise.resolve([]));
-      if (challenge.mustCompile) {
-        const first = diags[0];
-        typeResults.push({
-          type: "test",
-          name: "Type-checks with no errors",
-          pass: diags.length === 0,
-          hidden: false,
-          ...(first ? { message: `line ${first.line}: TS${first.code} ${first.message}` } : {}),
-        });
-      }
-      if (challenge.mustNotCompile) {
-        const hit = diags.some((d) => d.code === challenge.mustNotCompile);
-        typeResults.push({
-          type: "test",
-          name: `Is rejected by the compiler (TS${challenge.mustNotCompile})`,
-          pass: hit,
-          hidden: false,
-          ...(hit ? {} : { message: `Expected error TS${challenge.mustNotCompile}, got ${diags.map((d) => `TS${d.code}`).join(", ") || "no errors"}` }), // prettier-ignore
-        });
+    if (needsTypeCheck(challenge)) {
+      reset();
+      busy.current = true;
+      setChecking(true);
+      try {
+        const { checkTypes } = await import("@/lib/typecheck/monaco");
+        const diagnostics = await checkTypes(buildTypeProgram(challenge, code).source);
+        setTypeTests(gradeTypes(challenge, code, diagnostics));
+      } catch {
+        // never pass a challenge that was not checked
+        setTypeTests([
+          {
+            type: "test",
+            name: "Type checker",
+            pass: false,
+            hidden: false,
+            message: "It failed to load. Check your connection and run again.",
+          },
+        ]);
+      } finally {
+        busy.current = false;
+        setChecking(false);
       }
     }
-    setTypeTests(typeResults);
-    const status = await run({
-      code,
-      language: challenge.language,
-      tests: challenge.tests,
-      expectConsole: challenge.expectedConsole,
-    });
-    void status;
-  }, [challenge, code, draft, doc.initialCode, doc.language, doc.snippetId, lessonKey, dispatch, persistCode, run]);
+    await run({ code, language: challenge.language, tests: challenge.tests, expectConsole: challenge.expectedConsole });
+  }, [
+    challenge,
+    code,
+    draft,
+    doc.initialCode,
+    doc.language,
+    doc.snippetId,
+    lessonKey,
+    dispatch,
+    persistCode,
+    run,
+    reset,
+  ]);
 
   const allTests = useMemo(() => [...typeTests, ...state.tests], [typeTests, state.tests]);
   const finished = state.phase !== "idle" && state.phase !== "running";
@@ -206,6 +215,7 @@ function DockBody({
   }, [challenge, lessonKey, finished, passed, state, dispatch]);
 
   const running = state.phase === "running";
+  const pending = running || checking;
   const solutionSuggested = attempts >= 3;
 
   return (
@@ -226,10 +236,12 @@ function DockBody({
           <button
             type="button"
             onClick={execute}
+            disabled={checking}
             title="Ctrl/⌘ + Enter"
             className={`${btn} bg-accent text-accent-contrast hover:brightness-95`}
           >
-            <Play aria-hidden="true" className="size-3 fill-current" /> {challenge ? "Run tests" : "Run"}
+            <Play aria-hidden="true" className="size-3 fill-current" />{" "}
+            {checking ? "Checking types…" : challenge ? "Run tests" : "Run"}
           </button>
         )}
         <button
@@ -371,11 +383,11 @@ function DockBody({
                     {attempts === 0 ? " on the first try" : ""}!
                   </p>
                 )}
-                {allTests.length ? (
+                {allTests.length && !checking ? (
                   <TestList tests={allTests} />
                 ) : (
                   <p className="px-3 py-2 font-mono text-xs text-muted">
-                    {running ? "Running tests…" : "Run the tests to see results."}
+                    {pending ? "Running tests…" : "Run the tests to see results."}
                   </p>
                 )}
                 {state.error && (

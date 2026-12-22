@@ -19,11 +19,17 @@ import { advancedJs } from "./wave1/advanced-js.ts";
 import { foundations } from "./wave1/foundations.ts";
 import { polyfills } from "./wave1/polyfills.ts";
 import { underTheHood } from "./wave1/under-the-hood.ts";
+import { advancedTypes } from "./wave2/advanced-types.ts";
+import { inPractice } from "./wave2/in-practice.ts";
+import { typeArena } from "./wave2/type-arena.ts";
 
 export const challengesByLesson: Record<string, Challenge[]> = {
   ...foundations,
   ...underTheHood,
   ...advancedJs,
+  ...advancedTypes,
+  ...inPractice,
+  ...typeArena,
   "from-scratch/polyfills-from-scratch": polyfills,
   "functions-1/functions": functions,
   "data-structures-1/destructuring-spread-rest": destructuring,

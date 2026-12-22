@@ -1,6 +1,6 @@
 /** 🏆 Boss challenges: one larger task per module of Tracks 1–3 with new lessons. */
 import type { Challenge } from "../../src/lib/content/challenge-types.ts";
-import { c, js } from "./define.ts";
+import { c, js, src, t } from "./define.ts";
 
 export const bossByModule: Record<string, Challenge> = {
   "getting-started": c(
@@ -700,5 +700,134 @@ function effect(fn) {
   ancestors.delete(value);
   return out;
 }`,
+  ),
+  "ts-advanced-types": t(
+    "boss",
+    "typed-path",
+    "Typed deep get",
+    'Write `Get<T, P>`, the type found in `T` at a dot path such as `"user.address.city"`, and `get(obj, path)` using it. A missing step gives `never` as a type and `undefined` at runtime.',
+    src(
+      "type Get<T, P extends string> = unknown;",
+      "",
+      "function get<T, P extends string>(obj: T, path: P): Get<T, P> {",
+      "  return undefined as Get<T, P>;",
+      "}",
+    ),
+    [
+      ["one step", 'type T = Expect<Equal<Get<{ a: number }, "a">, number>>;'],
+      ["several steps", 'type T = Expect<Equal<Get<{ a: { b: { c: string } } }, "a.b.c">, string>>;'],
+      ["a wrong path is never", 'type T = Expect<Equal<Get<{ a: number }, "z">, never>>;'],
+      ["get is typed", 'const v = get({ a: { b: true } }, "a.b");\ntype T = Expect<Equal<typeof v, boolean>>;'],
+    ],
+    ["Split the path with `${infer Head}.${infer Rest}` and recurse.", 'At runtime, `path.split(".").reduce(…)`.'],
+    src(
+      "type Get<T, P extends string> = P extends `${infer H}.${infer R}`",
+      "  ? H extends keyof T",
+      "    ? Get<T[H], R>",
+      "    : never",
+      "  : P extends keyof T",
+      "    ? T[P]",
+      "    : never;",
+      "",
+      "function get<T, P extends string>(obj: T, path: P): Get<T, P> {",
+      '  return path.split(".").reduce<any>((value, key) => value?.[key], obj) as Get<T, P>;',
+      "}",
+    ),
+    [
+      ["reads deeply", "assert.equal(get({ a: { b: 2 } }, 'a.b'), 2)"],
+      ["missing is undefined", "assert.equal(get({ a: 1 }, 'x.y'), undefined)"],
+    ],
+  ),
+  "ts-in-practice": t(
+    "boss",
+    "reducer",
+    "An exhaustive reducer",
+    "Model a cart. `Action` is a discriminated union: `add` (with `name` and `price`), `remove` (with `name`) and `clear`. `reduce(items, action)` returns a new array and never mutates. Handle every case so that adding a new action type would be a compile error.",
+    src(
+      "type Item = { name: string; price: number };",
+      "type Action = { type: string };",
+      "",
+      "function reduce(items: readonly Item[], action: Action): readonly Item[] {",
+      "  return items;",
+      "}",
+    ),
+    [
+      ["Action has the three types", 'type T = Expect<Equal<Action["type"], "add" | "remove" | "clear">>;'],
+      ["add needs a price", '// @ts-expect-error\nconst a: Action = { type: "add", name: "x" };'],
+      ["clear takes no name", '// @ts-expect-error\nconst a: Action = { type: "clear", name: "x" };'],
+      ["items stay readonly", "type T = Expect<Equal<ReturnType<typeof reduce>, readonly Item[]>>;"],
+    ],
+    [
+      '`type Action = { type: "add"; … } | { type: "remove"; … } | { type: "clear" }`',
+      "In `default`, assign the action to a `never` variable.",
+    ],
+    src(
+      "type Item = { name: string; price: number };",
+      'type Action = { type: "add"; name: string; price: number } | { type: "remove"; name: string } | { type: "clear" };',
+      "",
+      "function reduce(items: readonly Item[], action: Action): readonly Item[] {",
+      "  switch (action.type) {",
+      '    case "add":',
+      "      return [...items, { name: action.name, price: action.price }];",
+      '    case "remove":',
+      "      return items.filter((item) => item.name !== action.name);",
+      '    case "clear":',
+      "      return [];",
+      "    default: {",
+      "      const unreachable: never = action;",
+      "      return unreachable;",
+      "    }",
+      "  }",
+      "}",
+    ),
+    [
+      [
+        "adds without mutating",
+        "const a = []; const b = reduce(a, { type: 'add', name: 'x', price: 1 }); assert.equal(a.length, 0); assert.equal(b.length, 1)",
+      ],
+      [
+        "removes and clears",
+        "const a = [{ name: 'x', price: 1 }]; assert.equal(reduce(a, { type: 'remove', name: 'x' }).length, 0); assert.equal(reduce(a, { type: 'clear' }).length, 0)",
+      ],
+    ],
+  ),
+  "type-challenges": t(
+    "boss",
+    "route-params",
+    "Route parameters",
+    "Write `Params<P>`: an object with a `string` for every `:name` segment of a route. Then type `buildPath(route, params)` with it.",
+    src(
+      "type Params<P extends string> = Record<string, string>;",
+      "",
+      "function buildPath<P extends string>(route: P, params: Params<P>): string {",
+      "  return route;",
+      "}",
+    ),
+    [
+      [
+        "one parameter",
+        'const a: Params<"/users/:id"> = { id: "1" };\ntype T = Expect<Equal<keyof Params<"/users/:id">, "id">>;',
+      ],
+      ["two parameters", 'type T = Expect<Equal<keyof Params<"/u/:userId/posts/:postId">, "userId" | "postId">>;'],
+      ["a missing parameter is an error", '// @ts-expect-error\nbuildPath("/u/:id", {});'],
+      ["no parameters, no keys", 'type T = Expect<Equal<keyof Params<"/about">, never>>;'],
+    ],
+    [
+      "First get the union of names, then map over it.",
+      "Match `${string}:${infer Name}/${infer Rest}` before `${string}:${infer Name}`.",
+    ],
+    src(
+      "type Names<P extends string> = P extends `${string}:${infer N}/${infer R}`",
+      "  ? N | Names<R>",
+      "  : P extends `${string}:${infer N}`",
+      "    ? N",
+      "    : never;",
+      "type Params<P extends string> = { [K in Names<P>]: string };",
+      "",
+      "function buildPath<P extends string>(route: P, params: Params<P>): string {",
+      "  return route.replace(/:(\\w+)/g, (_, name: string) => (params as Record<string, string>)[name]);",
+      "}",
+    ),
+    [["fills the route", "assert.equal(buildPath('/u/:id/p/:n', { id: '3', n: '9' }), '/u/3/p/9')"]],
   ),
 };

@@ -20,6 +20,11 @@ export interface Challenge {
   mustCompile?: boolean;
   /** TS: the code must fail with this error code (e.g. 2322) */
   mustNotCompile?: number;
+  /**
+   * TS: type-level assertions checked after the user's code, using `Expect<Equal<A, B>>`.
+   * A compiler error inside one fails it (see src/lib/typecheck/program.ts).
+   */
+  typeTests?: { name: string; code: string }[];
   hints: string[];
   solution: string;
   xp: number;

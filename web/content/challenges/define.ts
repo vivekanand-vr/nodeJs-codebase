@@ -31,3 +31,29 @@ export function c(
     xp: XP[difficulty],
   };
 }
+
+/** TypeScript source from lines: for code with backticks or `${`, which `js` cannot hold. */
+export const src = (...lines: string[]) => lines.join("\n");
+
+/**
+ * A TypeScript challenge graded by the type checker (`typeTests`), and optionally by running it
+ * (`tests`). The code itself must also compile.
+ */
+export function t(
+  difficulty: Difficulty,
+  id: string,
+  title: string,
+  prompt: string,
+  starter: string,
+  typeTests: [name: string, code: string][],
+  hints: string[],
+  solution: string,
+  tests: [name: string, code: string][] = [],
+): Challenge {
+  return {
+    ...c(difficulty, id, title, prompt, starter, tests, hints, solution),
+    language: "ts",
+    mustCompile: true,
+    typeTests: typeTests.map(([name, code]) => ({ name, code })),
+  };
+}

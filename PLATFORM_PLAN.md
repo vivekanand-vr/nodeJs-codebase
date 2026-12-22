@@ -810,6 +810,12 @@ interface QuizQuestion {
 
 ### Phase 7 — New Content Wave 2: TypeScript Advanced + Type Arena (1.5 weeks)
 - Track 4.3–4.5 and type-checker-graded challenges.
+- **Status: ✅ done.** What ships, and where it departs from §7.4 and §8.3:
+  - **Lessons.** The Module_10 lessons were already in the curriculum, so this phase adds their practice.
+  - **Challenges.** 3 for each of the 10 lessons that had none, a 12-puzzle Type Challenges Arena, and boss challenges for the three modules (19 bosses in all).
+  - **Grading.** A challenge can carry `typeTests` (`Expect<Equal<A, B>>`, `@ts-expect-error`), appended to the learner's code and graded per test by the compiler (`web/src/lib/typecheck/`). It uses Monaco's TypeScript worker without an editor, so phones are checked too. `@ts-ignore`, `@ts-nocheck` and `@ts-expect-error` in the learner's code fail the challenge, as do syntax errors.
+  - **Fixed.** Phones used to pass type checks without running them, and the editor's `lib` setting left `console` undeclared, so TypeScript challenges that log could not pass in the browser.
+  - **Not included.** TypeScript quiz and Guess the Output (compiles? / inferred type?) questions.
 
 ### Phase 8 — New Content Wave 3: Node.js Backend (2 weeks)
 - Node-shim worker (events, path, buffer, virtual fs, process), Express/HTTP simulator, and Track 5 lessons.
