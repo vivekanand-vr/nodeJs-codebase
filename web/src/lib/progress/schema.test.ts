@@ -19,6 +19,7 @@ describe("normalize", () => {
       stars: 2,
       read: true,
       snippetsRun: ["1"],
+      miniCheck: { "qz-foundations-001": true },
       challenges: { e: { passed: true, attempts: 1, usedHint: true, usedSolution: false, firstTry: false, difficulty: "easy", passedAt: "2026-06-01T10:00:00.000Z" } }, // prettier-ignore
       firstVisited: "2026-06-01T09:00:00.000Z",
       lastVisited: "2026-06-01T10:00:00.000Z",

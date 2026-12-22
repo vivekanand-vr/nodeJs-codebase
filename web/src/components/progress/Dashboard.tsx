@@ -7,6 +7,9 @@ import { dateKey } from "@/lib/progress/dates";
 import { streakView } from "@/lib/progress/engine";
 import { levelProgress, rankFor } from "@/lib/progress/levels";
 import { useProgress } from "@/lib/progress/store";
+import { useQuestionStats } from "@/lib/guess/store";
+import { moduleLabel } from "@/lib/quiz/labels";
+import { reviewDeck } from "@/lib/quiz/review";
 import { ProgressBar } from "./CourseProgress";
 import { Stars } from "./LessonProgress";
 import { Flame, PartyPopper, Snowflake } from "lucide-react";
@@ -32,6 +35,7 @@ const card = "flex flex-col gap-3 rounded-2xl border border-border bg-surface p-
 export function Dashboard({ lessons, tracks }: { lessons: LessonIndexEntry[]; tracks: TrackIndexEntry[] }) {
   const hydrated = useHydrated();
   const data = useProgress((s) => s);
+  const stats = useQuestionStats((s) => s.stats);
   if (!hydrated) return null;
   const { profile } = data;
   const started = Object.keys(data.lessons).length > 0 || profile.xp > 0;
@@ -51,6 +55,14 @@ export function Dashboard({ lessons, tracks }: { lessons: LessonIndexEntry[]; tr
     ? (lessons.slice(lastIdx + 1).find((l) => data.lessons[l.key]?.status !== "completed") ?? undefined)
     : last;
   const nextProgress = next ? data.lessons[next.key] : undefined;
+
+  const due = reviewDeck(stats).due.length;
+  // weakest quiz topics: under 80% over at least 3 answers
+  const weak = Object.entries(data.quiz.moduleAnswered)
+    .map(([id, n]) => ({ id, n, share: (data.quiz.moduleCorrect[id] ?? 0) / n }))
+    .filter((t) => t.n >= 3 && t.share < 0.8)
+    .sort((a, b) => a.share - b.share)
+    .slice(0, 3);
 
   const badges = Object.entries(profile.achievements)
     .filter(([id]) => achievementById[id])
@@ -121,6 +133,38 @@ export function Dashboard({ lessons, tracks }: { lessons: LessonIndexEntry[]; tr
               <p className="text-xs text-accent-text">Learn today to keep it going.</p>
             )}
           </div>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className={card}>
+          <h3 className="text-sm font-semibold">Review</h3>
+          <p className="text-sm text-muted">
+            {due ? `${due} ${due === 1 ? "question" : "questions"} due today.` : "Nothing is due today."}
+          </p>
+          <Link href="/review/" className="text-sm text-accent-text underline">
+            Open the review deck
+          </Link>
+        </div>
+        <div className={`${card} md:col-span-2`}>
+          <h3 className="text-sm font-semibold">Weak topics</h3>
+          {weak.length ? (
+            <ul className="flex flex-wrap gap-2">
+              {weak.map((t) => (
+                <li key={t.id}>
+                  <Link
+                    href={`/quiz/?modules=${t.id}`}
+                    className="inline-block rounded-full border border-border px-3 py-1 text-sm hover:border-accent"
+                  >
+                    {moduleLabel(t.id)}{" "}
+                    <span className="font-mono text-xs text-muted">{Math.round(t.share * 100)}%</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted">Topics you score under 80% on in quizzes show up here.</p>
+          )}
         </div>
       </div>
 

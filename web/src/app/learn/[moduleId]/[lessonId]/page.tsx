@@ -19,6 +19,8 @@ import {
   moduleHref,
 } from "@/lib/content/course";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { MiniCheck } from "@/components/quiz/MiniCheck";
+import { miniCheckFor } from "@/lib/quiz/mini-check";
 
 export const dynamicParams = false;
 
@@ -42,6 +44,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
   const track = getTrack(lesson.trackId)!;
   const { prev, next } = getAdjacentLessons(lesson.key);
   const challenges = challengesFor(lesson.key);
+  const miniCheck = await miniCheckFor(lesson.key);
   const runLanguage = (l: string) => (l === "js" ? "js" : "ts");
   const req: LessonReq = {
     key: lesson.key,
@@ -49,6 +52,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
     hasRunnable: [...lesson.sections, ...lesson.extras.flatMap((e) => e.sections)].some((s) => s.run),
     challenges: challenges.map((c) => ({ id: c.id, difficulty: c.difficulty })),
     moduleLessons: mod.lessons.map((l) => l.key),
+    miniCheck: miniCheck.map((i) => i.q.id),
   };
 
   const toc = [
@@ -56,6 +60,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
     ...(lesson.project ? lesson.project.files.map((f, i) => ({ id: `f-${i}`, label: f.path })) : []),
     ...lesson.sections.map((s) => ({ id: sectionId(s.n), label: `${s.n}. ${s.title}` })),
     ...(lesson.conclusion.length ? [{ id: "takeaways", label: "Key takeaways" }] : []),
+    ...(miniCheck.length ? [{ id: "mini-check", label: "Mini-check" }] : []),
     ...(challenges.length ? [{ id: "challenges", label: "Challenges" }] : []),
     ...(lesson.extras.length ? [{ id: "gotchas", label: "Interview gotchas" }] : []),
   ];
@@ -148,6 +153,8 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
             <Theory blocks={lesson.conclusion} />
           </section>
         )}
+
+        {miniCheck.length > 0 && <MiniCheck lessonKey={lesson.key} items={miniCheck} />}
 
         {challenges.length > 0 && (
           <section id="challenges" aria-labelledby="challenges-h" className="flex scroll-mt-20 flex-col gap-4">

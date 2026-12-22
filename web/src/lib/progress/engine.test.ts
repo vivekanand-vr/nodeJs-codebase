@@ -267,3 +267,38 @@ describe("Guess the Output events", () => {
     expect(data.lessons).toEqual({});
   });
 });
+
+describe("quiz events", () => {
+  const run = (events: Parameters<typeof reduce>[1][], req?: Parameters<typeof reduce>[2]) =>
+    events.reduce((data, e) => reduce(data, e, req).data, emptyProgress());
+
+  it("counts answers per module, gives points / 10 XP and keeps the best score", () => {
+    const data = run([
+      { type: "quiz-answer", module: "promises", correct: true, points: 200, combo: 1 },
+      { type: "quiz-answer", module: "promises", correct: false, points: 0, combo: 0 },
+      { type: "quiz-finish", bestKey: "k", score: 200, correct: 1, total: 2 },
+    ]);
+    expect(data.quiz).toMatchObject({ answered: 2, correct: 1, sessions: 1, bests: { k: 200 } });
+    expect(data.quiz.moduleAnswered.promises).toBe(2);
+    expect(data.profile.xp).toBe(20);
+  });
+
+  it("passes a placement at 80% and never takes the pass away", () => {
+    const data = run([
+      { type: "placement", trackId: "typescript", score: 8, total: 10 },
+      { type: "placement", trackId: "typescript", score: 1, total: 10 },
+    ]);
+    expect(data.placements.typescript).toMatchObject({ score: 8, passed: true });
+  });
+
+  it("needs the mini-check to complete a lesson, and pays for each question once", () => {
+    const req = { key: "m/a", moduleId: "m", hasRunnable: false, challenges: [], moduleLessons: ["m/a"], miniCheck: ["q1", "q2"] }; // prettier-ignore
+    const answer = (questionId: string, correct: boolean) => ({ type: "minicheck" as const, lessonKey: "m/a", questionId, correct }); // prettier-ignore
+    let data = run([{ type: "read", lessonKey: "m/a" }, answer("q1", true)], { req });
+    expect(data.lessons["m/a"].status).toBe("in-progress");
+    data = reduce(data, answer("q2", false), { req }).data;
+    expect(data.lessons["m/a"].status).toBe("completed");
+    const xp = data.profile.xp;
+    expect(reduce(data, answer("q2", true), { req }).data.profile.xp).toBe(xp);
+  });
+});

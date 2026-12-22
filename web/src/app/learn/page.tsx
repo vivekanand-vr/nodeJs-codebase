@@ -1,3 +1,4 @@
+import { TrackLock } from "@/components/quiz/TrackLock";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ModuleProgress, TrackProgress } from "@/components/progress/CourseProgress";
@@ -13,6 +14,11 @@ export default function CourseMapPage() {
   const course = getCourse();
   const { totals } = course;
 
+  const refs = course.tracks.map((t) => ({
+    id: t.id,
+    prereqs: t.prereqs,
+    lessonKeys: t.modules.flatMap((m) => m.lessons.map((l) => l.key)),
+  }));
   return (
     <div className="flex flex-col gap-12">
       <header className="flex flex-col gap-3">
@@ -41,6 +47,12 @@ export default function CourseMapPage() {
               {track.title}
             </h2>
             <p className="max-w-3xl text-muted">{track.summary}</p>
+            <TrackLock
+              track={refs.find((r) => r.id === track.id)!}
+              all={refs}
+              modules={track.prereqs.flatMap((id) => getTrack(id)?.modules.map((m) => m.id) ?? [])}
+              after={track.prereqs.map((id) => getTrack(id)?.title ?? id).join(", ")}
+            />
             <TrackProgress title={track.title} lessonKeys={track.modules.flatMap((m) => m.lessons.map((l) => l.key))} />
           </div>
 

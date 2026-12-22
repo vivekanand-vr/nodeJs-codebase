@@ -18,7 +18,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "verify:snippets": "node scripts/verify-snippets.ts",
-    "verify:questions": "node scripts/verify-questions.ts"
+    "verify:questions": "node scripts/verify-questions.ts",
+    "verify:quiz": "node scripts/verify-quiz.ts"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",

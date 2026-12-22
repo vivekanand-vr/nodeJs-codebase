@@ -11,7 +11,7 @@ import type { ChallengeProgress, LessonProgress, ProgressData, Streak } from "./
 export type Difficulty = "easy" | "medium" | "hard";
 
 /** XP table (PLATFORM_PLAN.md §10.1). Challenge XP comes from each challenge's `xp`. */
-export const XP = { read: 10, snippetFirstRun: 2, lessonComplete: 30, threeStarBonus: 20 } as const;
+export const XP = { read: 10, snippetFirstRun: 2, lessonComplete: 30, threeStarBonus: 20, miniCheck: 5 } as const;
 
 /** What a lesson asks for, sent by the lesson page (the store keeps it in memory). */
 export interface LessonReq {
@@ -20,6 +20,8 @@ export interface LessonReq {
   /** at least one section runs in the browser → completing needs one run */
   hasRunnable: boolean;
   challenges: { id: string; difficulty: Difficulty }[];
+  /** ids of the lesson's mini-check questions; all must be answered to complete it */
+  miniCheck?: string[];
   /** every lesson key in the module, for the "Module master" badge */
   moduleLessons: string[];
 }
@@ -29,6 +31,7 @@ export type LessonEvent =
   | { type: "visit"; lessonKey: string }
   | { type: "read"; lessonKey: string }
   | { type: "snippet-run"; lessonKey: string; snippetId: string }
+  | { type: "minicheck"; lessonKey: string; questionId: string; correct: boolean }
   | { type: "challenge-help"; lessonKey: string; challengeId: string; kind: "hint" | "solution" }
   | {
       type: "challenge-result";
@@ -53,7 +56,13 @@ export type GuessEvent =
     }
   | { type: "guess-finish"; bestKey: string; score: number; correct: number; total: number };
 
-export type ProgressEvent = LessonEvent | GuessEvent;
+/** Quiz: one event per answer, one when a round ends, and one for a finished placement quiz. */
+export type QuizEvent =
+  | { type: "quiz-answer"; module: string; correct: boolean; points: number; combo: number }
+  | { type: "quiz-finish"; bestKey: string; score: number; correct: number; total: number }
+  | { type: "placement"; trackId: string; score: number; total: number };
+
+export type ProgressEvent = LessonEvent | GuessEvent | QuizEvent;
 
 export type Effect =
   | { type: "xp"; amount: number; reason: string }
@@ -99,6 +108,8 @@ export function requirements(lesson: LessonProgress | undefined, req: LessonReq)
   const passed = (id: string) => !!lesson?.challenges[id]?.passed;
   return {
     read: !!lesson?.read,
+    // lessons completed before mini-checks existed keep counting as answered
+    checked: lesson?.status === "completed" || (req.miniCheck ?? []).every((id) => lesson?.miniCheck[id] !== undefined),
     ran: !req.hasRunnable || (lesson?.snippetsRun.length ?? 0) > 0,
     requiredPassed: required.filter((c) => passed(c.id)).length,
     requiredTotal: required.length,
@@ -110,7 +121,7 @@ export function requirements(lesson: LessonProgress | undefined, req: LessonReq)
 /** ⭐ complete · ⭐⭐ every challenge passed · ⭐⭐⭐ …without opening a solution (§9.3). */
 export function starsFor(lesson: LessonProgress | undefined, req: LessonReq): 0 | 1 | 2 | 3 {
   const r = requirements(lesson, req);
-  if (!r.read || !r.ran || r.requiredPassed < r.requiredTotal) return 0;
+  if (!r.read || !r.ran || !r.checked || r.requiredPassed < r.requiredTotal) return 0;
   if (!r.allPassed) return 1;
   return r.noSolutions ? 3 : 2;
 }
@@ -142,6 +153,7 @@ export function reduce(
       read: false,
       snippetsRun: [],
       challenges: {},
+      miniCheck: {},
       firstVisited: iso,
       lastVisited: iso,
     });
@@ -164,6 +176,27 @@ export function reduce(
     if (event.total >= 5 && event.correct === event.total) g.perfectSessions += 1;
     // an empty key (a "retry missed" round) never sets a personal best
     if (event.bestKey && event.score > (g.bests[event.bestKey] ?? 0)) g.bests[event.bestKey] = event.score;
+  } else if (event.type === "quiz-answer") {
+    const z = data.quiz;
+    z.answered += 1;
+    z.bestCombo = Math.max(z.bestCombo, event.combo);
+    if (event.module) z.moduleAnswered[event.module] = (z.moduleAnswered[event.module] ?? 0) + 1;
+    if (event.correct) {
+      z.correct += 1;
+      if (event.module) z.moduleCorrect[event.module] = (z.moduleCorrect[event.module] ?? 0) + 1;
+      gain(Math.round(event.points / 10), "Quiz");
+    }
+  } else if (event.type === "quiz-finish") {
+    const z = data.quiz;
+    z.sessions += 1;
+    if (event.total >= 10 && event.correct === event.total) z.perfectSessions += 1;
+    if (event.bestKey && event.score > (z.bests[event.bestKey] ?? 0)) z.bests[event.bestKey] = event.score;
+  } else if (event.type === "placement") {
+    // a pass is never taken away by a later, worse attempt
+    if (!data.placements[event.trackId]?.passed) {
+      const passed = event.total > 0 && event.score / event.total >= 0.8;
+      data.placements[event.trackId] = { score: event.score, total: event.total, passed, takenAt: iso };
+    }
   } else {
     const lesson = lessonOf(event.lessonKey);
     switch (event.type) {
@@ -181,6 +214,12 @@ export function reduce(
         if (!lesson.snippetsRun.includes(event.snippetId)) {
           lesson.snippetsRun.push(event.snippetId);
           gain(XP.snippetFirstRun, "New snippet run");
+        }
+        break;
+      case "minicheck":
+        if (lesson.miniCheck[event.questionId] === undefined) {
+          lesson.miniCheck[event.questionId] = event.correct;
+          if (event.correct) gain(XP.miniCheck, "Mini-check");
         }
         break;
       case "challenge-help": {

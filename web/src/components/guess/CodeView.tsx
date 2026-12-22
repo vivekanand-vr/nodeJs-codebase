@@ -10,11 +10,19 @@ const CLASS: Record<TokenKind, string> = {
 };
 
 /** Read-only code with light syntax colouring. Rendered as text nodes, so it needs no escaping. */
-export function CodeView({ code, label = "Code" }: { code: string; label?: string }) {
+export function CodeView({
+  code,
+  label = "Code",
+  language = "JavaScript",
+}: {
+  code: string;
+  label?: string;
+  language?: string;
+}) {
   return (
     <figure className="overflow-hidden rounded-xl border border-border bg-surface">
       <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-xs text-muted">
-        JavaScript
+        {language}
       </figcaption>
       <pre
         aria-label={label}

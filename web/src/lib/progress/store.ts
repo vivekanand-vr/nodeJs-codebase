@@ -24,6 +24,7 @@ const pick = (s: ProgressData): ProgressData => ({
   lessons: s.lessons,
   placements: s.placements,
   guess: s.guess,
+  quiz: s.quiz,
 });
 
 const lastWritten = new Map<string, string>();
@@ -54,6 +55,7 @@ const splitStorage: PersistStorage<ProgressData> = {
         lessons: progress?.state?.lessons,
         placements: progress?.state?.placements,
         guess: progress?.state?.guess,
+        quiz: progress?.state?.quiz,
       } as unknown as ProgressData,
       version: Math.min(profile?.version ?? SCHEMA_VERSION, progress?.version ?? SCHEMA_VERSION),
     };
@@ -61,7 +63,7 @@ const splitStorage: PersistStorage<ProgressData> = {
   setItem: (_name, { state, version }: StorageValue<ProgressData>) => {
     write(KEYS.profile, { state: state.profile, version });
     write(KEYS.progress, {
-      state: { lessons: state.lessons, placements: state.placements, guess: state.guess },
+      state: { lessons: state.lessons, placements: state.placements, guess: state.guess, quiz: state.quiz },
       version,
     });
   },

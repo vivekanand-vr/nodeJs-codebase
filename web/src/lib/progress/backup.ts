@@ -81,7 +81,12 @@ export function parseBackup(text: string): ImportResult {
     });
     entries[KEYS.profile] = JSON.stringify({ state: normalizeProfile(normalized.profile), version: SCHEMA_VERSION });
     entries[KEYS.progress] = JSON.stringify({
-      state: { lessons: normalized.lessons, placements: normalized.placements, guess: normalized.guess },
+      state: {
+        lessons: normalized.lessons,
+        placements: normalized.placements,
+        guess: normalized.guess,
+        quiz: normalized.quiz,
+      },
       version: SCHEMA_VERSION,
     });
   }
