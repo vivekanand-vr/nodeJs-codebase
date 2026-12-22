@@ -190,4 +190,42 @@ console.log(arrow.call(null), fn.call(undefined));`,
   "An arrow function ignores `call`, so it keeps the module-level `this`. In a sloppy-mode function, an `undefined` `this` is replaced by the global object.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  'const o = { n: 5, f() { return this.n; } };\nconsole.log(o.f(), o["f"]());',
+  "5 5",
+  ["5 undefined", "undefined 5", "undefined undefined"],
+  "Both call styles use `o` as the receiver.",
+);
+q(
+  2,
+  "const o = { n: 1, f() { return this?.n; } };\nconsole.log((0, o.f)(), (o.f)());",
+  "undefined 1",
+  ["1 1", "undefined undefined", "1 undefined"],
+  "The comma operator detaches the method; parentheses alone do not.",
+);
+q(
+  2,
+  "function F() { this.a = 1; return { a: 2 }; }\nconsole.log(new F().a);",
+  "2",
+  ["1", "undefined", "3"],
+  "A returned object replaces the new instance.",
+);
+q(
+  3,
+  'const o = {\n  n: "o",\n  f() { return () => this.n; },\n};\nconsole.log(o.f().call({ n: "other" }));',
+  "o",
+  ["other", "undefined", "null"],
+  "`call` cannot change an arrow's `this`.",
+);
+q(
+  3,
+  "const obj = { n: 1, list: [1], f() { return this.list.map(function () { return this?.n; }, { n: 9 })[0]; } };\nconsole.log(obj.f());",
+  "9",
+  ["1", "undefined", "null"],
+  "The second argument of `map` sets `this` for a normal callback.",
+);
+
 export default list;

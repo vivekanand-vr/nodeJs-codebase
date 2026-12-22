@@ -1,7 +1,7 @@
 /** Coding challenges (content/challenges). Plain data — safe to send to the client. */
 import type { TestSpec } from "../sandbox/protocol.ts";
 
-export type Difficulty = "easy" | "medium" | "hard";
+export type Difficulty = "easy" | "medium" | "hard" | "boss";
 
 export interface Challenge {
   /** unique within its lesson */

@@ -801,6 +801,12 @@ interface QuizQuestion {
 ### Phase 6 — New Content Wave 1: JS gaps (2–3 weeks)
 - All 🆕 lessons in Tracks 1–3, with challenges, plus 🏆 boss challenges for those modules.
 - Polyfills lab. Grow the banks toward the v1 targets.
+- **Status: ✅ done** (bank targets only partly met). What ships:
+  - **Lessons.** The 🆕 lessons of Tracks 1–3 were already in `Module_07`–`09` and the curriculum, so this phase adds their practice.
+  - **Challenges.** 3 for each of the 28 new lessons in Tracks 1–3 (`web/content/challenges/wave1/`). Lessons with challenges now need the easy and medium ones passed to count as completed; lessons already completed stay completed.
+  - **Polyfills lab.** 9 challenges on the `from-scratch/polyfills-from-scratch` lesson: `map`, `reduce`, `flat`, `bind`, `curry`, `Promise.all`, a small promise, an event emitter and `deepClone`.
+  - **Boss challenges.** One for each of the 16 modules with new lessons (`web/content/challenges/boss.ts`), on the module page, worth 250 XP. Two new badges: first boss and all bosses. A boss is not required to complete any lesson.
+  - **Banks.** Guess the Output 265 (from 200; target 350). Quiz 570 (from 414): 390 in the JS tracks (target 500), 69 TypeScript (200), 60 Node.js (150), 51 frontend (150). The last three tracks belong to the later waves.
 
 ### Phase 7 — New Content Wave 2: TypeScript Advanced + Type Arena (1.5 weeks)
 - Track 4.3–4.5 and type-checker-graded challenges.

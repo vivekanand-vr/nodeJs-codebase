@@ -5,6 +5,8 @@ import { LessonBadge, TrackProgress } from "@/components/progress/CourseProgress
 import { Breadcrumbs, Chip, RuntimeBadge } from "@/components/ui/Badges";
 import { allModules, getAdjacentModules, getModule, getTrack, lessonHref, moduleHref } from "@/lib/content/course";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { bossByModule, bossKey } from "../../../../content/challenges";
+import { ChallengeList } from "@/components/lesson/ChallengeList";
 
 export const dynamicParams = false; // static export: only the modules generated below exist
 
@@ -22,6 +24,7 @@ export default async function ModulePage({ params }: PageProps<"/learn/[moduleId
   if (!mod) notFound();
   const track = getTrack(mod.trackId)!;
   const { prev, next } = getAdjacentModules(mod.id);
+  const boss = bossByModule[mod.id];
 
   return (
     <div className="flex flex-col gap-8">
@@ -64,6 +67,18 @@ export default async function ModulePage({ params }: PageProps<"/learn/[moduleId
           </li>
         ))}
       </ol>
+
+      {boss && (
+        <section aria-labelledby="boss-h" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="boss-h" className="text-xl font-semibold">
+              Boss challenge
+            </h2>
+            <p className="text-sm text-muted">One bigger task that uses the whole module.</p>
+          </div>
+          <ChallengeList lessonKey={bossKey(mod.id)} lessonTitle={mod.title} challenges={[boss]} />
+        </section>
+      )}
 
       <nav aria-label="Modules" className="flex flex-wrap justify-between gap-3 border-t border-border pt-6 text-sm">
         {prev ? (

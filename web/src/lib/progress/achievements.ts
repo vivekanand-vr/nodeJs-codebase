@@ -9,6 +9,9 @@ import { levelForXp } from "./levels.ts";
 import type { LessonReq } from "./engine.ts";
 import type { ProgressData } from "./schema.ts";
 
+/** one per module of Tracks 1–3 with new lessons (challenges.test.ts keeps this in step) */
+export const BOSS_COUNT = 16;
+
 export interface AchievementContext {
   data: ProgressData;
   now: Date;
@@ -28,12 +31,15 @@ export interface Achievement {
 }
 
 export function stats(data: ProgressData) {
+  // boss challenges are stored like lessons (`<module>/boss`) but are not lessons
   const lessons = Object.values(data.lessons);
+  const started = Object.keys(data.lessons).filter((k) => !k.endsWith("/boss")).length;
   const challenges = lessons.flatMap((l) => Object.values(l.challenges));
   const passed = challenges.filter((c) => c.passed);
   const completed = lessons.filter((l) => l.status === "completed");
   return {
-    lessonsStarted: lessons.length,
+    lessonsStarted: started,
+    bosses: passed.filter((c) => c.difficulty === "boss").length,
     lessonsCompleted: completed.length,
     stars: completed.reduce((n, l) => n + l.stars, 0),
     threeStar: completed.filter((l) => l.stars === 3).length,
@@ -98,6 +104,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "perfect-round", icon: "Trophy", title: "Perfect round", description: "Get every answer right in a round of 5 or more.", test: count((s) => s.guessPerfect, 1) }, // prettier-ignore
   { id: "loop-master", icon: "Repeat", title: "Loop master", description: "Answer 50 event loop questions correctly.", test: count((s) => s.loopCorrect, 50) }, // prettier-ignore
   { id: "tdz-survivor", icon: "Skull", title: "TDZ survivor", description: "Answer 25 hoisting & TDZ questions correctly.", test: count((s) => s.hoistingCorrect, 25) }, // prettier-ignore
+  { id: "boss-first", icon: "Award", title: "Boss fight", description: "Beat a boss challenge.", test: count((s) => s.bosses, 1) }, // prettier-ignore
+  { id: "boss-all", icon: "Trophy", title: "Boss slayer", description: "Beat every boss challenge.", test: count((s) => s.bosses, BOSS_COUNT) }, // prettier-ignore
   { id: "quiz-first", icon: "Sparkles", title: "Pop quiz", description: "Answer a quiz question correctly.", test: count((s) => s.quizCorrect, 1) }, // prettier-ignore
   { id: "quiz-200", icon: "Brain", title: "Walking reference", description: "Answer 200 quiz questions correctly.", test: count((s) => s.quizCorrect, 200) }, // prettier-ignore
   { id: "quiz-perfect", icon: "Trophy", title: "Full marks", description: "Get every answer right in a quiz of 10 or more.", test: count((s) => s.quizPerfect, 1) }, // prettier-ignore

@@ -125,4 +125,42 @@ console.log(+o, \`\${o}\`, o + "");`,
   '`Symbol.toPrimitive` receives the hint. Unary `+` passes `"number"`, a template literal passes `"string"`, and `+ ""` passes `"default"`.',
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  'console.log("10" < "9", 10 < 9);',
+  "true false",
+  ["false false", "true true", "false true"],
+  "Two strings compare character by character, numbers numerically.",
+);
+q(
+  1,
+  'console.log(+"" + +"3", "" + 3 + 4);',
+  "3 34",
+  ["NaN 34", "3 7", "03 34"],
+  "An empty string converts to 0; concatenation runs left to right.",
+);
+q(
+  2,
+  "console.log([2] * [3], [2] + [3]);",
+  "6 23",
+  ["6 5", "NaN 23", "NaN [2,3]"],
+  "Arithmetic converts arrays to numbers, `+` joins their strings.",
+);
+q(
+  2,
+  'console.log(null + 1, undefined + 1, "" + null);',
+  "1 NaN null",
+  ["NaN NaN null", "1 1 ", "1 NaN "],
+  "`null` is 0 in maths, `undefined` is NaN.",
+);
+q(
+  3,
+  "console.log([] == false, [0] == false, [] == ![]);",
+  "true true true",
+  ["false false true", "true false false", "false true false"],
+  "All sides convert to the number 0.",
+);
+
 export default list;

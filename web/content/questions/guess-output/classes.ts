@@ -203,4 +203,42 @@ console.log(new Q().hi(), Object.getPrototypeOf(Q).name === "");`,
   "A mixin is a function that returns a class extending its argument. That anonymous class expression has an empty `name`.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  "class A { x = 1; }\nconsole.log(new A().x, typeof A.x);",
+  "1 undefined",
+  ["1 number", "undefined number", "1 object"],
+  "Fields belong to instances, not the class.",
+);
+q(
+  2,
+  "class A {\n  get v() { return this._v ?? 0; }\n  set v(n) { this._v = n * 2; }\n}\nconst a = new A();\na.v = 4;\nconsole.log(a.v);",
+  "8",
+  ["4", "0", "16"],
+  "The setter stores double.",
+);
+q(
+  2,
+  "class A { static count = 0; constructor() { A.count++; } }\nnew A(); new A();\nconsole.log(A.count);",
+  "2",
+  ["0", "1", "undefined"],
+  "Static state is shared by all instances.",
+);
+q(
+  3,
+  'class A {\n  constructor() { this.init(); }\n  init() { this.v = "A"; }\n}\nclass B extends A {\n  v = "field";\n  init() { this.v = "B"; }\n}\nconsole.log(new B().v);',
+  "field",
+  ["B", "A", "undefined"],
+  "Child fields are set after the parent constructor returns.",
+);
+q(
+  3,
+  "class A { #n = 1; static read(o) { return #n in o; } }\nconsole.log(A.read(new A()), A.read({}));",
+  "true false",
+  ["true true", "false false", "false true"],
+  "`#n in o` checks whether the object has that private field.",
+);
+
 export default list;

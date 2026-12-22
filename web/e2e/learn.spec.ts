@@ -52,3 +52,9 @@ test(`all ${lessons.length} lessons are exported and render`, async ({ request }
     expect(html, l.key).toContain('class="shiki');
   }
 });
+
+test("a module page offers its boss challenge", async ({ page }) => {
+  await page.goto("/learn/promises/");
+  await expect(page.getByRole("heading", { name: "Boss challenge" })).toBeVisible();
+  await expect(page.getByText("Boss", { exact: true })).toBeVisible();
+});

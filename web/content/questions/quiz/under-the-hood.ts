@@ -720,3 +720,313 @@ q.m(
   ["Making a function synchronous", "Avoiding all bundling"],
   "It splits code and loads it when needed.",
 );
+
+/* ── Phase 6: more output questions (appended so earlier ids stay put) ── */
+
+q = lesson("coercion/coercion-basics");
+q.s(2, "What does this print?", ["2 12", "true1 34", "2 34"], "Arithmetic converts to numbers.", {
+  code: 'console.log(true + 1, "3" * "4");',
+  prints: "2 12",
+});
+q.s(2, "What does this print?", ["33 123", "123 123", "6 6"], "`+` runs left to right.", {
+  code: 'console.log(1 + 2 + "3", "1" + 2 + 3);',
+  prints: "33 123",
+});
+
+q = lesson("coercion/coercion-to-number");
+q.s(2, "What does this print?", ["0 5 NaN", "NaN 5 NaN", "0 NaN NaN"], 'Arrays become strings first: "" and "5".', {
+  code: "console.log(Number([]), Number([5]), Number({}));",
+  prints: "0 5 NaN",
+});
+q.s(2, "What does this print?", ["12 16", "NaN NaN", "12 0"], "Whitespace is trimmed and hex prefixes are read.", {
+  code: 'console.log(Number("  12  "), Number("0x10"));',
+  prints: "12 16",
+});
+
+q = lesson("coercion/coercion-to-string");
+q.s(
+  2,
+  "What does this print?",
+  ["null true", "null false", "undefined true"],
+  "Null and undefined inside arrays join as empty.",
+  { code: 'console.log(String(null), String([null]) === "");', prints: "null true" },
+);
+q.s(2, "What does this print?", ["1,2 0", "[1,2] -0", "1,2 -0"], 'Converting -0 to a string gives "0".', {
+  code: "console.log(`${[1, 2]}`, String(-0));",
+  prints: "1,2 0",
+});
+
+q = lesson("coercion/coercion-to-primitive");
+q.s(3, "What does this print?", ["[object Object]", "{}", "0"], 'Both become strings: "" and "[object Object]".', {
+  code: "console.log([] + {});",
+  prints: "[object Object]",
+});
+q.s(
+  3,
+  "What does this print?",
+  ["string number", "number number", "string string"],
+  "Dates prefer strings for `+` and numbers for `-`.",
+  { code: "const d = new Date(0);\nconsole.log(typeof (d + 1), typeof (d - 1));", prints: "string number" },
+);
+
+q = lesson("coercion/coercion-to-boolean");
+q.s(1, "What does this print?", ["true false", "false false", "true true"], "Any non-empty string is truthy.", {
+  code: 'console.log(Boolean("false"), Boolean(0));',
+  prints: "true false",
+});
+q.s(2, "What does this print?", ["t f", "f f", "t t"], "Objects are truthy, -0 is not.", {
+  code: 'console.log([] ? "t" : "f", -0 ? "t" : "f");',
+  prints: "t f",
+});
+
+q = lesson("equality/equality-comparisions");
+q.s(2, "What does this print?", ["false true", "true true", "false false"], "`Object.is` tells the two zeros apart.", {
+  code: "console.log(Object.is(0, -0), 0 === -0);",
+  prints: "false true",
+});
+q.s(
+  3,
+  "What does this print?",
+  ["true true false", "true true true", "false false false"],
+  "Two strings compare as strings.",
+  { code: 'console.log("0" == false, "" == 0, "0" == "");', prints: "true true false" },
+);
+
+q = lesson("equality/is-nan");
+q.s(2, "What does this print?", ["true false", "true true", "false false"], "Only the global version converts first.", {
+  code: "console.log(isNaN(undefined), Number.isNaN(undefined));",
+  prints: "true false",
+});
+q.s(2, "What does this print?", ["NaN false", "1 false", "NaN true"], "NaN poisons maths and fails every comparison.", {
+  code: "console.log(Math.max(1, NaN), NaN > 0);",
+  prints: "NaN false",
+});
+
+q = lesson("equality/boxing");
+q.s(2, "What does this print?", ["5.0 2", "5 2", "5.0 1"], "Primitives borrow methods from wrappers.", {
+  code: 'console.log((5).toFixed(1), "ab".length);',
+  prints: "5.0 2",
+});
+q.s(2, "What does this print?", ["true", "false", "undefined"], "A wrapper object is truthy.", {
+  code: "console.log(!!new Boolean(false));",
+  prints: "true",
+});
+
+q = lesson("scope/global-scope");
+q.s(
+  2,
+  "What does this print?",
+  ["number number", "number undefined", "undefined number"],
+  "Both are visible; only their global-object behaviour differs.",
+  { code: "var a = 1;\nlet b = 2;\nconsole.log(typeof a, typeof b);", prints: "number number" },
+);
+q.s(2, "What does this print?", ["5", "undefined", "A ReferenceError"], "Sloppy mode creates an accidental global.", {
+  code: "function f() { g = 5; }\nf();\nconsole.log(g);",
+  prints: "5",
+});
+
+q = lesson("scope/function-scope");
+q.s(2, "What does this print?", ["1", "2", "undefined"], "The inner `var` is local.", {
+  code: "var n = 1;\nfunction f() {\n  var n = 2;\n}\nf();\nconsole.log(n);",
+  prints: "1",
+});
+q.s(2, "What does this print?", ["undefined", "number", "object"], "The IIFE keeps `x` private.", {
+  code: "(function () {\n  var x = 1;\n})();\nconsole.log(typeof x);",
+  prints: "undefined",
+});
+
+q = lesson("scope/block-scope");
+q.s(2, "What does this print?", ["10", "2", "0"], "The loop variable shadows only inside the loop.", {
+  code: "let i = 10;\nfor (let i = 0; i < 2; i++) {}\nconsole.log(i);",
+  prints: "10",
+});
+q.s(2, "What does this print?", ["a\nundefined", "a\nstring", "undefined"], "Braces give the case its own scope.", {
+  code: 'switch (1) {\n  case 1: {\n    const v = "a";\n    console.log(v);\n  }\n}\nconsole.log(typeof v);',
+  prints: "a\nundefined",
+});
+
+q = lesson("scope/variable-scoping");
+q.s(2, "What does this print?", ["outer", "inner!", "outer!"], "Only the inner variable changes.", {
+  code: 'let a = "outer";\n{\n  let a = "inner";\n  a += "!";\n}\nconsole.log(a);',
+  prints: "outer",
+});
+q.s(3, "What does this print?", ["10", "2", "1"], "The closure reads the current value.", {
+  code: "let x = 1;\nfunction f() { x++; return () => x; }\nconst g = f();\nx = 10;\nconsole.log(g());",
+  prints: "10",
+});
+
+q = lesson("scope/lexical-scoping");
+q.s(2, "What does this print?", ["2", "1", "undefined"], "The nearest enclosing scope wins.", {
+  code: "const v = 1;\nfunction outer() {\n  const v = 2;\n  return function () { return v; };\n}\nconsole.log(outer()());",
+  prints: "2",
+});
+q.s(3, "What does this print?", ["1", "2", "undefined"], "`f` was written outside `run`.", {
+  code: "let a = 1;\nconst f = () => a;\nfunction run() { let a = 2; return f(); }\nconsole.log(run());",
+  prints: "1",
+});
+
+q = lesson("hoisting/undefined-and-undeclared");
+q.s(
+  2,
+  "What does this print?",
+  ["undefined undefined", "null undefined", "undefined null"],
+  "A missing property and `typeof` on an unknown name are both safe.",
+  { code: "const o = {};\nconsole.log(o.x, typeof y);", prints: "undefined undefined" },
+);
+q.s(
+  2,
+  "What does this print?",
+  ["true NaN", "false NaN", "true 1"],
+  "`void` yields undefined, which is NaN in maths.",
+  { code: "console.log(void 0 === undefined, undefined + 1);", prints: "true NaN" },
+);
+
+q = lesson("hoisting/hoisting");
+q.s(
+  3,
+  "What does this print?",
+  ["function undefined", "function function", "undefined undefined"],
+  "Only the declaration is hoisted with its body.",
+  { code: "console.log(typeof f, typeof g);\nfunction f() {}\nvar g = function () {};", prints: "function undefined" },
+);
+q.s(
+  3,
+  "What does this print?",
+  ["ReferenceError", "1", "undefined"],
+  "The inner `x` is in its dead zone for the whole block.",
+  {
+    code: "let x = 1;\n{\n  try { console.log(x); } catch (e) { console.log(e.name); }\n  let x = 2;\n}",
+    prints: "ReferenceError",
+  },
+);
+
+q = lesson("this-and-context/this-keyword");
+q.s(2, "What does this print?", ["1", "2", "undefined"], "The arrow keeps the method's `this`.", {
+  code: "const o = { n: 1, f() { return [2].map(() => this.n); } };\nconsole.log(o.f()[0]);",
+  prints: "1",
+});
+q.s(3, "What does this print?", ["b", "a", "undefined"], "`this` is the object before the dot.", {
+  code: 'const a = { id: "a", who() { return this.id; } };\nconst b = { id: "b", who: a.who };\nconsole.log(b.who());',
+  prints: "b",
+});
+
+q = lesson("this-and-context/call-apply-bind");
+q.s(2, "What does this print?", ["ab", "ba", "aundefined"], "`bind` preset the first argument.", {
+  code: 'function f(x, y) { return x + y; }\nconsole.log(f.bind(null, "a")("b"));',
+  prints: "ab",
+});
+q.s(2, "What does this print?", ["9", "3", "NaN"], "`apply` spreads an array into arguments.", {
+  code: "console.log(Math.max.apply(null, [3, 9, 1]));",
+  prints: "9",
+});
+
+q = lesson("objects-and-prototypes/prototype-chain");
+q.s(2, "What does this print?", ["1 2", "2 2", "1 1"], "Assigning creates an own property that shadows.", {
+  code: "const p = { a: 1 };\nconst o = Object.create(p);\no.a = 2;\nconsole.log(p.a, o.a);",
+  prints: "1 2",
+});
+q.s(3, "What does this print?", ["1", "0", "undefined"], "Mutating a shared prototype value affects everyone.", {
+  code: "const p = { list: [] };\nconst a = Object.create(p), b = Object.create(p);\na.list.push(1);\nconsole.log(b.list.length);",
+  prints: "1",
+});
+
+q = lesson("objects-and-prototypes/constructor-functions-and-new");
+q.s(2, "What does this print?", ["1 false", "1 true", "undefined false"], "`x` lives on the prototype.", {
+  code: 'function A() {}\nA.prototype.x = 1;\nconst a = new A();\nconsole.log(a.x, Object.hasOwn(a, "x"));',
+  prints: "1 false",
+});
+q.s(
+  3,
+  "What does this print?",
+  ["undefined 1", "1 1", "undefined undefined"],
+  "Old instances keep the old prototype.",
+  {
+    code: "function A() {}\nconst a = new A();\nA.prototype = { y: 1 };\nconsole.log(a.y, new A().y);",
+    prints: "undefined 1",
+  },
+);
+
+q = lesson("objects-and-prototypes/es6-classes");
+q.s(2, "What does this print?", ["1 2 undefined", "1 2 1", "undefined 2 1"], "Static fields belong to the class.", {
+  code: "class A { static n = 1; m = 2; }\nconsole.log(A.n, new A().m, new A().n);",
+  prints: "1 2 undefined",
+});
+q.s(3, "What does this print?", ["AB", "B", "BA"], "`super.hi()` calls the parent method.", {
+  code: 'class A { hi() { return "A"; } }\nclass B extends A { hi() { return super.hi() + "B"; } }\nconsole.log(new B().hi());',
+  prints: "AB",
+});
+
+q = lesson("objects-and-prototypes/property-descriptors");
+q.s(3, "What does this print?", ["0 1", "1 1", "0 undefined"], "Defined properties are non-enumerable by default.", {
+  code: 'const o = {};\nObject.defineProperty(o, "h", { value: 1 });\nconsole.log(Object.keys(o).length, o.h);',
+  prints: "0 1",
+});
+q.s(2, "What does this print?", ["2 undefined", "1 undefined", "2 3"], "Sealing allows changes but no new keys.", {
+  code: "const o = Object.seal({ a: 1 });\no.a = 2;\no.b = 3;\nconsole.log(o.a, o.b);",
+  prints: "2 undefined",
+});
+
+q = lesson("collections-and-symbols/map-set-weak-map-weak-set");
+q.s(2, "What does this print?", ["3", "2", "4"], "NaN is deduplicated; two objects are distinct.", {
+  code: "const s = new Set([NaN, NaN, {}, {}]);\nconsole.log(s.size);",
+  prints: "3",
+});
+q.s(2, "What does this print?", ["undefined true", "a true", "undefined false"], "Map keys keep their type.", {
+  code: 'const m = new Map([[1, "a"]]);\nconsole.log(m.get("1"), m.has(1));',
+  prints: "undefined true",
+});
+
+q = lesson("collections-and-symbols/symbols");
+q.s(
+  2,
+  "What does this print?",
+  ["Symbol(id) id", "id id", "Symbol(id) Symbol(id)"],
+  "`description` is the label alone.",
+  { code: 'const s = Symbol("id");\nconsole.log(s.toString(), s.description);', prints: "Symbol(id) id" },
+);
+q.s(2, "What does this print?", ['{"a":2}', '{"a":2,"Symbol()":1}', "{}"], "Symbol keys are skipped by JSON.", {
+  code: "const k = Symbol();\nconsole.log(JSON.stringify({ [k]: 1, a: 2 }));",
+  prints: '{"a":2}',
+});
+
+q = lesson("collections-and-symbols/shallow-vs-deep-copy");
+q.s(2, "What does this print?", ["2", "1", "0"], "`slice` is shallow.", {
+  code: "const a = [[1]];\nconst b = a.slice();\nb[0].push(2);\nconsole.log(a[0].length);",
+  prints: "2",
+});
+q.s(2, "What does this print?", ["true", "false", "undefined"], "`structuredClone` keeps built-in types.", {
+  code: "const a = { d: new Date(0) };\nconsole.log(structuredClone(a).d instanceof Date);",
+  prints: "true",
+});
+
+q = lesson("modules/modules-esm-vs-commonjs");
+q.s(
+  3,
+  "What does this print?",
+  ["{}", '{"a":1}', "undefined"],
+  "Reassigning the alias `exp` breaks its link to `mod.exports`.",
+  {
+    code: "const mod = { exports: {} };\nlet exp = mod.exports;\nexp = { a: 1 };\nconsole.log(JSON.stringify(mod.exports));",
+    prints: "{}",
+  },
+);
+q.s(2, "What does this print?", ["1", "undefined", "null"], "Adding properties works through the shared object.", {
+  code: "const mod = { exports: {} };\nconst exp = mod.exports;\nexp.a = 1;\nconsole.log(mod.exports.a);",
+  prints: "1",
+});
+
+q = lesson("modules/dynamic-import-and-top-level-await");
+q.s(
+  3,
+  "What does this print?",
+  ["loading\nafter\n1", "after\nloading\n1", "loading\n1\nafter"],
+  "The function body starts at once; the result arrives later.",
+  {
+    code: 'const load = async () => { console.log("loading"); return 1; };\nconst p = load();\nconsole.log("after");\np.then((v) => console.log(v));',
+    prints: "loading\nafter\n1",
+  },
+);
+q.s(2, "What does this print?", ["true", "false", "undefined"], "Caching the promise returns the same one.", {
+  code: "const once = (() => { let p; return () => (p ??= Promise.resolve({})); })();\nconsole.log(once() === once());",
+  prints: "true",
+});

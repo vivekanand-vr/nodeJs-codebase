@@ -41,7 +41,7 @@ export interface ChallengeProgress {
   usedSolution: boolean;
   /** passed on the first run */
   firstTry: boolean;
-  difficulty?: "easy" | "medium" | "hard";
+  difficulty?: "easy" | "medium" | "hard" | "boss";
   passedAt?: string;
 }
 
@@ -201,7 +201,10 @@ function normalizeChallenge(raw: unknown): ChallengeProgress | undefined {
     usedHint: bool(raw.usedHint),
     usedSolution: bool(raw.usedSolution),
     firstTry: passed && bool(raw.firstTry),
-    ...(raw.difficulty === "easy" || raw.difficulty === "medium" || raw.difficulty === "hard"
+    ...(raw.difficulty === "easy" ||
+    raw.difficulty === "medium" ||
+    raw.difficulty === "hard" ||
+    raw.difficulty === "boss"
       ? { difficulty: raw.difficulty }
       : {}),
     ...(passed && str(raw.passedAt) ? { passedAt: str(raw.passedAt) } : {}),

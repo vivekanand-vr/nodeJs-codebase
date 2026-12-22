@@ -164,4 +164,42 @@ console.log(o.v, Object.hasOwn(o, "v"));`,
   "A read-only property on the prototype blocks assignment through the chain. In sloppy mode the write is silently ignored.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  'const base = { hi() { return "hi"; } };\nconst o = Object.create(base);\nconsole.log(o.hi(), Object.keys(o).length);',
+  "hi 0",
+  ["hi 1", "undefined 0", "hi 2"],
+  "The method is inherited, not copied.",
+);
+q(
+  2,
+  "function A() {}\nconst a = new A();\nA.prototype.v = 3;\nconsole.log(a.v);",
+  "3",
+  ["undefined", "null", "0"],
+  "The lookup follows the live prototype.",
+);
+q(
+  2,
+  'const o = {};\nconsole.log("toString" in o, Object.hasOwn(o, "toString"));',
+  "true false",
+  ["false false", "true true", "false true"],
+  "`toString` comes from Object.prototype.",
+);
+q(
+  3,
+  "const a = { n: 0, list: [] };\nconst b = Object.create(a);\nb.n++;\nb.list.push(1);\nconsole.log(a.n, a.list.length);",
+  "0 1",
+  ["1 1", "0 0", "1 0"],
+  "`n++` creates an own property; `push` mutates the shared array.",
+);
+q(
+  3,
+  "class A {}\nclass B extends A {}\nconsole.log(Object.getPrototypeOf(B) === A, Object.getPrototypeOf(B.prototype) === A.prototype);",
+  "true true",
+  ["false true", "true false", "false false"],
+  "`extends` links both the constructors and the prototypes.",
+);
+
 export default list;

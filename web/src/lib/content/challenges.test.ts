@@ -6,7 +6,8 @@
  */
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { challengesByLesson } from "../../../content/challenges";
+import { bossByModule, bossKey, challengesByLesson } from "../../../content/challenges";
+import { BOSS_COUNT } from "../progress/achievements";
 import { curriculum } from "../../../content/curriculum";
 import { runInNode } from "../../../scripts/sandbox/node-runner";
 import { slugFromFile } from "../../../scripts/extract-lessons";
@@ -54,7 +55,10 @@ async function grade(c: Challenge, code: string) {
   return failures;
 }
 
-const entries = Object.entries(challengesByLesson).flatMap(([lesson, list]) => list.map((c) => [lesson, c] as const));
+const entries = [
+  ...Object.entries(challengesByLesson).flatMap(([lesson, list]) => list.map((c) => [lesson, c] as const)),
+  ...Object.entries(bossByModule).map(([moduleId, c]) => [bossKey(moduleId), c] as const),
+];
 
 describe("challenge registry", () => {
   it("only references real lessons, with unique ids and 3+ challenges each", () => {
@@ -74,6 +78,23 @@ describe("challenge registry", () => {
         expect(c.tests?.length || c.expectedConsole?.length || c.mustCompile || c.mustNotCompile, c.id).toBeTruthy();
       }
     }
+  });
+});
+
+describe("Tracks 1–3", () => {
+  // lessons written for the platform live in Module_07 onwards
+  const modules = curriculum.slice(0, 3).flatMap((t) => t.modules);
+  const isNew = (source = "") => /^Module_(0[7-9]|1[0-2])/.test(source);
+  const added = modules.flatMap((m) =>
+    m.lessons.filter((l) => isNew(l.source)).map((l) => `${m.id}/${l.slug ?? slugFromFile(l.source!)}`),
+  );
+
+  it("has challenges for every new lesson and a boss for every module that has one", () => {
+    expect(added.filter((k) => !challengesByLesson[k])).toEqual([]);
+    const withNew = [...new Set(added.map((k) => k.split("/")[0]))].sort();
+    expect(Object.keys(bossByModule).sort()).toEqual(withNew);
+    expect(BOSS_COUNT).toBe(withNew.length);
+    for (const c of Object.values(bossByModule)) expect(c.difficulty).toBe("boss");
   });
 });
 

@@ -175,4 +175,42 @@ q(
   "The right side runs while `z` is still in the dead zone, so reading it throws. The message says it cannot be accessed before initialization, not that it is undefined.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  "console.log(a);\nvar a = 2;\nconsole.log(a);",
+  "undefined\n2",
+  ["2\n2", "null\n2", "undefined\nundefined"],
+  "The declaration is hoisted, the assignment is not.",
+);
+q(
+  2,
+  "var f = 1;\nfunction f() {}\nconsole.log(typeof f);",
+  "number",
+  ["function", "undefined", "object"],
+  "The assignment runs after both declarations are hoisted.",
+);
+q(
+  2,
+  'console.log(g());\nfunction g() { return "first"; }\nfunction g() { return "second"; }',
+  "second",
+  ["first", "undefined", "first\nsecond"],
+  "The later declaration replaces the earlier one.",
+);
+q(
+  2,
+  "let r;\ntry { r = typeof x; } catch (e) { r = e.name; }\nlet x;\nconsole.log(r);",
+  "ReferenceError",
+  ["undefined", "TypeError", "object"],
+  "`typeof` is not safe inside the temporal dead zone.",
+);
+q(
+  3,
+  'var v = "g";\nfunction f() {\n  if (!v) {\n    var v = "l";\n  }\n  return v;\n}\nconsole.log(f());',
+  "l",
+  ["g", "undefined", "null"],
+  "The local `v` is hoisted as undefined, so the condition is true.",
+);
+
 export default list;

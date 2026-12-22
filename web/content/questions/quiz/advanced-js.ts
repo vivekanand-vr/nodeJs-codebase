@@ -941,3 +941,349 @@ q.s(
   ["O(1)", "O(n)", "O(log n)", "O(n²)"],
   "Hash-based lookup is constant on average.",
 );
+
+/* ── Phase 6: more output questions (appended so earlier ids stay put) ── */
+
+q = lesson("functions-2/function-expressions");
+q.s(2, "What does this print?", ["3", "0", "4"], "The inner name allows recursion.", {
+  code: "const f = function g(n) { return n ? g(n - 1) + 1 : 0; };\nconsole.log(f(3));",
+  prints: "3",
+});
+q.s(2, "What does this print?", ["5", "undefined", "function"], "The arrow is called immediately.", {
+  code: "const x = (() => 5)();\nconsole.log(x);",
+  prints: "5",
+});
+
+q = lesson("functions-2/function-declarations");
+q.s(2, "What does this print?", ["3", "undefined", "NaN"], "Declarations are usable before their line.", {
+  code: "console.log(add(1, 2));\nfunction add(a, b) { return a + b; }",
+  prints: "3",
+});
+q.s(2, "What does this print?", ["1 3", "2 2", "2 3"], "`arguments` reflects what was passed.", {
+  code: "function f(a, b) { return arguments.length; }\nconsole.log(f(1), f(1, 2, 3));",
+  prints: "1 3",
+});
+
+q = lesson("functions-2/higher-order-functions");
+q.s(2, "What does this print?", ["18", "12", "6"], "The function is applied two times.", {
+  code: "const twice = (f) => (x) => f(f(x));\nconsole.log(twice((n) => n * 3)(2));",
+  prints: "18",
+});
+q.s(2, "What does this print?", ["1,a", "0,1,a", "true,true"], "`Boolean` keeps truthy values.", {
+  code: 'console.log([0, 1, "", "a"].filter(Boolean).join());',
+  prints: "1,a",
+});
+
+q = lesson("functions-2/closures");
+q.s(3, "What does this print?", ["2 undefined", "2 2", "0 undefined"], "Both methods share one private `n`.", {
+  code: "function make() {\n  let n = 0;\n  return { inc: () => ++n, get: () => n };\n}\nconst c = make();\nc.inc();\nc.inc();\nconsole.log(c.get(), c.n);",
+  prints: "2 undefined",
+});
+q.s(2, "What does this print?", ["6 7", "6 8", "5 5"], "`a` is remembered as 5.", {
+  code: "const add = (a) => (b) => a + b;\nconst add5 = add(5);\nconsole.log(add5(1), add5(2));",
+  prints: "6 7",
+});
+
+q = lesson("array-mastery/array-function-expressions");
+q.s(2, "What does this print?", ["321", "123", "6"], "`reduceRight` walks from the end.", {
+  code: 'console.log([1, 2, 3].reduceRight((s, n) => s + n, ""));',
+  prints: "321",
+});
+q.s(2, "What does this print?", ["true true", "true false", "false false"], "`every` on an empty array is true.", {
+  code: "console.log([2, 4].every((n) => n % 2 === 0), [].every(() => false));",
+  prints: "true true",
+});
+
+q = lesson("array-mastery/modern-javascript-features");
+q.s(2, "What does this print?", ["2 3", "2 2", "3 3"], "`flat` goes one level: 1, 2 and [3].", {
+  code: "console.log([1, 2, 3].at(-2), [1, [2, [3]]].flat().length);",
+  prints: "2 3",
+});
+q.s(2, "What does this print?", ["9,2,3 1,2,3", "9,2,3 9,2,3", "1,2,3 1,2,3"], "`with` returns a changed copy.", {
+  code: "const a = [1, 2, 3];\nconsole.log(a.with(0, 9).join(), a.join());",
+  prints: "9,2,3 1,2,3",
+});
+
+q = lesson("async-callbacks/callbacks");
+q.s(2, "What does this print?", ["A\nB", "B\nA", "A"], "A plain callback runs synchronously.", {
+  code: 'function f(cb) { cb(); console.log("B"); }\nf(() => console.log("A"));',
+  prints: "A\nB",
+});
+q.s(
+  2,
+  "What does this print?",
+  ["now\ndone\nlater", "now\nlater\ndone", "later\nnow\ndone"],
+  "The timer fires after the whole script.",
+  {
+    code: 'try {\n  setTimeout(() => console.log("later"), 0);\n  console.log("now");\n} finally {\n  console.log("done");\n}',
+    prints: "now\ndone\nlater",
+  },
+);
+
+q = lesson("async-callbacks/timing-functions");
+q.s(2, "What does this print?", ["B\nA", "A\nB", "B"], "The shorter delay fires first.", {
+  code: 'setTimeout(() => console.log("A"), 10);\nsetTimeout(() => console.log("B"), 0);',
+  prints: "B\nA",
+});
+q.s(3, "What does this print?", ["2\n2", "0\n1", "1\n2"], "The callbacks run after the loop has finished.", {
+  code: "for (var i = 0; i < 2; i++) setTimeout(() => console.log(i), 0);",
+  prints: "2\n2",
+});
+
+q = lesson("async-callbacks/inversion-of-control");
+q.s(2, "What does this print?", ["2", "1", "0"], "The library decides how often to call you.", {
+  code: "let calls = 0;\nconst lib = (cb) => { cb(); cb(); };\nlib(() => calls++);\nconsole.log(calls);",
+  prints: "2",
+});
+q.s(3, "What does this print?", ["hi", "hi\nhi", "undefined"], "A guard protects against double calls.", {
+  code: 'const once = (f) => { let done = false; return () => { if (!done) { done = true; f(); } }; };\nconst g = once(() => console.log("hi"));\ng();\ng();',
+  prints: "hi",
+});
+
+q = lesson("promises/promises");
+q.s(2, "What does this print?", ["ok", "no", "undefined"], "A catch that returns recovers the chain.", {
+  code: 'Promise.reject(new Error("no")).catch(() => "ok").then((v) => console.log(v));',
+  prints: "ok",
+});
+q.s(2, "What does this print?", ["number", "object", "undefined"], "Nested promises are flattened.", {
+  code: "Promise.resolve(Promise.resolve(2)).then((v) => console.log(typeof v));",
+  prints: "number",
+});
+
+q = lesson("promises/promise-internals");
+q.s(3, "What does this print?", ["undefined", "2", "1"], "Without `return` the next step gets undefined.", {
+  code: "Promise.resolve(1)\n  .then((v) => { v + 1; })\n  .then((v) => console.log(v));",
+  prints: "undefined",
+});
+q.s(3, "What does this print?", ["1", "2", "undefined"], "A non-function handler is ignored.", {
+  code: "Promise.resolve(1).then(2).then((v) => console.log(v));",
+  prints: "1",
+});
+
+q = lesson("promises/callback-to-promises");
+q.s(2, "What does this print?", ["up", "undefined", "1"], "Extra timer arguments are passed to the callback.", {
+  code: 'const sleep = (ms) => new Promise((r) => setTimeout(r, ms, "up"));\nsleep(1).then((v) => console.log(v));',
+  prints: "up",
+});
+q.s(3, "What does this print?", ["a", "err", "a\nerr"], "The first settlement wins.", {
+  code: 'const p = new Promise((res, rej) => { res("a"); rej(new Error("b")); });\np.then(console.log, () => console.log("err"));',
+  prints: "a",
+});
+
+q = lesson("promises/promise-combinators");
+q.s(2, "What does this print?", ["1,2", "2", "1"], "Plain values are accepted and order is kept.", {
+  code: "Promise.all([1, Promise.resolve(2)]).then((v) => console.log(v.join()));",
+  prints: "1,2",
+});
+q.s(3, "What does this print?", ["fast", "slow", "undefined"], "A plain value is already settled.", {
+  code: 'const slow = new Promise((r) => setTimeout(r, 10, "slow"));\nPromise.race([slow, "fast"]).then(console.log);',
+  prints: "fast",
+});
+
+q = lesson("async-await-event-loop/async-await");
+q.s(2, "What does this print?", ["true", "false", "1"], "Async functions always return promises.", {
+  code: "const f = async () => 1;\nconsole.log(f() instanceof Promise);",
+  prints: "true",
+});
+q.s(3, "What does this print?", ["2", "1", "undefined"], "`await` turns the rejection into a throw.", {
+  code: "async function f() {\n  try { await Promise.reject(1); }\n  catch (e) { return e + 1; }\n}\nf().then(console.log);",
+  prints: "2",
+});
+
+q = lesson("async-await-event-loop/event-loop-deep-dive");
+q.s(3, "What does this print?", ["2\n3\n1", "2\n1\n3", "1\n2\n3"], "New microtasks run before the next task.", {
+  code: "setTimeout(() => console.log(1));\nPromise.resolve().then(() => {\n  console.log(2);\n  Promise.resolve().then(() => console.log(3));\n});",
+  prints: "2\n3\n1",
+});
+q.s(
+  3,
+  "What does this print?",
+  ["a1\nb\nend\na2", "a1\nb\na2\nend", "a1\nend\nb\na2"],
+  "`b` runs synchronously; only the continuation waits.",
+  {
+    code: 'async function a() {\n  console.log("a1");\n  await b();\n  console.log("a2");\n}\nasync function b() { console.log("b"); }\na();\nconsole.log("end");',
+    prints: "a1\nb\nend\na2",
+  },
+);
+
+q = lesson("async-await-event-loop/async-patterns");
+q.s(2, "What does this print?", ["a b", "b a", "b b"], "Results follow input order, not finish order.", {
+  code: 'const wait = (ms, v) => new Promise((r) => setTimeout(r, ms, v));\n(async () => {\n  const [a, b] = await Promise.all([wait(10, "a"), wait(1, "b")]);\n  console.log(a, b);\n})();',
+  prints: "a b",
+});
+q.s(3, "What does this print?", ["5\n1", "1\n5", "5"], "`for…of` with `await` is sequential.", {
+  code: "(async () => {\n  for (const ms of [5, 1]) {\n    await new Promise((r) => setTimeout(r, ms));\n    console.log(ms);\n  }\n})();",
+  prints: "5\n1",
+});
+
+q = lesson("iteration/iterators");
+q.s(2, "What does this print?", ["true", "false", "undefined"], "There is only one value.", {
+  code: "const it = [1][Symbol.iterator]();\nit.next();\nconsole.log(it.next().done);",
+  prints: "true",
+});
+q.s(3, "What does this print?", ["b", "a,b", "a"], "Spreading continues from where the iterator is.", {
+  code: 'const it = "ab"[Symbol.iterator]();\nit.next();\nconsole.log([...it].join());',
+  prints: "b",
+});
+
+q = lesson("iteration/generators");
+q.s(3, "What does this print?", ["1", "1,2", "2"], "Spread ignores the return value.", {
+  code: "function* g() {\n  yield 1;\n  return 2;\n}\nconsole.log([...g()].join());",
+  prints: "1",
+});
+q.s(3, "What does this print?", ["1,2", "1", "2"], "`yield*` delegates to another generator.", {
+  code: "function* a() { yield 1; yield* b(); }\nfunction* b() { yield 2; }\nconsole.log([...a()].join());",
+  prints: "1,2",
+});
+
+q = lesson("iteration/async-iterators-and-generators");
+q.s(2, "What does this print?", ["a\nb", "b\na", "a"], "`for await` unwraps each item in order.", {
+  code: '(async () => {\n  for await (const x of [Promise.resolve("a"), "b"]) console.log(x);\n})();',
+  prints: "a\nb",
+});
+q.s(3, "What does this print?", ["end", "start\nend", "end\nstart"], "Nothing runs until `next` is called.", {
+  code: 'async function* g() { console.log("start"); yield 1; }\ng();\nconsole.log("end");',
+  prints: "end",
+});
+
+q = lesson("metaprogramming/proxy-and-reflect");
+q.s(3, "What does this print?", ["0 2", "2 2", "0 undefined"], "Only `length` is intercepted.", {
+  code: 'const p = new Proxy([1, 2], { get: (t, k) => (k === "length" ? 0 : Reflect.get(t, k)) });\nconsole.log(p.length, p[1]);',
+  prints: "0 2",
+});
+q.s(
+  2,
+  "What does this print?",
+  ["true 0,length", "true 0", "false 0,length"],
+  "`ownKeys` includes non-enumerable `length`.",
+  { code: 'console.log(Reflect.has({ a: 1 }, "a"), Reflect.ownKeys([1]).join());', prints: "true 0,length" },
+);
+
+q = lesson("metaprogramming/well-known-symbols");
+q.s(
+  3,
+  "What does this print?",
+  ["string default", "string string", "default default"],
+  "Template literals hint string; `+` hints default.",
+  {
+    code: 'const o = { [Symbol.toPrimitive]: (hint) => hint };\nconsole.log(`${o}`, o + "");',
+    prints: "string default",
+  },
+);
+q.s(3, "What does this print?", ["x", "[object Object]", "1"], "The symbol makes `concat` spread the object.", {
+  code: 'class L { [Symbol.isConcatSpreadable] = true; length = 1; 0 = "x"; }\nconsole.log([].concat(new L()).join());',
+  prints: "x",
+});
+
+q = lesson("functional-and-patterns/functional-programming");
+q.s(2, "What does this print?", ["3 2", "3 3", "2 2"], "Copying keeps the original intact.", {
+  code: "const list = Object.freeze([1, 2]);\nconsole.log([...list, 3].length, list.length);",
+  prints: "3 2",
+});
+q.s(3, "What does this print?", ["xba", "xab", "abx"], "`g` runs first.", {
+  code: 'const compose = (f, g) => (x) => f(g(x));\nconsole.log(compose((s) => s + "a", (s) => s + "b")("x"));',
+  prints: "xba",
+});
+
+q = lesson("functional-and-patterns/debounce-and-throttle");
+q.s(3, "What does this print?", ["1", "2", "1\n2"], "Calls inside the window are dropped.", {
+  code: "const throttle = (f) => { let locked = false; return (x) => { if (locked) return; locked = true; f(x); setTimeout(() => (locked = false), 5); }; };\nconst log = throttle(console.log);\nlog(1);\nlog(2);",
+  prints: "1",
+});
+q.s(2, "What does this print?", ["c", "a", "a\nb\nc"], "Only the last scheduled timer survives.", {
+  code: 'let id;\nconst later = (x) => { clearTimeout(id); id = setTimeout(() => console.log(x), 1); };\nlater("a");\nlater("b");\nlater("c");',
+  prints: "c",
+});
+
+q = lesson("functional-and-patterns/design-patterns");
+q.s(2, "What does this print?", ["true", "false", "undefined"], "The instance is created once.", {
+  code: "class S { static #i; static get() { return (S.#i ??= new S()); } }\nconsole.log(S.get() === S.get());",
+  prints: "true",
+});
+q.s(2, "What does this print?", ["#", "o", "undefined"], "A factory picks what to build.", {
+  code: 'const make = (type) => ({ circle: () => "o", square: () => "#" })[type]();\nconsole.log(make("square"));',
+  prints: "#",
+});
+
+q = lesson("memory/memory-management-and-leaks");
+q.s(2, "What does this print?", ["1", "null", "undefined"], "The array still references the object.", {
+  code: "let a = { big: 1 };\nconst keep = [a];\na = null;\nconsole.log(keep[0].big);",
+  prints: "1",
+});
+q.s(3, "What does this print?", ["1", "0", "null"], "A Map holds its keys strongly.", {
+  code: "const m = new Map();\nlet k = {};\nm.set(k, 1);\nk = null;\nconsole.log(m.size);",
+  prints: "1",
+});
+
+q = lesson("memory/weak-ref-and-finalization-registry");
+q.s(3, "What does this print?", ["true", "false", "undefined"], "While `o` is reachable, `deref` returns it.", {
+  code: "const o = { v: 1 };\nconst r = new WeakRef(o);\nconsole.log(r.deref() === o);",
+  prints: "true",
+});
+q.s(3, "What does this print?", ["true false", "true true", "false false"], "Membership is by identity.", {
+  code: "const w = new WeakSet();\nconst o = {};\nw.add(o);\nconsole.log(w.has(o), w.has({}));",
+  prints: "true false",
+});
+
+q = lesson("from-scratch/polyfills-from-scratch");
+q.s(2, "What does this print?", ["0", "30", "1"], "Built-in methods are non-enumerable, as polyfills should be.", {
+  code: "console.log(Object.keys(Array.prototype).length);",
+  prints: "0",
+});
+q.s(3, "What does this print?", ["0,6", "5,12", "5,6"], "The index is passed as the second argument.", {
+  code: "const map = (l, f) => l.reduce((out, x, i) => [...out, f(x, i)], []);\nconsole.log(map([5, 6], (x, i) => x * i).join());",
+  prints: "0,6",
+});
+
+q = lesson("interview-gotchas/closures-and-scope");
+q.s(3, "What does this print?", ["3", "0", "1"], "There is a single `i` shared by all.", {
+  code: "const fns = [];\nlet i = 0;\nwhile (i < 3) fns.push(() => i), i++;\nconsole.log(fns[0]());",
+  prints: "3",
+});
+q.s(3, "What does this print?", ["2", "1", "undefined"], "Both closures see the same variable.", {
+  code: "function f() {\n  let x = 1;\n  return [() => x, () => ++x];\n}\nconst [get, inc] = f();\ninc();\nconsole.log(get());",
+  prints: "2",
+});
+
+q = lesson("interview-gotchas/prototypes-and-objects");
+q.s(3, "What does this print?", ["function null", "object null", "function undefined"], "The chain ends at null.", {
+  code: "console.log(typeof Function.prototype, Object.getPrototypeOf(Object.prototype));",
+  prints: "function null",
+});
+q.s(3, "What does this print?", ["1 2 n", "1 2 n,m", "1 undefined n"], "`__proto__` in a literal sets the prototype.", {
+  code: "const a = { n: 1 };\nconst b = { ...a, __proto__: { m: 2 } };\nconsole.log(b.n, b.m, Object.keys(b).join());",
+  prints: "1 2 n",
+});
+
+q = lesson("interview-gotchas/async-and-promises");
+q.s(3, "What does this print?", ["1\n2\n3", "1\n3\n2", "1\n2"], "`resolve` does not stop the executor.", {
+  code: "new Promise((res) => {\n  console.log(1);\n  res();\n  console.log(2);\n}).then(() => console.log(3));",
+  prints: "1\n2\n3",
+});
+q.s(3, "What does this print?", ["c\nt", "c", "t"], "The chain continues after a handled error.", {
+  code: 'Promise.resolve()\n  .then(() => { throw new Error("x"); })\n  .catch(() => console.log("c"))\n  .then(() => console.log("t"));',
+  prints: "c\nt",
+});
+
+q = lesson("interview-gotchas/functions-and-context");
+q.s(3, "What does this print?", ["undefined", "1", "null"], "`g` is a plain call, not a method call.", {
+  code: "const o = {\n  x: 1,\n  f() {\n    function g() { return this?.x; }\n    return g();\n  },\n};\nconsole.log(o.f());",
+  prints: "undefined",
+});
+q.s(3, "What does this print?", ["1", "2", "undefined"], "Only the first `bind` counts.", {
+  code: "function f() { return this.v; }\nconst b = f.bind({ v: 1 }).bind({ v: 2 });\nconsole.log(b());",
+  prints: "1",
+});
+
+q = lesson("interview-gotchas/data-structures-and-concepts");
+q.s(
+  2,
+  "What does this print?",
+  ["true 3,2,1", "false 1,2,3", "false 3,2,1"],
+  "`reverse` mutates and returns the same array.",
+  { code: "const a = [1, 2, 3];\nconst b = a.reverse();\nconsole.log(a === b, a.join());", prints: "true 3,2,1" },
+);
+q.s(3, "What does this print?", ["true object true", "false array true", "true array true"], "Arrays are objects.", {
+  code: "console.log([] instanceof Object, typeof [], Array.isArray([]));",
+  prints: "true object true",
+});

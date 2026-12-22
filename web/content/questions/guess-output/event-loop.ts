@@ -204,4 +204,42 @@ Promise.resolve().then(() => console.log(log.join()));`,
   ORDER,
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  'setTimeout(() => console.log("t"), 0);\nconsole.log("s");',
+  "s\nt",
+  ["t\ns", "s", "t"],
+  "Timers wait for the stack to empty.",
+);
+q(
+  2,
+  'queueMicrotask(() => console.log("m"));\nPromise.resolve().then(() => console.log("p"));\nconsole.log("s");',
+  "s\nm\np",
+  ["s\np\nm", "m\np\ns", "s\nm"],
+  "Both are microtasks and run in the order queued.",
+);
+q(
+  2,
+  'setTimeout(() => console.log("b"), 5);\nsetTimeout(() => {\n  console.log("a");\n  Promise.resolve().then(() => console.log("m"));\n}, 0);',
+  "a\nm\nb",
+  ["a\nb\nm", "b\na\nm", "m\na\nb"],
+  "The microtask runs right after the task that queued it.",
+);
+q(
+  3,
+  "async function f() {\n  console.log(1);\n  await new Promise((r) => { console.log(2); r(); });\n  console.log(3);\n}\nf();\nconsole.log(4);",
+  "1\n2\n4\n3",
+  ["1\n4\n2\n3", "1\n2\n3\n4", "4\n1\n2\n3"],
+  "The executor runs synchronously; only the rest of `f` is deferred.",
+);
+q(
+  3,
+  'Promise.resolve().then(() => console.log("a")).then(() => console.log("b"));\nPromise.resolve().then(() => console.log("c")).then(() => console.log("d"));',
+  "a\nc\nb\nd",
+  ["a\nb\nc\nd", "c\na\nd\nb", "a\nc\nd\nb"],
+  "Chains advance one microtask at a time, alternating.",
+);
+
 export default list;
