@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" role="img" aria-label="The six phases of the Node.js event loop, run in a cycle; process.nextTick and microtasks run between every callback">
+<style>.dg-bg{fill:var(--bg,#fffdf0)}
+.dg-box{fill:var(--surface,#fff);stroke:var(--border,#ede3b0);stroke-width:1.5}
+.dg-hi{fill:var(--surface-2,#fff8d6);stroke:var(--accent-text,#7a6a00);stroke-width:1.5}
+.dg-t{fill:var(--text,#17170f);font-family:var(--font-geist-sans),system-ui,sans-serif}
+.dg-m{fill:var(--text-muted,#5c5a45)}
+.dg-a{fill:var(--accent-text,#7a6a00)}
+.dg-code{font-family:var(--font-geist-mono),ui-monospace,monospace}
+.dg-line{fill:none;stroke:var(--text-muted,#5c5a45);stroke-width:1.75}
+.dg-dash{stroke-dasharray:5 5}
+.dg-head{fill:var(--text-muted,#5c5a45)}
+.dg-dot{fill:var(--accent-text,#7a6a00)}</style>
+<defs><marker id="node-event-loop-phases-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker></defs>
+<rect width="760" height="520" rx="12" class="dg-bg"/>
+<rect x="80" y="20" width="420" height="58" rx="10" class="dg-hi"/>
+<text x="290" y="44.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">1. timers</text>
+<text x="290" y="65.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">expired setTimeout / setInterval callbacks</text>
+<path d="M290 78L290 94" class="dg-line" marker-end="url(#node-event-loop-phases-head)"/>
+<rect x="80" y="96" width="420" height="58" rx="10" class="dg-box"/>
+<text x="290" y="120.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">2. pending callbacks</text>
+<text x="290" y="141.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">deferred system errors, e.g. ECONNREFUSED</text>
+<path d="M290 154L290 170" class="dg-line" marker-end="url(#node-event-loop-phases-head)"/>
+<rect x="80" y="172" width="420" height="58" rx="10" class="dg-box"/>
+<text x="290" y="196.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">3. idle, prepare</text>
+<text x="290" y="217.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">internal</text>
+<path d="M290 230L290 246" class="dg-line" marker-end="url(#node-event-loop-phases-head)"/>
+<rect x="80" y="248" width="420" height="58" rx="10" class="dg-hi"/>
+<text x="290" y="272.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">4. poll</text>
+<text x="290" y="293.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">new I/O events and callbacks; waits here when idle</text>
+<path d="M290 306L290 322" class="dg-line" marker-end="url(#node-event-loop-phases-head)"/>
+<rect x="80" y="324" width="420" height="58" rx="10" class="dg-hi"/>
+<text x="290" y="348.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">5. check</text>
+<text x="290" y="369.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">setImmediate callbacks</text>
+<path d="M290 382L290 398" class="dg-line" marker-end="url(#node-event-loop-phases-head)"/>
+<rect x="80" y="400" width="420" height="58" rx="10" class="dg-box"/>
+<text x="290" y="424.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">6. close callbacks</text>
+<text x="290" y="445.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">'close' events, e.g. socket.destroy()</text>
+<path d="M80 429H40V49H78" class="dg-line" marker-end="url(#node-event-loop-phases-head)"/>
+<rect x="530" y="180" width="210" height="130" rx="10" class="dg-hi"/>
+<text x="635" y="231" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Between EVERY callback</text>
+<text x="635" y="252" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">process.nextTick queue,</text>
+<text x="635" y="271" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">then promise microtasks</text>
+<text x="290" y="500" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">…and round again while there is work</text>
+</svg>

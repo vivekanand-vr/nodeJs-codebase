@@ -10,10 +10,7 @@
  *  have, JS walks up this chain until it finds it or reaches null.
  *  This is PROTOTYPAL INHERITANCE — JS's native inheritance model.
  *
- *    myArr ──► Array.prototype ──► Object.prototype ──► null
- *    (own:     (map, filter,        (toString,
- *     0,1,     push, ...)            hasOwnProperty, ...)
- *     length)
+ *  ![The prototype chain of an array](../web/public/diagrams/prototype-chain.svg)
  *
  *  THREE THINGS PEOPLE CONFUSE:
  *  ┌──────────────────────┬─────────────────────────────────────────┐

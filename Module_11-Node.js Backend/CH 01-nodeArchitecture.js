@@ -8,18 +8,7 @@
  *  Node.js = V8 (runs your JS) + libuv (async I/O & event loop) +
  *  C++ bindings + a standard library of core modules (fs, http, ...).
  *
- *   ┌──────────────────────────────────────────────────────────────┐
- *   │                 YOUR JAVASCRIPT (single thread)              │
- *   ├──────────────────────────────────────────────────────────────┤
- *   │  Node core modules (fs, http, crypto, stream, events ...)    │
- *   ├───────────────────────────┬──────────────────────────────────┤
- *   │ V8 engine                 │ libuv                            │
- *   │  - JIT compiles JS        │  - event loop                    │
- *   │  - heap & GC              │  - OS async I/O (epoll/kqueue/   │
- *   │                           │    IOCP) for NETWORK sockets     │
- *   │                           │  - THREAD POOL (default 4) for   │
- *   │                           │    fs, dns.lookup, crypto, zlib  │
- *   └───────────────────────────┴──────────────────────────────────┘
+ *  ![Node.js architecture](../web/public/diagrams/node-architecture.svg)
  *
  *  WHY NODE SCALES FOR I/O:
  *   One thread handles thousands of connections because it never WAITS:

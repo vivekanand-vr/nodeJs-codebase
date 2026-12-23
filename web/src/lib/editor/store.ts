@@ -20,6 +20,8 @@ export interface DockDoc {
   /** `// Output:` comments to diff against */
   expected?: string[];
   challenge?: Challenge;
+  /** runs on the simulated Node runtime */
+  node?: boolean;
   /** progress tracking: the lesson this belongs to, and (for snippets) the snippet's id */
   lessonKey?: string;
   snippetId?: string;

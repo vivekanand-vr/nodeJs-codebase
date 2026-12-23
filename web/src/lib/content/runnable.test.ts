@@ -79,15 +79,28 @@ describe("buildSectionPrograms", () => {
   });
 
   it.each([
-    ["node", "const fs = require('fs');"],
-    ["node", "process.nextTick(() => {});"],
+    ["node", "const { Worker } = require('node:worker_threads');"],
+    ["node", "const net = require('net');"],
+    ["node", "require.resolve('fs');"],
     ["dom", "document.querySelector('a');"],
     ["module", "const m = await import('./x.mjs');"],
     ["module", "import { x } from './local';"],
-    ["node", "import { readFile } from 'node:fs/promises';"],
   ])("marks %s-only code as view-only: %s", (reason, code) => {
     const r = buildSectionPrograms(`${H(1, "X")}\n${code}`, "js").get(1)!;
     expect(r).toMatchObject({ viewOnly: reason, run: null });
+  });
+
+  it.each(["const fs = require('fs');", "process.nextTick(() => {});", "import { readFile } from 'node:fs/promises';"])(
+    "runs simulated Node code on the shim: %s",
+    (code) => {
+      const r = buildSectionPrograms(`${H(1, "X")}\n${code}`, "js").get(1)!;
+      expect(r.run?.node).toBe(true);
+    },
+  );
+
+  it("drops a top-level require the section never uses", () => {
+    const src = ["const zlib = require('node:zlib');", "const a = 1;", H(1, "A"), "console.log(a);"].join("\n");
+    expect(buildSectionPrograms(src, "js").get(1)!.run!.program).not.toContain("zlib");
   });
 
   it("ignores Node/DOM words in comments", () => {

@@ -820,6 +820,14 @@ interface QuizQuestion {
 ### Phase 8 — New Content Wave 3: Node.js Backend (2 weeks)
 - Node-shim worker (events, path, buffer, virtual fs, process), Express/HTTP simulator, and Track 5 lessons.
 - Walkthrough of the existing `Module_04/03` template with file-tree navigation.
+- **Status: ✅ done.** What ships:
+  - **Simulated Node runtime** (`web/src/lib/sandbox/node/`): events, path, buffer, an in-memory fs, streams, crypto, process, the event loop's ordering, HTTP servers and a small Express. Lesson snippets and the editor run on it; `npm run extract` decides which sections qualify.
+  - **Request panel.** For a program that creates a server, the editor sends requests to it and shows status, headers and body.
+  - **Lessons.** The Track 5 lessons were already in the curriculum; this phase makes them runnable.
+  - **Project walkthrough.** The Express template has a file tree with previous/next navigation.
+  - **Diagrams.** ASCII drawings in the lessons are now SVGs (`web/public/diagrams/`), and box-drawn tables render as HTML tables.
+  - **View-only.** Sections that need what a browser can't fake stay read-only, such as `node:sqlite`, worker threads, cluster, child processes, raw sockets and file watching.
+  - **Not included.** Track 5 challenges, boss challenges and Node quiz or Guess the Output questions.
 
 ### Phase 9 — New Content Wave 4: Frontend (2 weeks)
 - DOM iframe sandbox with an HTML/CSS/JS tri-pane, and Track 6 lessons.

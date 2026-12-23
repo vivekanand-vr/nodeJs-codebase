@@ -27,11 +27,12 @@ export interface RunHandle {
   cancel(): void;
 }
 
+// Node runs get a longer stall limit: their synchronous password hashing is much slower here.
 export function supervise(
   worker: WorkerHandle,
   request: RunRequest,
   onEvent: (event: RunEvent) => void,
-  { stallMs = 2000, wallMs = 15000, bootMs = 15000 }: SuperviseOptions = {},
+  { stallMs = request.node ? 8000 : 2000, wallMs = 15000, bootMs = 15000 }: SuperviseOptions = {},
 ): RunHandle {
   let finish!: (s: RunStatus) => void;
   const done = new Promise<RunStatus>((r) => (finish = r));

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-label="A JWT is a base64url header, payload and signature joined with dots; the payload is not encrypted">
+<style>.dg-bg{fill:var(--bg,#fffdf0)}
+.dg-box{fill:var(--surface,#fff);stroke:var(--border,#ede3b0);stroke-width:1.5}
+.dg-hi{fill:var(--surface-2,#fff8d6);stroke:var(--accent-text,#7a6a00);stroke-width:1.5}
+.dg-t{fill:var(--text,#17170f);font-family:var(--font-geist-sans),system-ui,sans-serif}
+.dg-m{fill:var(--text-muted,#5c5a45)}
+.dg-a{fill:var(--accent-text,#7a6a00)}
+.dg-code{font-family:var(--font-geist-mono),ui-monospace,monospace}
+.dg-line{fill:none;stroke:var(--text-muted,#5c5a45);stroke-width:1.75}
+.dg-dash{stroke-dasharray:5 5}
+.dg-head{fill:var(--text-muted,#5c5a45)}
+.dg-dot{fill:var(--accent-text,#7a6a00)}</style>
+<defs><marker id="jwt-anatomy-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker></defs>
+<rect width="760" height="250" rx="12" class="dg-bg"/>
+<rect x="20" y="30" width="200" height="120" rx="10" class="dg-box"/>
+<text x="120" y="77" class="dg-t dg-code" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">header</text>
+<text x="120" y="98" class="dg-t dg-m dg-code" font-size="12" text-anchor="middle" xml:space="preserve">{&quot;alg&quot;:&quot;HS256&quot;,</text>
+<text x="120" y="116" class="dg-t dg-m dg-code" font-size="12" text-anchor="middle" xml:space="preserve"> &quot;typ&quot;:&quot;JWT&quot;}</text>
+<text x="236" y="98" class="dg-t" font-size="30" text-anchor="middle" xml:space="preserve" font-weight="600">.</text>
+<rect x="252" y="30" width="240" height="120" rx="10" class="dg-box"/>
+<text x="372" y="68" class="dg-t dg-code" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">payload</text>
+<text x="372" y="89" class="dg-t dg-m dg-code" font-size="12" text-anchor="middle" xml:space="preserve">{&quot;sub&quot;:&quot;42&quot;,</text>
+<text x="372" y="107" class="dg-t dg-m dg-code" font-size="12" text-anchor="middle" xml:space="preserve"> &quot;role&quot;:&quot;admin&quot;,</text>
+<text x="372" y="125" class="dg-t dg-m dg-code" font-size="12" text-anchor="middle" xml:space="preserve"> &quot;iat&quot;:…, &quot;exp&quot;:…}</text>
+<text x="508" y="98" class="dg-t" font-size="30" text-anchor="middle" xml:space="preserve" font-weight="600">.</text>
+<rect x="524" y="30" width="216" height="120" rx="10" class="dg-hi"/>
+<text x="632" y="77" class="dg-t dg-code" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">signature</text>
+<text x="632" y="98" class="dg-t dg-m dg-code" font-size="12" text-anchor="middle" xml:space="preserve">HMAC-SHA256(</text>
+<text x="632" y="116" class="dg-t dg-m dg-code" font-size="12" text-anchor="middle" xml:space="preserve">header.payload, SECRET)</text>
+<text x="256" y="180" class="dg-t dg-a" font-size="13" text-anchor="middle" xml:space="preserve">base64url only: anyone can READ these</text>
+<text x="632" y="180" class="dg-t dg-a" font-size="13" text-anchor="middle" xml:space="preserve">proves nothing was changed</text>
+<text x="380" y="222" class="dg-t dg-m dg-code" font-size="13" text-anchor="middle" xml:space="preserve">token = base64url(header).base64url(payload).base64url(signature)</text>
+</svg>

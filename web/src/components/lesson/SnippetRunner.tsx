@@ -9,7 +9,7 @@ import { ConsoleLines, ErrorBox, ExpectedOutput } from "@/components/sandbox/Run
 import { Play, Square, SquarePen } from "lucide-react";
 
 const VIEW_ONLY: Record<ViewOnlyReason, string> = {
-  node: "Uses Node.js APIs — run it locally with Node.",
+  node: "Uses parts of Node.js the browser can't simulate — run it locally with Node.",
   dom: "Needs a browser page (DOM) — read-only for now.",
   react: "React/JSX example — read-only.",
   "ts-compiler": "Needs the full TypeScript compiler (decorators/namespaces) — run it with tsx or ts-node.",
@@ -71,7 +71,7 @@ export function SnippetRunner({
             type="button"
             onClick={() => {
               dispatch({ type: "snippet-run", lessonKey, snippetId });
-              void run({ code: program.program, language, mutedLines: program.muted });
+              void run({ code: program.program, language, mutedLines: program.muted, node: program.node });
             }}
             className={`${button} bg-accent text-accent-contrast hover:brightness-95`}
             aria-label={`Run: ${title}`}
@@ -82,7 +82,17 @@ export function SnippetRunner({
         <button
           type="button"
           onClick={() =>
-            openDoc({ id, title, context, language, initialCode: editorCode(program), expected, lessonKey, snippetId })
+            openDoc({
+              id,
+              title,
+              context,
+              language,
+              initialCode: editorCode(program),
+              expected,
+              lessonKey,
+              snippetId,
+              node: program.node,
+            })
           }
           className={`${button} text-muted hover:bg-surface hover:text-text`}
         >
@@ -93,6 +103,7 @@ export function SnippetRunner({
             uses code from section{program.deps.length > 1 ? "s" : ""} {program.deps.join(", ")}
           </span>
         )}
+        {program.node && <span className="text-xs text-muted">simulated Node</span>}
         {state.ms !== null && !running && (
           <span className="ml-auto font-mono text-xs text-muted">{Math.round(state.ms)} ms</span>
         )}

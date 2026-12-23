@@ -10,11 +10,13 @@
  *     prototype/builtin with a method it calls). Every other unit is blanked out.
  *   - Lines are blanked, never removed, so program line numbers equal file line numbers: errors
  *     map straight back to the snippet. Output from lines outside the section is muted.
- *   - Sections that need Node, the DOM, React, decorators or real modules are marked view-only.
+ *   - Node sections run on the simulated runtime (sandbox/node) when everything they require is
+ *     part of it. The rest of Node, the DOM, React, decorators and real modules are view-only.
  */
 import ts from "typescript";
 import type { Language, SectionRun, ViewOnlyReason } from "./types.ts";
 import { SECTION_RE } from "./parse-lesson.ts";
+import { isNodeModule } from "../sandbox/node/modules.ts";
 
 interface Unit {
   node: ts.Statement;
@@ -36,11 +38,17 @@ export interface SectionProgram {
 }
 
 const NODE_RE =
-  /\brequire\s*\(|\bprocess\s*\.|\bsetImmediate\b|\b__dirname\b|\b__filename\b|\bmodule\s*\.\s*exports\b|\bexports\s*\.|\bBuffer\s*\.|\bglobal\s*\./;
+  /\brequire\s*[(.]|\bprocess\s*\.|\bsetImmediate\b|\b__dirname\b|\b__filename\b|\bmodule\s*\.\s*exports\b|\bexports\s*\.|\bBuffer\s*\.|\bglobal\s*\./;
 const DOM_RE =
   /\bdocument\s*\.|\bwindow\s*\.|\blocalStorage\b|\bsessionStorage\b|\bnavigator\s*\.|\bHTMLElement\b|\bindexedDB\b|\bIntersectionObserver\b|\bMutationObserver\b|\bResizeObserver\b|\brequestAnimationFrame\b|\balert\s*\(|\bcustomElements\b|\bgetComputedStyle\b|\bnew\s+(Shared)?Worker\b|\bBroadcastChannel\b/;
 const NODE_BUILTINS =
   /^node:|^(fs|path|http|https|events|util|os|crypto|child_process|stream|worker_threads|url|zlib|net|dns|cluster|readline|buffer|assert|timers|perf_hooks|v8|vm|async_hooks)(\/|$)/;
+/** Node features the simulation cannot provide. */
+const NODE_ONLY_RE =
+  /\bimport\s*\.\s*meta\b|\bimport\s*\(|\bnew\s+Worker\b|\bfs(p|\.promises)?\.(open|openSync|watch|watchFile)\b|\brequire\.(resolve|cache)\b|\brequire\s*\(\s*[^"'\s)]|\bmonitorEventLoopDelay\b|\bprocess\.memoryUsage\b/;
+/** Statements that change the disk: a later section reading it needs them to have run. */
+const FS_RE = /\b(writeFile|appendFile|mkdir|mkdtemp|rename|copyFile|unlink|rm|createWriteStream)(Sync)?\s*\(/;
+const REQUIRE_RE = /\brequire\s*\(\s*["']([^"']+)["']\s*\)/g;
 const BUILTIN_OBJECTS = new Set(["Array", "Object", "String", "Number", "Function", "Promise", "Math", "JSON", "Date", "Map", "Set", "Symbol", "Reflect"]); // prettier-ignore
 
 function scriptKind(language: Language) {
@@ -346,6 +354,22 @@ export function buildSectionPrograms(rawSource: string, language: Language): Map
         // earlier prototype/builtin patches providing a method it calls
         for (const prop of u.usesProps) for (const c of before) if (c.patchesProps.has(prop)) pull(c);
       }
+      // files written earlier must exist: replay the earlier disk changes (their output is muted)
+      if ([...keep].some((k) => /\bfsp?\b/.test(k.node.getText(sf)) && k.section === n)) {
+        for (const c of units) if (c.section > 0 && c.section < n && FS_RE.test(c.node.getText(sf))) pull(c);
+        if (queue.length) continue;
+      }
+      // a log the setup functions append to (`const output = []`) is only full after the earlier
+      // sections ran, printing statements included
+      const collects = [...keep].some(
+        (k) =>
+          k.section === n &&
+          units.some((c) => c.section < n && /=\s*\[\s*\]\s*;/.test(c.node.getText(sf)) && [...c.declares].some((d) => k.uses.has(d))), // prettier-ignore
+      );
+      if (collects && [...keep].some((k) => NODE_RE.test(k.node.getText(sf)))) {
+        for (const c of units) if (c.section > 0 && c.section < n) pull(c);
+        if (queue.length) continue;
+      }
       // A section we borrow from also runs its quiet setup statements (`route("GET", …)`,
       // `registry.add(…)`): expression statements that don't print. Their output is muted anyway.
       const borrowed = [...new Set([...keep].map((k) => k.section))].filter((k) => k > 0 && k < n && !setupDone.has(k));
@@ -358,16 +382,33 @@ export function buildSectionPrograms(rawSource: string, language: Language): Map
       }
     }
 
+    // `const zlib = require("node:zlib")` at the top must not disqualify sections that never use it
+    for (const unit of keep) {
+      const required = [...unit.node.getText(sf).matchAll(REQUIRE_RE)].map((m) => m[1]);
+      if (unit.section === n || (!required.length && !meta.get(unit)!.imports.length)) continue;
+      if (!unit.declares.size || [...required, ...meta.get(unit)!.imports].every(isNodeModule)) continue;
+      if (![...keep].some((other) => other !== unit && [...unit.declares].some((d) => other.uses.has(d))))
+        keep.delete(unit);
+    }
+
     // 2) view-only?
     let viewOnly: ViewOnlyReason | null = null;
     const keptText = [...keep].map((u) => u.node.getText(sf)).join("\n");
     const keptMeta = [...keep].map((u) => meta.get(u)!);
     const imports = keptMeta.flatMap((m) => m.imports);
+    const bare = stripComments(keptText);
+    const required = [...bare.matchAll(REQUIRE_RE)].map((m) => m[1]);
+    const modules = [...imports, ...required];
+    const usesNode = NODE_RE.test(bare) || modules.some((m) => NODE_BUILTINS.test(m) || m === "express");
+    let node = false;
     if (language === "tsx" || keptMeta.some((m) => m.jsx)) viewOnly = "react";
     else if (keptMeta.some((m) => m.decorators)) viewOnly = "ts-compiler";
-    else if (NODE_RE.test(stripComments(keptText)) || imports.some((i) => NODE_BUILTINS.test(i))) viewOnly = "node";
-    else if (imports.length || /\bimport\s*\(/.test(stripComments(keptText))) viewOnly = "module";
-    else if (DOM_RE.test(stripComments(keptText))) viewOnly = "dom";
+    else if (usesNode) {
+      // fakeable only if every module is simulated and nothing needs threads or a real disk
+      if (modules.every(isNodeModule) && !NODE_ONLY_RE.test(bare)) node = true;
+      else viewOnly = "node";
+    } else if (imports.length || /\bimport\s*\(/.test(bare)) viewOnly = "module";
+    else if (DOM_RE.test(bare)) viewOnly = "dom";
 
     // 3) program text: blank dropped units and comment-only lines outside the section
     const out = [...lines];
@@ -398,7 +439,7 @@ export function buildSectionPrograms(rawSource: string, language: Language): Map
 
     result.set(n, {
       viewOnly,
-      run: viewOnly ? null : { program, start: first + 1, end: last + 1, muted, deps },
+      run: viewOnly ? null : { program, start: first + 1, end: last + 1, muted, deps, ...(node ? { node } : {}) },
     });
   }
   return result;

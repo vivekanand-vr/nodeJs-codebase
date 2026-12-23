@@ -10,9 +10,7 @@
  *               still SHARED.
  *  DEEP COPY    recursively copies everything → fully independent.
  *
- *    original ──► { a: 1, nested ─┐ }
- *    shallow  ──► { a: 1, nested ─┤ }      (same nested object!)
- *                                 └──► { b: 2 }
+ *  ![A shallow copy shares nested objects](../web/public/diagrams/shallow-copy.svg)
  *
  *  TECHNIQUES:
  *  ┌────────────────────────────┬────────┬─────────────────────────────┐

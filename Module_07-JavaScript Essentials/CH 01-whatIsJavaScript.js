@@ -12,21 +12,11 @@
  *
  *  LANGUAGE vs ENGINE vs RUNTIME:
  *  ------------------------------
- *  ┌───────────────┬──────────────────────────────────────────────┐
- *  │ Language      │ The spec: syntax + semantics (ECMAScript)     │
- *  │ Engine        │ Parses, compiles (JIT) & executes JS          │
- *  │               │ V8 (Chrome/Node/Deno), SpiderMonkey (Firefox),│
- *  │               │ JavaScriptCore (Safari/Bun)                   │
- *  │ Runtime       │ Engine + APIs + event loop                    │
- *  │               │ Browser: DOM, fetch, localStorage, Web APIs   │
- *  │               │ Node.js: fs, http, process, Buffer (libuv)    │
- *  └───────────────┴──────────────────────────────────────────────┘
+ *  ![Language, engine and runtime](../web/public/diagrams/language-engine-runtime.svg)
  *
  *  HOW AN ENGINE RUNS YOUR CODE (V8, simplified):
  *  ----------------------------------------------
- *   source → parser → AST → Ignition (bytecode interpreter)
- *          → hot functions → TurboFan (optimising JIT) → machine code
- *          → if assumptions break (e.g. types change) → "deopt"
+ *  ![How V8 runs your code](../web/public/diagrams/engine-pipeline.svg)
  *
  *  KEY POINTS:
  *  -----------

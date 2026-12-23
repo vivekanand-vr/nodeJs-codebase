@@ -18,19 +18,7 @@
  *  After EACH macrotask callback, Node drains nextTick + microtasks again.
  *
  *  NODE EVENT LOOP PHASES (libuv):
- *     ┌───────────────────────┐
- *  ┌─►│ timers                │  setTimeout / setInterval callbacks
- *  │  ├───────────────────────┤
- *  │  │ pending callbacks     │  some deferred system I/O callbacks
- *  │  ├───────────────────────┤
- *  │  │ idle, prepare         │  internal
- *  │  ├───────────────────────┤
- *  │  │ poll                  │  wait for / run I/O callbacks (fs, net)
- *  │  ├───────────────────────┤
- *  │  │ check                 │  setImmediate callbacks
- *  │  ├───────────────────────┤
- *  └──┤ close callbacks       │  socket.on("close")
- *     └───────────────────────┘
+ *  ![The Node.js event loop phases](../web/public/diagrams/node-event-loop-phases.svg)
  *
  *  BROWSER LOOP (one iteration):
  *   1 task (script, click, setTimeout) → ALL microtasks →

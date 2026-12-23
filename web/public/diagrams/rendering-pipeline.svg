@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-label="HTML becomes the DOM and CSS becomes the CSSOM; together they form the render tree, then layout, paint and composite">
+<style>.dg-bg{fill:var(--bg,#fffdf0)}
+.dg-box{fill:var(--surface,#fff);stroke:var(--border,#ede3b0);stroke-width:1.5}
+.dg-hi{fill:var(--surface-2,#fff8d6);stroke:var(--accent-text,#7a6a00);stroke-width:1.5}
+.dg-t{fill:var(--text,#17170f);font-family:var(--font-geist-sans),system-ui,sans-serif}
+.dg-m{fill:var(--text-muted,#5c5a45)}
+.dg-a{fill:var(--accent-text,#7a6a00)}
+.dg-code{font-family:var(--font-geist-mono),ui-monospace,monospace}
+.dg-line{fill:none;stroke:var(--text-muted,#5c5a45);stroke-width:1.75}
+.dg-dash{stroke-dasharray:5 5}
+.dg-head{fill:var(--text-muted,#5c5a45)}
+.dg-dot{fill:var(--accent-text,#7a6a00)}</style>
+<defs><marker id="rendering-pipeline-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker></defs>
+<rect width="760" height="270" rx="12" class="dg-bg"/>
+<rect x="20" y="30" width="130" height="56" rx="10" class="dg-box"/>
+<text x="85" y="53.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">DOM tree</text>
+<text x="85" y="74.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">from HTML</text>
+<rect x="20" y="140" width="130" height="56" rx="10" class="dg-box"/>
+<text x="85" y="163.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">CSSOM</text>
+<text x="85" y="184.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">from CSS</text>
+<path d="M150 58C185 58 185 113 208 113" class="dg-line" marker-end="url(#rendering-pipeline-head)"/>
+<path d="M150 168C185 168 185 113 208 113" class="dg-line"/>
+<rect x="210" y="70" width="130" height="86" rx="10" class="dg-box"/>
+<text x="275" y="100" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Render tree</text>
+<text x="275" y="121" class="dg-t dg-m" font-size="12" text-anchor="middle" xml:space="preserve">visible nodes</text>
+<text x="275" y="139" class="dg-t dg-m" font-size="12" text-anchor="middle" xml:space="preserve">+ styles</text>
+<path d="M340 113L354 113" class="dg-line" marker-end="url(#rendering-pipeline-head)"/>
+<rect x="356" y="70" width="118" height="86" rx="10" class="dg-hi"/>
+<text x="415" y="100" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Layout</text>
+<text x="415" y="121" class="dg-t dg-m" font-size="12" text-anchor="middle" xml:space="preserve">geometry:</text>
+<text x="415" y="139" class="dg-t dg-m" font-size="12" text-anchor="middle" xml:space="preserve">x, y, w, h</text>
+<path d="M474 113L488 113" class="dg-line" marker-end="url(#rendering-pipeline-head)"/>
+<rect x="490" y="70" width="110" height="86" rx="10" class="dg-hi"/>
+<text x="545" y="100" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Paint</text>
+<text x="545" y="121" class="dg-t dg-m" font-size="12" text-anchor="middle" xml:space="preserve">pixels, per</text>
+<text x="545" y="139" class="dg-t dg-m" font-size="12" text-anchor="middle" xml:space="preserve">layer</text>
+<path d="M600 113L614 113" class="dg-line" marker-end="url(#rendering-pipeline-head)"/>
+<rect x="616" y="70" width="124" height="86" rx="10" class="dg-hi"/>
+<text x="678" y="100" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Composite</text>
+<text x="678" y="121" class="dg-t dg-m" font-size="12" text-anchor="middle" xml:space="preserve">layers to</text>
+<text x="678" y="139" class="dg-t dg-m" font-size="12" text-anchor="middle" xml:space="preserve">screen (GPU)</text>
+<path d="M415 158V214H678V158" class="dg-line dg-dash"/>
+<text x="546" y="240" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">each frame has about 16.7 ms at 60 Hz</text>
+</svg>

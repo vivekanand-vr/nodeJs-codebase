@@ -7,13 +7,7 @@
  *  -------
  *  HTTP is a stateless request/response protocol.
  *
- *    REQUEST                              RESPONSE
- *    POST /api/v1/users HTTP/1.1          HTTP/1.1 201 Created
- *    Host: api.example.com                Content-Type: application/json
- *    Content-Type: application/json       Location: /api/v1/users/42
- *    Authorization: Bearer eyJ...
- *                                         {"id":42,"name":"Ana"}
- *    {"name":"Ana"}
+ *  ![An HTTP request and its response](../web/public/diagrams/http-request-response.svg)
  *
  *  METHODS:
  *  ┌────────┬────────────────────────────┬──────┬────────────┬──────────┐

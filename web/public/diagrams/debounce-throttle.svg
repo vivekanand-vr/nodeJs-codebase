@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="Debounce runs once after each burst of events stops; throttle runs at a steady interval while events continue">
+<style>.dg-bg{fill:var(--bg,#fffdf0)}
+.dg-box{fill:var(--surface,#fff);stroke:var(--border,#ede3b0);stroke-width:1.5}
+.dg-hi{fill:var(--surface-2,#fff8d6);stroke:var(--accent-text,#7a6a00);stroke-width:1.5}
+.dg-t{fill:var(--text,#17170f);font-family:var(--font-geist-sans),system-ui,sans-serif}
+.dg-m{fill:var(--text-muted,#5c5a45)}
+.dg-a{fill:var(--accent-text,#7a6a00)}
+.dg-code{font-family:var(--font-geist-mono),ui-monospace,monospace}
+.dg-line{fill:none;stroke:var(--text-muted,#5c5a45);stroke-width:1.75}
+.dg-dash{stroke-dasharray:5 5}
+.dg-head{fill:var(--text-muted,#5c5a45)}
+.dg-dot{fill:var(--accent-text,#7a6a00)}</style>
+<defs><marker id="debounce-throttle-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker></defs>
+<rect width="760" height="330" rx="12" class="dg-bg"/>
+<text x="20" y="34" class="dg-t" font-size="14" text-anchor="start" xml:space="preserve" font-weight="600">DEBOUNCE: wait until events stop, then run once</text>
+<text x="96" y="75" class="dg-t dg-m" font-size="13" text-anchor="end" xml:space="preserve">events</text>
+<path d="M110 70L730 70" class="dg-line" marker-end="url(#debounce-throttle-head)"/>
+<circle cx="130" cy="70" r="4" class="dg-dot"/>
+<circle cx="160" cy="70" r="4" class="dg-dot"/>
+<circle cx="190" cy="70" r="4" class="dg-dot"/>
+<circle cx="220" cy="70" r="4" class="dg-dot"/>
+<circle cx="360" cy="70" r="4" class="dg-dot"/>
+<circle cx="390" cy="70" r="4" class="dg-dot"/>
+<circle cx="560" cy="70" r="4" class="dg-dot"/>
+<text x="96" y="120" class="dg-t dg-m" font-size="13" text-anchor="end" xml:space="preserve">runs</text>
+<path d="M110 115L730 115" class="dg-line" marker-end="url(#debounce-throttle-head)"/>
+<circle cx="285" cy="115" r="8" class="dg-dot"/>
+<circle cx="455" cy="115" r="8" class="dg-dot"/>
+<circle cx="625" cy="115" r="8" class="dg-dot"/>
+<text x="20" y="184" class="dg-t" font-size="14" text-anchor="start" xml:space="preserve" font-weight="600">THROTTLE: run at most once per interval</text>
+<text x="96" y="225" class="dg-t dg-m" font-size="13" text-anchor="end" xml:space="preserve">events</text>
+<path d="M110 220L730 220" class="dg-line" marker-end="url(#debounce-throttle-head)"/>
+<circle cx="130" cy="220" r="4" class="dg-dot"/>
+<circle cx="165" cy="220" r="4" class="dg-dot"/>
+<circle cx="200" cy="220" r="4" class="dg-dot"/>
+<circle cx="235" cy="220" r="4" class="dg-dot"/>
+<circle cx="270" cy="220" r="4" class="dg-dot"/>
+<circle cx="305" cy="220" r="4" class="dg-dot"/>
+<circle cx="340" cy="220" r="4" class="dg-dot"/>
+<circle cx="375" cy="220" r="4" class="dg-dot"/>
+<circle cx="410" cy="220" r="4" class="dg-dot"/>
+<circle cx="445" cy="220" r="4" class="dg-dot"/>
+<circle cx="480" cy="220" r="4" class="dg-dot"/>
+<circle cx="515" cy="220" r="4" class="dg-dot"/>
+<text x="96" y="270" class="dg-t dg-m" font-size="13" text-anchor="end" xml:space="preserve">runs</text>
+<path d="M110 265L730 265" class="dg-line" marker-end="url(#debounce-throttle-head)"/>
+<circle cx="130" cy="265" r="8" class="dg-dot"/>
+<circle cx="270" cy="265" r="8" class="dg-dot"/>
+<circle cx="410" cy="265" r="8" class="dg-dot"/>
+<circle cx="550" cy="265" r="8" class="dg-dot"/>
+<text x="420" y="312" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">time →</text>
+</svg>

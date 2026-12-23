@@ -1,7 +1,7 @@
 "use client";
 /** React state for one sandbox run at a time: console lines, the error, test results. */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ConsoleEvent, ErrorEvent, RunEvent, RunRequest, TestEvent } from "./protocol";
+import type { ConsoleEvent, ErrorEvent, HttpEvent, RunEvent, RunRequest, TestEvent } from "./protocol";
 import type { RunHandle, RunStatus } from "./supervise";
 
 export type RunPhase = "idle" | "running" | RunStatus;
@@ -11,10 +11,11 @@ export interface RunState {
   lines: ConsoleEvent[];
   error: ErrorEvent | null;
   tests: TestEvent[];
+  responses: HttpEvent[];
   ms: number | null;
 }
 
-const EMPTY: RunState = { phase: "idle", lines: [], error: null, tests: [], ms: null };
+const EMPTY: RunState = { phase: "idle", lines: [], error: null, tests: [], responses: [], ms: null };
 
 export function useRun() {
   const [state, setState] = useState<RunState>(EMPTY);
@@ -28,11 +29,12 @@ export function useRun() {
     buffer.current = [];
     if (!events.length) return;
     setState((s) => {
-      const next = { ...s, lines: [...s.lines], tests: [...s.tests] };
+      const next = { ...s, lines: [...s.lines], tests: [...s.tests], responses: [...s.responses] };
       for (const e of events) {
         if (e.type === "console") next.lines.push(e);
         else if (e.type === "error") next.error ??= e;
         else if (e.type === "test") next.tests.push(e);
+        else if (e.type === "http") next.responses.push(e);
         else if (e.type === "done") next.ms = e.ms;
       }
       return next;

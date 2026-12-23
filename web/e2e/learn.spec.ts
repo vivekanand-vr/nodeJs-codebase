@@ -37,10 +37,16 @@ test("code is syntax-highlighted and follows the theme", async ({ page }) => {
   expect(lightColor).not.toBe(darkColor);
 });
 
-test("project lessons list every file", async ({ page }) => {
+test("project lessons walk through files with a tree", async ({ page }) => {
   await page.goto("/learn/production-express-ts/express-typescript-template/");
+  const tree = page.getByRole("navigation", { name: "Project tree" });
+  await expect(tree.getByRole("button")).toHaveCount(15);
+  await expect(page.locator("figcaption", { hasText: "package.json" })).toBeVisible();
+  await tree.getByRole("button", { name: "server.ts" }).click();
   await expect(page.locator("figcaption", { hasText: "src/server.ts" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link")).toHaveCount(16); // 14 files and sections of the lesson, plus the mini-check
+  await expect(page.locator("figcaption", { hasText: "package.json" })).toBeHidden();
+  await page.getByRole("button", { name: "Next file" }).click();
+  await expect(page.locator("figcaption", { hasText: "src/config/index.ts" })).toBeVisible();
 });
 
 test(`all ${lessons.length} lessons are exported and render`, async ({ request }) => {

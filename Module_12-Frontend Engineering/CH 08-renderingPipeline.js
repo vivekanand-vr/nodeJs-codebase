@@ -7,10 +7,7 @@
  *  -------
  *  From URL to pixels:
  *
- *   HTML bytes ─► DOM tree ─┐
- *                           ├─► Render tree ─► LAYOUT ─► PAINT ─► COMPOSITE
- *   CSS bytes  ─► CSSOM ────┘   (visible nodes   (geometry:  (pixels    (layers →
- *                                + styles)        x,y,w,h)    per layer)  screen, GPU)
+ *  ![From HTML and CSS to pixels](../web/public/diagrams/rendering-pipeline.svg)
  *
  *  WHAT A CHANGE COSTS (each frame has ~16.7ms at 60Hz):
  *  ┌─────────────────────────────────┬───────────────────────────────────┐

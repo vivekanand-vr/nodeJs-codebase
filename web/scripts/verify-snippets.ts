@@ -71,7 +71,7 @@ async function worker() {
   for (let job = queue.shift(); job; job = queue.shift()) {
     const run = job.section.run!;
     const { status, events } = await runInNode(
-      { code: run.program, language: job.language, mutedLines: run.muted },
+      { code: run.program, language: job.language, mutedLines: run.muted, node: run.node },
       { wallMs: 20_000 },
     );
     const error = events.find((e) => e.type === "error");

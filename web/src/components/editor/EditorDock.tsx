@@ -7,10 +7,11 @@ import { ConsoleLines, ErrorBox, ExpectedOutput, TestList } from "@/components/s
 import { useDock, useDrafts, type DockDoc } from "@/lib/editor/store";
 import { useHydrated } from "@/lib/editor/use-hydrated";
 import { useProgress } from "@/lib/progress/store";
-import type { TestEvent } from "@/lib/sandbox/protocol";
+import type { SimRequest, TestEvent } from "@/lib/sandbox/protocol";
 import { buildTypeProgram, gradeTypes, needsTypeCheck } from "@/lib/typecheck/program";
 import { useRun } from "@/lib/sandbox/use-run";
 import type { EditorApi } from "./CodeEditor";
+import { RequestPanel } from "./RequestPanel";
 import { CircleCheck, Lightbulb, Play, RotateCcw, Square, SquarePen } from "lucide-react";
 
 // Monaco is big: load it only when the dock first opens.
@@ -19,7 +20,9 @@ const CodeEditor = dynamic(() => import("./CodeEditor").then((m) => m.CodeEditor
   loading: () => <p className="p-3 font-mono text-xs text-muted">Loading editor…</p>,
 });
 
-type Tab = "console" | "tests" | "task";
+type Tab = "console" | "tests" | "task" | "request";
+
+const SERVER_RE = /\bcreateServer\s*\(|\bexpress\s*\(/;
 
 const btn =
   "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-accent-text disabled:opacity-50";
@@ -122,6 +125,8 @@ function DockBody({
   const [confirmSolution, setConfirmSolution] = useState(false);
   const [tab, setTab] = useState<Tab>(challenge ? "task" : "console");
   const api = useRef<EditorApi | null>(null);
+  const requests = useRef<SimRequest[]>([]);
+  const isServer = !!doc.node && SERVER_RE.test(code);
 
   // autosave: debounced while typing, immediate on run and when the page goes away
   const persistCode = useCallback(
@@ -152,7 +157,8 @@ function DockBody({
     if (!challenge) {
       setTab("console");
       if (lessonKey && doc.snippetId) dispatch({ type: "snippet-run", lessonKey, snippetId: doc.snippetId });
-      await run({ code, language: doc.language });
+      requests.current = [];
+      await run({ code, language: doc.language, node: doc.node });
       return;
     }
     setTab("tests");
@@ -188,12 +194,18 @@ function DockBody({
     doc.initialCode,
     doc.language,
     doc.snippetId,
+    doc.node,
     lessonKey,
     dispatch,
     persistCode,
     run,
     reset,
   ]);
+
+  const send = (request: SimRequest) => {
+    requests.current = [...requests.current, request];
+    void run({ code, language: doc.language, node: true, requests: requests.current });
+  };
 
   const allTests = useMemo(() => [...typeTests, ...state.tests], [typeTests, state.tests]);
   const finished = state.phase !== "idle" && state.phase !== "running";
@@ -341,7 +353,10 @@ function DockBody({
         </div>
         <div className="flex min-h-0 flex-col">
           <div role="tablist" aria-label="Output" className="flex shrink-0 gap-1 border-b border-border px-2 pt-1">
-            {(challenge ? (["task", "tests", "console"] as Tab[]) : (["console"] as Tab[])).map((t) => (
+            {(challenge
+              ? (["task", "tests", "console"] as Tab[])
+              : ((isServer ? ["console", "request"] : ["console"]) as Tab[])
+            ).map((t) => (
               <button
                 key={t}
                 type="button"
@@ -394,6 +409,9 @@ function DockBody({
                   <ErrorBox error={state.error} where={state.error.line ? `line ${state.error.line}` : null} />
                 )}
               </>
+            )}
+            {tab === "request" && isServer && (
+              <RequestPanel responses={state.responses} pending={pending} onSend={send} />
             )}
             {tab === "console" && (
               <>

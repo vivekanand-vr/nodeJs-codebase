@@ -18,10 +18,8 @@
  *  │ classic web apps                     │ APIs, microservices, mobile        │
  *  └──────────────────────────────────────┴────────────────────────────────────┘
  *
- *  JWT ANATOMY:  base64url(header) . base64url(payload) . base64url(signature)
- *    header  {"alg":"HS256","typ":"JWT"}
- *    payload {"sub":"42","role":"admin","iat":..., "exp":...}   ← NOT encrypted!
- *    signature = HMAC-SHA256(header.payload, SECRET)
+ *  JWT ANATOMY
+ *  ![The three parts of a JWT](../web/public/diagrams/jwt-anatomy.svg)
  *
  *  ACCESS + REFRESH TOKEN PATTERN:
  *   - access token: short-lived (5–15 min), sent as Authorization: Bearer
