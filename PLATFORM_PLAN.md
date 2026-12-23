@@ -787,6 +787,16 @@ interface QuizQuestion {
 ### Phase 5 — Quiz (1 week)
 - Scope picker (track/module/topic), settings, all question types, weighted random selection, results page with breakdown, Review deck (SRS).
 - **The first 400 quiz questions.**
+- **Status: ✅ done.** What ships, and where it departs from §9 and §13:
+  - **Option-based only.** All six kinds are picked, never typed: single, multi-select, true/false, fill-the-blank (choose the missing token), "which line throws / fails to type-check" (click the line) and match pairs (a dropdown per row). `QuizQuestion` is keyed by lesson (`lesson: "<module>/<slug>"`), which gives the module scope, the "Learn more" link and the mini-check; `answer` is always a list of numbers.
+  - **Bank** (`web/content/questions/quiz/`, one file and chunk per track). 414 questions, 3 per lesson. The §13.1 targets (JS 500, TS 200, Node 150, Frontend 150) and "≥ 15 per topic" are still ahead.
+  - **Verification** (`npm run verify:quiz`, in CI). Structure (`src/lib/quiz/validate.ts`); declared output is checked by a real run, with every other fill option required to differ; JS throwing-line answers are run; TypeScript line and fill answers go through the compiler. Questions of pure knowledge (most true/false, match and concept ones) are reviewed by hand only.
+  - **Scope and settings** (`/quiz/`). Everything, whole tracks or any modules; 10/20/50 questions; difficulty; timer off/15/30/60 s (×1.5 for match and multi-select); Classic, Exam (no feedback, XP or toasts until the end) or Survival (3 lives). Selection is the same weighted, seeded sampling as Guess the Output.
+  - **Review** (`/review/`). Missed quiz, Guess and mini-check questions that are not yet past box 4, up to 20 a round, plus lessons with unsolved challenges.
+  - **Mini-check.** Each lesson ends with its 3 questions (+5 XP per first correct answer). Answering them is now part of completing a lesson; lessons completed earlier stay completed.
+  - **Soft locking.** The course map says which tracks are "recommended after" another and offers a 10-question placement quiz over the prerequisite tracks (≥ 80% unlocks). No lesson is ever blocked. Locking is per track, not per module.
+  - **Progress.** `quiz-answer`, `quiz-finish`, `placement` and `minicheck` events, `ProgressData.quiz`, four new badges, a "Review" card and "Weak topics" (under 80% over 3+ answers) on the dashboard.
+  - **Not included.** The Daily Challenge of §9.1.
 
 ### Phase 6 — New Content Wave 1: JS gaps (2–3 weeks)
 - All 🆕 lessons in Tracks 1–3, with challenges, plus 🏆 boss challenges for those modules.

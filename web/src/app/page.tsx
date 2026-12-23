@@ -1,4 +1,4 @@
-import { ArrowRight, Timer } from "lucide-react";
+import { ArrowRight, Target, Timer } from "lucide-react";
 import Link from "next/link";
 import { Dashboard } from "@/components/progress/Dashboard";
 import { getCourse, lessonHref } from "@/lib/content/course";
@@ -44,9 +44,12 @@ export default function Home() {
           >
             <Timer aria-hidden="true" className="size-4 text-accent-text" /> Guess the Output
           </Link>
-          <span className="inline-flex h-11 items-center rounded-lg border border-border bg-surface px-5 text-muted">
-            Take the placement quiz
-          </span>
+          <Link
+            href="/quiz/"
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-surface px-5 font-medium transition hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+          >
+            <Target aria-hidden="true" className="size-4 text-accent-text" /> Take a quiz
+          </Link>
         </div>
       </section>
 

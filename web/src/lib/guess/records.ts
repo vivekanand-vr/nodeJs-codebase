@@ -1,5 +1,5 @@
 /**
- * What Guess the Output keeps in localStorage besides progress: per-question spaced-repetition
+ * What Guess the Output and Quiz keep in localStorage besides progress: per-question spaced-repetition
  * stats (`jslearn:v1:questions`) and the last 100 sessions (`jslearn:v1:history`). Both are
  * normalized on every read and import, like the progress data.
  */
@@ -30,7 +30,7 @@ export function normalizeStats(raw: unknown): Record<string, QuestionStat> {
   const out: Record<string, QuestionStat> = {};
   if (!isObj(raw)) return out;
   for (const [id, v] of Object.entries(raw)) {
-    if (!isObj(v) || !/^go-[a-z-]+-\d{3}$/.test(id)) continue;
+    if (!isObj(v) || !/^(go|qz)-[a-z-]+-\d{3}$/.test(id)) continue;
     const box = Math.min(5, Math.max(1, nat(v.box) || 1)) as QuestionStat["box"];
     out[id] = { seen: nat(v.seen), correct: nat(v.correct), wrong: nat(v.wrong), box, nextDue: nat(v.nextDue) };
   }

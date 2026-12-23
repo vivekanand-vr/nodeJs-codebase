@@ -46,6 +46,10 @@ test("reading, running and passing the required challenges completes the lesson"
   await expect(checklist).toContainText("(3/3)");
 
   await page.getByTestId("read-marker").scrollIntoViewIfNeeded();
+  // the lesson is not complete until the mini-check has been answered, rightly or not
+  await expect(page.getByTestId("lesson-status")).toHaveText("In progress");
+  for (const question of await page.getByTestId("mini-question").all())
+    await question.getByRole("group", { name: "Answer options" }).locator("button").first().click();
   await expect(page.getByTestId("lesson-status")).toContainText("Completed");
   await expect(checklist).toContainText("Lesson complete");
   // every challenge passed, but with solutions → ★★ (and no challenge XP)

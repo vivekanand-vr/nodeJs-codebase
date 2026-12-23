@@ -53,6 +53,8 @@ export interface LessonProgress {
   /** ids of snippets run at least once */
   snippetsRun: string[];
   challenges: Record<string, ChallengeProgress>;
+  /** mini-check question id → whether the first answer was right */
+  miniCheck: Record<string, boolean>;
   firstVisited: string;
   lastVisited: string;
   completedAt?: string;
@@ -81,11 +83,27 @@ export interface GuessProgress {
   bests: Record<string, number>;
 }
 
+/** Quiz totals (placement rounds included). */
+export interface QuizProgress {
+  answered: number;
+  correct: number;
+  sessions: number;
+  /** finished rounds of 10+ questions with every answer right */
+  perfectSessions: number;
+  bestCombo: number;
+  /** per module id, for the "weak topics" list */
+  moduleAnswered: Record<string, number>;
+  moduleCorrect: Record<string, number>;
+  /** best score per mode + scope (see quizBestKey in quiz/session.ts) */
+  bests: Record<string, number>;
+}
+
 export interface ProgressData {
   profile: Profile;
   lessons: Record<string, LessonProgress>;
   placements: Record<string, PlacementResult>;
   guess: GuessProgress;
+  quiz: QuizProgress;
 }
 
 export const DAILY_GOALS = [20, 50, 100, 150] as const;
@@ -110,11 +128,23 @@ export const emptyGuess = (): GuessProgress => ({
   bests: {},
 });
 
+export const emptyQuiz = (): QuizProgress => ({
+  answered: 0,
+  correct: 0,
+  sessions: 0,
+  perfectSessions: 0,
+  bestCombo: 0,
+  moduleAnswered: {},
+  moduleCorrect: {},
+  bests: {},
+});
+
 export const emptyProgress = (): ProgressData => ({
   profile: defaultProfile(),
   lessons: {},
   placements: {},
   guess: emptyGuess(),
+  quiz: emptyQuiz(),
 });
 
 /* ── normalization ─────────────────────────────────────────────────────────── */
@@ -191,6 +221,7 @@ export function normalizeLesson(raw: unknown, now = new Date().toISOString()): L
       ? [...new Set(raw.snippetsRun.filter((s): s is string => typeof s === "string"))]
       : [],
     challenges: entries(raw.challenges, normalizeChallenge),
+    miniCheck: entries(raw.miniCheck, (v) => (typeof v === "boolean" ? v : undefined)),
     firstVisited,
     lastVisited: iso(raw.lastVisited, firstVisited),
     ...(completed ? { completedAt: iso(raw.completedAt, firstVisited) } : {}),
@@ -219,6 +250,22 @@ export function normalizeGuess(raw: unknown): GuessProgress {
   };
 }
 
+export function normalizeQuiz(raw: unknown): QuizProgress {
+  if (!isObj(raw)) return emptyQuiz();
+  const answered = nat(raw.answered);
+  const counts = (v: unknown) => entries(v, (n) => (nat(n, -1) > 0 ? nat(n) : undefined));
+  return {
+    answered,
+    correct: Math.min(nat(raw.correct), answered),
+    sessions: nat(raw.sessions),
+    perfectSessions: nat(raw.perfectSessions),
+    bestCombo: nat(raw.bestCombo),
+    moduleAnswered: counts(raw.moduleAnswered),
+    moduleCorrect: counts(raw.moduleCorrect),
+    bests: counts(raw.bests),
+  };
+}
+
 export function normalize(raw: unknown): ProgressData {
   const r = isObj(raw) ? raw : {};
   const now = new Date().toISOString();
@@ -227,5 +274,6 @@ export function normalize(raw: unknown): ProgressData {
     lessons: entries(r.lessons, (v) => normalizeLesson(v, now)),
     placements: entries(r.placements, normalizePlacement),
     guess: normalizeGuess(r.guess),
+    quiz: normalizeQuiz(r.quiz),
   };
 }

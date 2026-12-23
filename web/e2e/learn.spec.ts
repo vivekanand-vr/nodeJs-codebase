@@ -40,7 +40,7 @@ test("code is syntax-highlighted and follows the theme", async ({ page }) => {
 test("project lessons list every file", async ({ page }) => {
   await page.goto("/learn/production-express-ts/express-typescript-template/");
   await expect(page.locator("figcaption", { hasText: "src/server.ts" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link")).toHaveCount(15);
+  await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link")).toHaveCount(16); // 14 files and sections of the lesson, plus the mini-check
 });
 
 test(`all ${lessons.length} lessons are exported and render`, async ({ request }) => {

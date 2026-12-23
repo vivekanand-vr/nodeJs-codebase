@@ -82,6 +82,7 @@ export function LessonChecklist({ req }: { req: LessonReq }) {
   const items = [
     { ok: r.read, label: "Read to the end of the lesson", xp: XP.read },
     ...(req.hasRunnable ? [{ ok: r.ran, label: "Run at least one snippet" }] : []),
+    ...(req.miniCheck?.length ? [{ ok: r.checked, label: "Answer the mini-check" }] : []),
     ...(r.requiredTotal
       ? [{ ok: r.requiredPassed === r.requiredTotal, label: `Pass the easy & medium challenges (${r.requiredPassed}/${r.requiredTotal})` }] // prettier-ignore
       : []),

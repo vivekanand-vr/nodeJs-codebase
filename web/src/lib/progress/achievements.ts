@@ -1,7 +1,7 @@
 /**
  * Badges (PLATFORM_PLAN.md §10.5). Each `test` reads the whole progress state, so a badge
  * can't be missed because of the order things happened in, and importing a backup simply
- * re-checks them all. Guess the Output badges arrived with Phase 4; Quiz badges follow in Phase 5.
+ * re-checks them all. Guess the Output badges arrived with Phase 4; Quiz badges with Phase 5.
  */
 import type { IconName } from "../icons.ts";
 import { dateKey } from "./dates.ts";
@@ -47,6 +47,9 @@ export function stats(data: ProgressData) {
     guessPerfect: data.guess.perfectSessions,
     loopCorrect: data.guess.topicCorrect["event-loop"] ?? 0,
     hoistingCorrect: data.guess.topicCorrect["hoisting"] ?? 0,
+    quizCorrect: data.quiz.correct,
+    quizPerfect: data.quiz.perfectSessions,
+    placements: Object.values(data.placements).filter((p) => p.passed).length,
   };
 }
 
@@ -95,6 +98,10 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "perfect-round", icon: "Trophy", title: "Perfect round", description: "Get every answer right in a round of 5 or more.", test: count((s) => s.guessPerfect, 1) }, // prettier-ignore
   { id: "loop-master", icon: "Repeat", title: "Loop master", description: "Answer 50 event loop questions correctly.", test: count((s) => s.loopCorrect, 50) }, // prettier-ignore
   { id: "tdz-survivor", icon: "Skull", title: "TDZ survivor", description: "Answer 25 hoisting & TDZ questions correctly.", test: count((s) => s.hoistingCorrect, 25) }, // prettier-ignore
+  { id: "quiz-first", icon: "Sparkles", title: "Pop quiz", description: "Answer a quiz question correctly.", test: count((s) => s.quizCorrect, 1) }, // prettier-ignore
+  { id: "quiz-200", icon: "Brain", title: "Walking reference", description: "Answer 200 quiz questions correctly.", test: count((s) => s.quizCorrect, 200) }, // prettier-ignore
+  { id: "quiz-perfect", icon: "Trophy", title: "Full marks", description: "Get every answer right in a quiz of 10 or more.", test: count((s) => s.quizPerfect, 1) }, // prettier-ignore
+  { id: "placed", icon: "Rocket", title: "Skipped ahead", description: "Pass a placement quiz.", test: count((s) => s.placements, 1) }, // prettier-ignore
   { id: "streak-3", icon: "Sun", title: "Warming up", description: "Learn 3 days in a row.", test: streak(3) },
   {
     id: "streak-7",
