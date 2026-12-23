@@ -14,6 +14,8 @@ export const KEYS = {
   history: storageKey("history"),
   dock: storageKey("dock"),
   playground: storageKey("playground"),
+  /** set once the first-visit welcome is finished */
+  welcome: storageKey("welcome"),
 } as const;
 
 const isQuotaError = (e: unknown) =>

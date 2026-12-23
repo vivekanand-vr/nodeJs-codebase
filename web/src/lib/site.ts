@@ -8,6 +8,13 @@ export const site = {
     "Master JavaScript and TypeScript by predicting what your code does — from your first variable to the last tick of the event loop.",
   description:
     "A gamified, in-browser course: theory, runnable snippets, coding challenges, Guess the Output and timed quizzes. Progress is saved locally.",
+  author: {
+    name: "Vivekanand Vernekar",
+    url: "https://github.com/vivekanand-vr",
+    portfolio: "https://vivekanand-vr.netlify.app",
+    linkedin: "https://www.linkedin.com/in/vivekanand-vernekar",
+  },
+  repo: "https://github.com/vivekanand-vr/nodeJs-codebase",
 } as const;
 
 /**

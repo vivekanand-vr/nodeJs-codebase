@@ -87,5 +87,5 @@ npm start         # run compiled output
 ---
 
 <div align="center">
-  Built by <a href="https://github.com/vivekanand-vr">vivekanand-vr</a>
+  Built by <a href="https://github.com/vivekanand-vr">Vivekanand Vernekar</a>
 </div>

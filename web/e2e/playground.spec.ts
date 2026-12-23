@@ -42,7 +42,7 @@ test("files are saved, shared by link, and a shared link doesn't run by itself",
   await expect(page.getByRole("status").first()).toContainText("Link copied");
   const url = await page.evaluate(() => navigator.clipboard.readText());
 
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => localStorage.removeItem("jslearn:v1:playground"));
   await page.goto("/");
   await page.goto(url);
   await expect(page.getByLabel("File", { exact: true })).toContainText("demo");

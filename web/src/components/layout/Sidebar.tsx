@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Search, Star, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -97,6 +97,14 @@ export function Sidebar() {
             <span className="text-xs text-muted">Theme</span>
             <ThemeToggle />
           </div>
+          <a
+            href={site.repo}
+            target="_blank"
+            rel="noopener"
+            className="flex items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-text transition hover:border-accent focus-visible:outline-2 focus-visible:outline-accent-text"
+          >
+            <Star aria-hidden="true" className="size-4 text-accent-text" /> Star on GitHub
+          </a>
         </div>
       </div>
     </aside>
