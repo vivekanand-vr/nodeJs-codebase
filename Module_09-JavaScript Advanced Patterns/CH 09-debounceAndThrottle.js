@@ -8,14 +8,12 @@
  *  Both limit how often a function runs when events fire rapidly
  *  (typing, scrolling, resizing, mouse moves, API calls).
  *
+ *  ![Debounce compared with throttle](../web/public/diagrams/debounce-throttle.svg)
+ *
  *  DEBOUNCE: wait until events STOP for `wait` ms, then run ONCE.
- *    events:  x x x x       x x         x
- *    runs:              ●          ●          ●     (trailing)
  *    → search-as-you-type, autosave, window resize "done", validation
  *
  *  THROTTLE: run AT MOST once every `wait` ms while events continue.
- *    events:  x x x x x x x x x x x x
- *    runs:    ●       ●       ●       ●
  *    → scroll position tracking, infinite scroll, drag, rate limiting
  *
  *  OPTIONS:

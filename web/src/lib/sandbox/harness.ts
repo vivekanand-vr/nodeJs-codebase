@@ -10,6 +10,7 @@ import { transform } from "sucrase";
 import { assert } from "./assert.ts";
 import { createConsole, type ConsoleLine } from "./console.ts";
 import type { InspectOptions } from "./format.ts";
+import { createNodeRuntime, ProcessExit } from "./node/index.ts";
 import type { ErrorKind, RunEvent, RunRequest, TestSpec } from "./protocol.ts";
 
 export interface HarnessEnv {
@@ -42,6 +43,14 @@ const PARAMS = [
   "exports",
   "assert",
   "expectConsole",
+  "process",
+  "Buffer",
+  "setImmediate",
+  "clearImmediate",
+  "__dirname",
+  "__filename",
+  "fetch",
+  "global",
 ] as const;
 
 /* ── transpile ─────────────────────────────────────────────────────────────── */
@@ -122,6 +131,8 @@ interface Context {
   lines: ConsoleLine[];
   pending: Set<unknown>;
   stopped: boolean;
+  /** unfinished `process.stdout.write` output, set on Node runs */
+  takePartial?: () => string;
   failure: { kind: ErrorKind; error: unknown } | null;
   onFailure: (kind: ErrorKind, error: unknown) => void;
 }
@@ -148,6 +159,8 @@ function createContext(
     onFailure: (kind, error) => onFailure(ctx, kind, error),
     console: createConsole((line) => {
       if (ctx.stopped) return;
+      const partial = ctx.takePartial?.();
+      if (partial) line = { ...line, text: partial + line.text };
       if (muted) {
         // Hide output whose call stack only touches setup/dependency lines.
         const frames = userFrames(new Error().stack);
@@ -221,8 +234,33 @@ async function idle(ctx: Context) {
   }
 }
 
+/** Node gives programs these as globals, so their own `const process = …` must still compile. */
+const SHADOWABLE = [
+  "process",
+  "Buffer",
+  "setImmediate",
+  "clearImmediate",
+  "__dirname",
+  "__filename",
+  "fetch",
+  "global",
+  "assert",
+  "expectConsole",
+];
+
 function compile(js: string) {
-  return new AsyncFunction(...PARAMS, `${js}\n//# sourceURL=${SOURCE_URL}`);
+  const params: string[] = [...PARAMS];
+  for (;;) {
+    try {
+      const fn = new AsyncFunction(...params, `${js}\n//# sourceURL=${SOURCE_URL}`);
+      return { fn, params };
+    } catch (error) {
+      const message = error instanceof SyntaxError ? error.message : "";
+      const clash = params.findIndex((p) => SHADOWABLE.includes(p) && new RegExp(`(['"])${p}\\1`).test(message));
+      if (clash < 0) throw error;
+      params.splice(clash, 1);
+    }
+  }
 }
 
 function moduleShims() {
@@ -248,6 +286,49 @@ function errorInfo(error: unknown): { name: string; message: string; line: numbe
 
 /* ── entry ─────────────────────────────────────────────────────────────────── */
 
+function nodeRuntimeFor(ctx: Context, env: HarnessEnv) {
+  const t = timersFor(ctx);
+  return createNodeRuntime({
+    timers: {
+      setTimeout: (fn, ms) => t.setTimeout(fn, ms),
+      clearTimeout: t.clearTimeout,
+      setInterval: (fn, ms) => t.setInterval(fn, ms),
+      clearInterval: t.clearInterval,
+      hold() {
+        const token = {};
+        ctx.pending.add(token);
+        return () => void ctx.pending.delete(token);
+      },
+      stopped: () => ctx.stopped,
+      fail: (error) => ctx.onFailure("uncaught", error),
+    },
+    print: (level, text) => ctx.console[level]("%s", text),
+    inspect: { promiseState: env.promiseState },
+    fetch: (...args) => globalThis.fetch(...args),
+  });
+}
+
+/** Sends the requested HTTP calls to the server the program left listening. */
+async function serve(req: RunRequest, env: HarnessEnv, ctx: Context, node: ReturnType<typeof createNodeRuntime>) {
+  for (const request of req.requests ?? []) {
+    if (ctx.stopped) return;
+    let answered = false;
+    node.arm();
+    node.dispatch(request).then(
+      (response) => {
+        answered = true;
+        env.emit({ type: "http", request, response });
+      },
+      () => {
+        answered = true;
+        env.emit({ type: "http", request, response: null, error: "No server is listening. Call listen() first." });
+      },
+    );
+    await idle(ctx);
+    if (!answered) env.emit({ type: "http", request, response: null, error: "The server never ended the response." });
+  }
+}
+
 export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
   const started = performance.now();
   const maxLines = req.maxLines ?? 1000;
@@ -255,6 +336,8 @@ export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
   let fn: ReturnType<typeof compile>;
   try {
     js = transpile(req.code, req.language);
+    // Node wraps a module in a function of five arguments, and lessons print `arguments.length`
+    if (req.node && !js.startsWith('"use strict"')) js = `arguments.length=5;${js}`;
     fn = compile(js);
   } catch (error) {
     const info = errorInfo(
@@ -269,7 +352,10 @@ export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
   }
 
   let active: Context | null = null;
-  const unsubscribe = env.onUnhandledRejection((reason) => active?.onFailure("unhandled", reason));
+  let node: ReturnType<typeof createNodeRuntime> | null = null;
+  const unsubscribe = env.onUnhandledRejection((reason) => {
+    if (!node?.handle("unhandled", reason)) active?.onFailure("unhandled", reason);
+  });
 
   /** Run `body` in a fresh context; resolves when it and everything it scheduled are done. */
   const runContext = async (
@@ -279,28 +365,47 @@ export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
   ) => {
     active = ctx;
     const t = timersFor(ctx);
+    const runtime = (node = req.node ? nodeRuntimeFor(ctx, env) : null);
+    ctx.takePartial = runtime?.takePartial;
     const shims = moduleShims();
+    const host = globalThis as unknown as Record<string, unknown>;
+    const values: Partial<Record<(typeof PARAMS)[number], unknown>> = {
+      console: ctx.console,
+      setTimeout: t.setTimeout,
+      clearTimeout: t.clearTimeout,
+      setInterval: t.setInterval,
+      clearInterval: t.clearInterval,
+      require: shims.require,
+      module: shims.module,
+      exports: shims.exports,
+      process: host.process,
+      Buffer: host.Buffer,
+      setImmediate: host.setImmediate,
+      clearImmediate: host.clearImmediate,
+      __dirname: host.__dirname,
+      __filename: host.__filename,
+      fetch: (...args: Parameters<typeof fetch>) => globalThis.fetch(...args),
+      global: globalThis,
+      ...runtime?.globals,
+      ...extra,
+    };
     let settled = false;
     const finished = new Promise<void>((resolve) => {
       const check = () => (ctx.stopped || settled ? resolve() : realSetTimeout(check, 10));
       check();
     });
-    const run = body.call(
+    // lessons read their own source through __filename
+    (runtime?.globals.require("fs") as { writeFileSync(p: string, d: string): void })?.writeFileSync(runtime!.globals.__filename, req.code); // prettier-ignore
+    runtime?.arm(); // process.nextTick callbacks go ahead of this turn's promise reactions
+    const run = body.fn.call(
       shims.module.exports,
-      ctx.console,
-      t.setTimeout,
-      t.clearTimeout,
-      t.setInterval,
-      t.clearInterval,
-      shims.require,
-      shims.module,
-      shims.exports,
-      extra.assert,
-      extra.expectConsole,
+      ...body.params.map((name) => values[name as (typeof PARAMS)[number]]),
     );
     run.then(
       async () => {
         await idle(ctx);
+        if (runtime && ctx === program) await serve(req, env, ctx, runtime);
+        if (!ctx.stopped) runtime?.exit();
         settled = true;
       },
       (err) => {
@@ -317,6 +422,12 @@ export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
   let programFailed = false;
   const program = createContext(env, { visible: true, mutedLines: req.mutedLines, maxLines }, (ctx, kind, error) => {
     if (ctx.stopped) return;
+    if (error instanceof ProcessExit) {
+      node?.exit(error.code);
+      programFailed ||= error.code !== 0;
+      return stopContext(ctx);
+    }
+    if (kind === "uncaught" && node?.handle(kind, error)) return;
     programFailed = true;
     env.emit({ type: "error", kind, ...errorInfo(error) });
     stopContext(ctx);

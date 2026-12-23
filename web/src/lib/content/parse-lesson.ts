@@ -103,6 +103,9 @@ function headingOf(line: string): { heading: string; inline: string } | null {
   return null;
 }
 
+/** Markdown image syntax, so the path is also clickable in an editor. */
+const DIAGRAM_RE = /^!\[([^\]]+)\]\([^)]*diagrams\/([\w-]+)\.svg\)$/;
+
 function toChunks(rawLines: string[]): TheoryChunk[] {
   const lines = [...rawLines];
   while (lines.length && !lines[0].trim()) lines.shift();
@@ -144,6 +147,12 @@ function toChunks(rawLines: string[]): TheoryChunk[] {
       flushPre();
       flushTable();
       flushList();
+      continue;
+    }
+    const diagram = DIAGRAM_RE.exec(t);
+    if (diagram) {
+      flushAll();
+      chunks.push({ type: "diagram", alt: diagram[1], name: diagram[2] });
       continue;
     }
     if (TABLE_RE.test(t)) {

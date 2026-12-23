@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="A JavaScript runtime contains an engine, which implements the language, plus host APIs and an event loop">
+<style>.dg-bg{fill:var(--bg,#fffdf0)}
+.dg-box{fill:var(--surface,#fff);stroke:var(--border,#ede3b0);stroke-width:1.5}
+.dg-hi{fill:var(--surface-2,#fff8d6);stroke:var(--accent-text,#7a6a00);stroke-width:1.5}
+.dg-t{fill:var(--text,#17170f);font-family:var(--font-geist-sans),system-ui,sans-serif}
+.dg-m{fill:var(--text-muted,#5c5a45)}
+.dg-a{fill:var(--accent-text,#7a6a00)}
+.dg-code{font-family:var(--font-geist-mono),ui-monospace,monospace}
+.dg-line{fill:none;stroke:var(--text-muted,#5c5a45);stroke-width:1.75}
+.dg-dash{stroke-dasharray:5 5}
+.dg-head{fill:var(--text-muted,#5c5a45)}
+.dg-dot{fill:var(--accent-text,#7a6a00)}</style>
+<defs><marker id="language-engine-runtime-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker></defs>
+<rect width="760" height="330" rx="12" class="dg-bg"/>
+<rect x="20" y="20" width="720" height="290" rx="10" class="dg-box"/>
+<text x="40" y="50" class="dg-t" font-size="14" text-anchor="start" xml:space="preserve" font-weight="600">RUNTIME = engine + host APIs + event loop</text>
+<rect x="40" y="68" width="400" height="222" rx="10" class="dg-hi"/>
+<text x="60" y="96" class="dg-t" font-size="14" text-anchor="start" xml:space="preserve" font-weight="600">ENGINE: parses, compiles (JIT), executes</text>
+<rect x="60" y="112" width="360" height="72" rx="10" class="dg-box"/>
+<text x="240" y="143.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Language (ECMAScript)</text>
+<text x="240" y="164.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">the spec: syntax + semantics</text>
+<text x="240" y="216" class="dg-t dg-m" font-size="14" text-anchor="middle" xml:space="preserve">V8: Chrome, Node, Deno</text>
+<text x="240" y="238" class="dg-t dg-m" font-size="14" text-anchor="middle" xml:space="preserve">SpiderMonkey: Firefox</text>
+<text x="240" y="260" class="dg-t dg-m" font-size="14" text-anchor="middle" xml:space="preserve">JavaScriptCore: Safari, Bun</text>
+<rect x="460" y="68" width="260" height="66" rx="10" class="dg-box"/>
+<text x="590" y="96.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Browser APIs</text>
+<text x="590" y="117.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">DOM, fetch, localStorage</text>
+<rect x="460" y="146" width="260" height="66" rx="10" class="dg-box"/>
+<text x="590" y="174.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Node.js APIs (libuv)</text>
+<text x="590" y="195.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">fs, http, process, Buffer</text>
+<rect x="460" y="224" width="260" height="66" rx="10" class="dg-box"/>
+<text x="590" y="253" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Event loop</text>
+<text x="590" y="274" class="dg-t dg-m" font-size="12" text-anchor="middle" xml:space="preserve">runs callbacks when the stack is empty</text>
+</svg>

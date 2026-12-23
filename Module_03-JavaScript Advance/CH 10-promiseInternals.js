@@ -11,26 +11,7 @@
  *   JS is single-threaded — only one piece of code executes at a time.
  *   The engine uses an Event Loop to handle asynchronous work:
  *
- *   ┌─────────────────────────────────────────────────────────┐
- *   │  CALL STACK (synchronous, always first)                 │
- *   │  → executes all sync code line by line                  │
- *   └─────────────────────────────────────────────────────────┘
- *            ↓  (when call stack empties)
- *   ┌─────────────────────────────────────────────────────────┐
- *   │  MICROTASK QUEUE  (higher priority)                     │
- *   │  → Promise .then/.catch/.finally handlers               │
- *   │  → queueMicrotask()                                     │
- *   │  → MutationObserver                                     │
- *   │  Drained FULLY before moving on                         │
- *   └─────────────────────────────────────────────────────────┘
- *            ↓  (when microtask queue is empty)
- *   ┌─────────────────────────────────────────────────────────┐
- *   │  MACROTASK / CALLBACK QUEUE  (lower priority)           │
- *   │  → setTimeout, setInterval callbacks                    │
- *   │  → setImmediate (Node.js)                               │
- *   │  → I/O callbacks                                        │
- *   │  ONE task picked per event loop iteration               │
- *   └─────────────────────────────────────────────────────────┘
+ *  ![Call stack, microtask queue and macrotask queue](../web/public/diagrams/js-event-loop-queues.svg)
  *
  * EXECUTION ORDER RULE (memorize):
  *   Sync code → ALL microtasks → ONE macrotask → ALL microtasks → ...

@@ -12,12 +12,7 @@
  *  built from your HTML. JavaScript reads and changes this tree; the
  *  browser re-renders the affected parts.
  *
- *    document
- *     └─ html
- *         ├─ head
- *         └─ body
- *             └─ div#app            ← Element node
- *                 └─ "Hello"        ← Text node
+ *  ![The DOM is a tree of nodes](../web/public/diagrams/dom-tree.svg)
  *
  *  SELECTING:
  *  ┌──────────────────────────────────┬─────────────────────────────────┐

@@ -12,17 +12,7 @@
  *  FIFO queue of callbacks; Node runs them until the queue is empty or a
  *  limit is hit, then moves on.
  *
- *  ┌───────────────────┬──────────────────────────────────────────────┐
- *  │ Phase             │ Runs                                         │
- *  ├───────────────────┼──────────────────────────────────────────────┤
- *  │ 1. timers         │ expired setTimeout / setInterval callbacks   │
- *  │ 2. pending        │ deferred system errors (e.g. ECONNREFUSED)   │
- *  │ 3. idle/prepare   │ internal                                     │
- *  │ 4. poll           │ retrieve new I/O events; run I/O callbacks;  │
- *  │                   │ BLOCK here waiting if nothing else is queued │
- *  │ 5. check          │ setImmediate callbacks                       │
- *  │ 6. close          │ 'close' events (socket.destroy())            │
- *  └───────────────────┴──────────────────────────────────────────────┘
+ *  ![The Node.js event loop phases](../web/public/diagrams/node-event-loop-phases.svg)
  *   Between EVERY callback: process.nextTick queue, then microtasks.
  *
  *  THE LOOP EXITS when there is nothing left: no timers, no handles

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-label="An HTTP request has a method line, headers and a body; the response has a status line, headers and a body">
+<style>.dg-bg{fill:var(--bg,#fffdf0)}
+.dg-box{fill:var(--surface,#fff);stroke:var(--border,#ede3b0);stroke-width:1.5}
+.dg-hi{fill:var(--surface-2,#fff8d6);stroke:var(--accent-text,#7a6a00);stroke-width:1.5}
+.dg-t{fill:var(--text,#17170f);font-family:var(--font-geist-sans),system-ui,sans-serif}
+.dg-m{fill:var(--text-muted,#5c5a45)}
+.dg-a{fill:var(--accent-text,#7a6a00)}
+.dg-code{font-family:var(--font-geist-mono),ui-monospace,monospace}
+.dg-line{fill:none;stroke:var(--text-muted,#5c5a45);stroke-width:1.75}
+.dg-dash{stroke-dasharray:5 5}
+.dg-head{fill:var(--text-muted,#5c5a45)}
+.dg-dot{fill:var(--accent-text,#7a6a00)}</style>
+<defs><marker id="http-request-response-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker></defs>
+<rect width="760" height="300" rx="12" class="dg-bg"/>
+<rect x="20" y="40" width="350" height="190" rx="10" class="dg-box"/>
+<text x="36" y="91" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve">POST /api/v1/users HTTP/1.1</text>
+<text x="36" y="110" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve">Host: api.example.com</text>
+<text x="36" y="129" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve">Content-Type: application/json</text>
+<text x="36" y="148" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve">Authorization: Bearer eyJ…</text>
+<text x="36" y="167" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve"></text>
+<text x="36" y="186" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve">{&quot;name&quot;:&quot;Ana&quot;}</text>
+<rect x="400" y="40" width="340" height="190" rx="10" class="dg-hi"/>
+<text x="416" y="100.5" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve">HTTP/1.1 201 Created</text>
+<text x="416" y="119.5" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve">Content-Type: application/json</text>
+<text x="416" y="138.5" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve">Location: /api/v1/users/42</text>
+<text x="416" y="157.5" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve"></text>
+<text x="416" y="176.5" class="dg-t dg-code" font-size="13" text-anchor="start" xml:space="preserve">{&quot;id&quot;:42,&quot;name&quot;:&quot;Ana&quot;}</text>
+<text x="195" y="28" class="dg-t" font-size="14" text-anchor="middle" xml:space="preserve" font-weight="600">REQUEST (client)</text>
+<text x="570" y="28" class="dg-t" font-size="14" text-anchor="middle" xml:space="preserve" font-weight="600">RESPONSE (server)</text>
+<path d="M195 232V262H570V232" class="dg-line" marker-end="url(#http-request-response-head)"/>
+<text x="382" y="284" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">stateless: each request stands on its own</text>
+</svg>

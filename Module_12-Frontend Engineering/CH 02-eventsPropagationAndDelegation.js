@@ -7,14 +7,7 @@
  *  -------
  *  When you click a nested element, the event travels in 3 PHASES:
  *
- *          window
- *            │  ▲
- *  1 CAPTURE │  │ 3 BUBBLE
- *            ▼  │
- *          <ul>
- *            │  ▲
- *            ▼  │
- *          <li>  ← 2 TARGET phase
+ *  ![Capture, target and bubble phases](../web/public/diagrams/event-propagation.svg)
  *
  *  Listeners run in the bubble phase by default; pass { capture: true }
  *  to run during capture.

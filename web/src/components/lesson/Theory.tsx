@@ -1,5 +1,68 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseBoxTables, type BoxTable } from "@/lib/content/box-table";
 import type { TheoryBlock, TheoryChunk } from "@/lib/content/types";
 import { renderInline } from "./inline";
+
+/** Inlined at build time (not an <img>) so the drawing follows the site's theme. */
+function Diagram({ name }: { name: string }) {
+  const svg = readFileSync(join(process.cwd(), "public", "diagrams", `${name}.svg`), "utf8");
+  return (
+    <figure
+      data-testid="diagram"
+      tabIndex={0}
+      className="overflow-x-auto rounded-xl border border-border [&>svg]:mx-auto [&>svg]:h-auto [&>svg]:w-full [&>svg]:max-w-[760px] [&>svg]:min-w-[520px]"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
+}
+
+function Table({ table }: { table: BoxTable }) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border" tabIndex={0}>
+      <table className="w-full border-collapse text-left text-sm leading-6">
+        {table.header && (
+          <thead className="bg-surface-2">
+            <tr>
+              {table.header.map((cell, i) => (
+                <th key={i} scope="col" className="border-b border-border px-3 py-2 font-semibold">
+                  {renderInline(cell)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        )}
+        <tbody>
+          {table.rows.map((row, i) => (
+            <tr key={i} className="border-b border-border bg-surface last:border-b-0">
+              {row.map((cell, j) => (
+                <td
+                  key={j}
+                  // a short last row spans the remaining columns
+                  colSpan={j === row.length - 1 && table.header ? Math.max(1, table.header.length - j) : 1}
+                  className={`px-3 py-2 align-top ${j === 0 ? "font-mono text-[13px]" : ""}`}
+                >
+                  {renderInline(cell)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Pre({ text }: { text: string }) {
+  return (
+    <pre
+      className="diagram overflow-x-auto rounded-lg border border-border bg-surface-2 p-4 text-[13px] leading-snug"
+      tabIndex={0}
+    >
+      {text}
+    </pre>
+  );
+}
 
 function Chunk({ chunk }: { chunk: TheoryChunk }) {
   switch (chunk.type) {
@@ -26,16 +89,14 @@ function Chunk({ chunk }: { chunk: TheoryChunk }) {
         </List>
       );
     }
+    case "diagram":
+      return <Diagram name={chunk.name} />;
     case "table":
-    case "pre":
-      return (
-        <pre
-          className="diagram overflow-x-auto rounded-lg border border-border bg-surface-2 p-4 text-[13px] leading-snug"
-          tabIndex={0}
-        >
-          {chunk.text}
-        </pre>
-      );
+    case "pre": {
+      const segments = parseBoxTables(chunk.text);
+      if (!segments) return <Pre text={chunk.text} />;
+      return segments.map((s, i) => (s.type === "table" ? <Table key={i} table={s} /> : <Pre key={i} text={s.text} />));
+    }
   }
 }
 

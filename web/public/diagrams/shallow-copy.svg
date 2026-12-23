@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" width="640" height="250" role="img" aria-label="An original object and its shallow copy are two objects that share the same nested object">
+<style>.dg-bg{fill:var(--bg,#fffdf0)}
+.dg-box{fill:var(--surface,#fff);stroke:var(--border,#ede3b0);stroke-width:1.5}
+.dg-hi{fill:var(--surface-2,#fff8d6);stroke:var(--accent-text,#7a6a00);stroke-width:1.5}
+.dg-t{fill:var(--text,#17170f);font-family:var(--font-geist-sans),system-ui,sans-serif}
+.dg-m{fill:var(--text-muted,#5c5a45)}
+.dg-a{fill:var(--accent-text,#7a6a00)}
+.dg-code{font-family:var(--font-geist-mono),ui-monospace,monospace}
+.dg-line{fill:none;stroke:var(--text-muted,#5c5a45);stroke-width:1.75}
+.dg-dash{stroke-dasharray:5 5}
+.dg-head{fill:var(--text-muted,#5c5a45)}
+.dg-dot{fill:var(--accent-text,#7a6a00)}</style>
+<defs><marker id="shallow-copy-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker></defs>
+<rect width="640" height="250" rx="12" class="dg-bg"/>
+<rect x="30" y="30" width="240" height="72" rx="10" class="dg-box"/>
+<text x="150" y="61.5" class="dg-t dg-code" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">original</text>
+<text x="150" y="82.5" class="dg-t dg-m dg-code" font-size="13" text-anchor="middle" xml:space="preserve">{ a: 1, nested: ● }</text>
+<rect x="30" y="140" width="240" height="72" rx="10" class="dg-box"/>
+<text x="150" y="171.5" class="dg-t dg-code" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">shallow</text>
+<text x="150" y="192.5" class="dg-t dg-m dg-code" font-size="13" text-anchor="middle" xml:space="preserve">{ a: 1, nested: ● }</text>
+<rect x="420" y="85" width="190" height="72" rx="10" class="dg-hi"/>
+<text x="515" y="116.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">one shared object</text>
+<text x="515" y="137.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">{ b: 2 }</text>
+<path d="M270 66C350 66 350 108 418 108" class="dg-line" marker-end="url(#shallow-copy-head)"/>
+<path d="M270 176C350 176 350 134 418 134" class="dg-line" marker-end="url(#shallow-copy-head)"/>
+<text x="320" y="236" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">Changing nested.b through either name changes both</text>
+</svg>

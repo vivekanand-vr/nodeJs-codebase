@@ -258,7 +258,15 @@ function formatError(err: Error, keys: (string | symbol)[], ctx: Ctx): string {
 
 /* ── core ───────────────────────────────────────────────────────────────────── */
 
+const INSPECT = Symbol.for("nodejs.util.inspect.custom");
+
 function formatValue(ctx: Ctx, value: unknown, recurseTimes: number): string {
+  const custom = typeof value === "object" && value !== null ? (value as Record<symbol, unknown>)[INSPECT] : null;
+  if (typeof custom === "function") {
+    const options = { depth: ctx.depth === null ? null : ctx.depth - recurseTimes };
+    const result = custom.call(value, options.depth, options, inspect) as unknown;
+    if (result !== value) return typeof result === "string" ? result : formatValue(ctx, result, recurseTimes);
+  }
   if (typeof value !== "object" && typeof value !== "function") return formatPrimitive(value, ctx);
   if (value === null) return "null";
   if (ctx.seen.includes(value)) {
@@ -326,6 +334,11 @@ function formatRaw(ctx: Ctx, value: object, recurseTimes: number): string {
       formatter = formatMap as Formatter;
       if (size === 0 && keys.length === 0) return `${prefix}{}`;
       braces = [`${prefix}{`, "}"];
+    } else if ((value.constructor as { isShimBuffer?: boolean } | undefined)?.isShimBuffer) {
+      // the simulated Node Buffer prints like the real one
+      const data = value as unknown as Uint8Array;
+      const hex = Array.from(data.subarray(0, 50), (b) => b.toString(16).padStart(2, "0")).join(" ");
+      return `<Buffer ${hex}${data.length > 50 ? ` ... ${data.length - 50} more byte${data.length > 51 ? "s" : ""}` : ""}>`; // prettier-ignore
     } else if (isTypedArray(value)) {
       keys = getKeys(value).filter((k) => typeof k === "symbol" || !isIndex(k, value.length));
       const fallback = TYPED.has(toTag(value)) ? toTag(value) : "TypedArray";

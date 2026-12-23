@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-label="The test pyramid: many fast unit tests at the base, fewer integration tests, and few slow end-to-end tests on top">
+<style>.dg-bg{fill:var(--bg,#fffdf0)}
+.dg-box{fill:var(--surface,#fff);stroke:var(--border,#ede3b0);stroke-width:1.5}
+.dg-hi{fill:var(--surface-2,#fff8d6);stroke:var(--accent-text,#7a6a00);stroke-width:1.5}
+.dg-t{fill:var(--text,#17170f);font-family:var(--font-geist-sans),system-ui,sans-serif}
+.dg-m{fill:var(--text-muted,#5c5a45)}
+.dg-a{fill:var(--accent-text,#7a6a00)}
+.dg-code{font-family:var(--font-geist-mono),ui-monospace,monospace}
+.dg-line{fill:none;stroke:var(--text-muted,#5c5a45);stroke-width:1.75}
+.dg-dash{stroke-dasharray:5 5}
+.dg-head{fill:var(--text-muted,#5c5a45)}
+.dg-dot{fill:var(--accent-text,#7a6a00)}</style>
+<defs><marker id="test-pyramid-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker></defs>
+<rect width="720" height="300" rx="12" class="dg-bg"/>
+<rect x="250" y="20" width="120" height="70" rx="10" class="dg-box"/>
+<text x="310" y="50.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">E2E</text>
+<text x="310" y="71.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">few</text>
+<rect x="170" y="104" width="280" height="70" rx="10" class="dg-box"/>
+<text x="310" y="134.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Integration</text>
+<text x="310" y="155.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">some</text>
+<rect x="60" y="188" width="500" height="80" rx="10" class="dg-hi"/>
+<text x="310" y="223.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Unit</text>
+<text x="310" y="244.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">many</text>
+<text x="385" y="60" class="dg-t dg-m" font-size="13" text-anchor="start" xml:space="preserve">real browser or API: slow, brittle</text>
+<text x="465" y="135" class="dg-t dg-m" font-size="13" text-anchor="start" xml:space="preserve">HTTP + DB together</text>
+<text x="310" y="290" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">pure functions and classes: fast</text>
+<path d="M690 260L690 40" class="dg-line" marker-end="url(#test-pyramid-head)"/>
+<text x="678" y="230" class="dg-t dg-m" font-size="13" text-anchor="end" xml:space="preserve">slower</text>
+</svg>

@@ -51,7 +51,9 @@ export type TheoryChunk =
   | { type: "p"; text: string }
   | { type: "list"; ordered: boolean; items: { text: string; sub: string[] }[] }
   | { type: "table"; text: string }
-  | { type: "pre"; text: string };
+  | { type: "pre"; text: string }
+  /** `![alt](…/diagrams/<name>.svg)` on a line of its own */
+  | { type: "diagram"; name: string; alt: string };
 
 export interface TheoryBlock {
   heading: string | null;
@@ -80,6 +82,8 @@ export interface SectionRun {
   muted: [number, number][];
   /** earlier sections this one borrows declarations from */
   deps: number[];
+  /** runs on the simulated Node runtime */
+  node?: boolean;
 }
 
 export interface LessonSection extends ParsedSection {

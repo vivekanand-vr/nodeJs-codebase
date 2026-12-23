@@ -8,8 +8,7 @@
  *  A bundler turns your many source modules into a few optimised files
  *  the browser can load fast.
  *
- *   entry.js ─► resolve imports ─► build MODULE GRAPH ─► transform (TS/JSX/CSS)
- *            ─► tree-shake unused exports ─► split chunks ─► minify ─► hash names
+ *  ![What a bundler does](../web/public/diagrams/bundler-pipeline.svg)
  *
  *  ┌──────────────┬──────────────────────────────────────────────────────────┐
  *  │ Tool         │ Role                                                     │

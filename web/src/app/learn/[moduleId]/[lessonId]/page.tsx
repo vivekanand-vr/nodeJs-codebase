@@ -5,6 +5,7 @@ import { challengesFor } from "../../../../../content/challenges";
 import { ChallengeList } from "@/components/lesson/ChallengeList";
 import { LessonChecklist, LessonStatus, LessonTracker, ReadMarker } from "@/components/progress/LessonProgress";
 import { CodeBlock } from "@/components/lesson/CodeBlock";
+import { ProjectExplorer } from "@/components/lesson/ProjectExplorer";
 import { SnippetRunner } from "@/components/lesson/SnippetRunner";
 import { Theory } from "@/components/lesson/Theory";
 import { Breadcrumbs, Chip, RuntimeBadge } from "@/components/ui/Badges";
@@ -57,7 +58,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
 
   const toc = [
     ...(lesson.theory.length ? [{ id: "theory", label: "Theory" }] : []),
-    ...(lesson.project ? lesson.project.files.map((f, i) => ({ id: `f-${i}`, label: f.path })) : []),
+    ...(lesson.project ? [{ id: "project", label: "Project files" }] : []),
     ...lesson.sections.map((s) => ({ id: sectionId(s.n), label: `${s.n}. ${s.title}` })),
     ...(lesson.conclusion.length ? [{ id: "takeaways", label: "Key takeaways" }] : []),
     ...(miniCheck.length ? [{ id: "mini-check", label: "Mini-check" }] : []),
@@ -107,13 +108,14 @@ export default async function LessonPage({ params }: PageProps<"/learn/[moduleId
         )}
 
         {lesson.project && (
-          <section aria-label="Project files" className="flex flex-col gap-6">
+          <section id="project" aria-label="Project files" className="flex scroll-mt-20 flex-col gap-6">
             <p className="max-w-3xl leading-7 text-muted">{lesson.project.summary}</p>
-            {lesson.project.files.map((file, i) => (
-              <div key={file.path} id={`f-${i}`} className="scroll-mt-20">
-                <CodeBlock code={file.code} language={file.language} label={file.path} />
-              </div>
-            ))}
+            <ProjectExplorer
+              files={lesson.project.files.map((file) => ({
+                path: file.path,
+                view: <CodeBlock code={file.code} language={file.language} label={file.path} />,
+              }))}
+            />
           </section>
         )}
 

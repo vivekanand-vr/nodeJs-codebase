@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-label="V8 parses source into an AST, the Ignition interpreter runs bytecode, TurboFan compiles hot functions to machine code and deoptimises when assumptions break">
+<style>.dg-bg{fill:var(--bg,#fffdf0)}
+.dg-box{fill:var(--surface,#fff);stroke:var(--border,#ede3b0);stroke-width:1.5}
+.dg-hi{fill:var(--surface-2,#fff8d6);stroke:var(--accent-text,#7a6a00);stroke-width:1.5}
+.dg-t{fill:var(--text,#17170f);font-family:var(--font-geist-sans),system-ui,sans-serif}
+.dg-m{fill:var(--text-muted,#5c5a45)}
+.dg-a{fill:var(--accent-text,#7a6a00)}
+.dg-code{font-family:var(--font-geist-mono),ui-monospace,monospace}
+.dg-line{fill:none;stroke:var(--text-muted,#5c5a45);stroke-width:1.75}
+.dg-dash{stroke-dasharray:5 5}
+.dg-head{fill:var(--text-muted,#5c5a45)}
+.dg-dot{fill:var(--accent-text,#7a6a00)}</style>
+<defs><marker id="engine-pipeline-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker></defs>
+<rect width="760" height="250" rx="12" class="dg-bg"/>
+<rect x="20" y="40" width="130" height="70" rx="10" class="dg-box"/>
+<text x="85" y="70.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Source</text>
+<text x="85" y="91.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">your code</text>
+<path d="M150 75L184 75" class="dg-line" marker-end="url(#engine-pipeline-head)"/>
+<rect x="186" y="40" width="130" height="70" rx="10" class="dg-box"/>
+<text x="251" y="70.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Parser</text>
+<text x="251" y="91.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">builds the AST</text>
+<path d="M316 75L350 75" class="dg-line" marker-end="url(#engine-pipeline-head)"/>
+<rect x="352" y="40" width="170" height="70" rx="10" class="dg-hi"/>
+<text x="437" y="70.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Ignition</text>
+<text x="437" y="91.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">runs bytecode</text>
+<path d="M522 75L566 75" class="dg-line" marker-end="url(#engine-pipeline-head)"/>
+<rect x="568" y="40" width="172" height="70" rx="10" class="dg-hi"/>
+<text x="654" y="70.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">TurboFan</text>
+<text x="654" y="91.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">optimising JIT</text>
+<text x="545" y="30" class="dg-t dg-a" font-size="13" text-anchor="middle" xml:space="preserve">hot code</text>
+<path d="M654 110L654 160" class="dg-line" marker-end="url(#engine-pipeline-head)"/>
+<rect x="568" y="162" width="172" height="66" rx="10" class="dg-box"/>
+<text x="654" y="190.5" class="dg-t" font-size="15" text-anchor="middle" xml:space="preserve" font-weight="600">Machine code</text>
+<text x="654" y="211.5" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">fast path</text>
+<path d="M568 195H437V112" class="dg-line dg-dash" marker-end="url(#engine-pipeline-head)"/>
+<text x="437" y="217" class="dg-t dg-m" font-size="13" text-anchor="middle" xml:space="preserve">&quot;deopt&quot;: types changed, back to bytecode</text>
+</svg>

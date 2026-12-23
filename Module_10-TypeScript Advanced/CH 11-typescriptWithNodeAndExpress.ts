@@ -8,9 +8,7 @@
  *     1. RUNTIME validation (Zod, Valibot, ArkType, class-validator)
  *     2. Types INFERRED from the validators — one source of truth
  *
- *       schema ──z.infer──► TypeScript type
- *         │
- *         └── .parse(req.body) at runtime ──► typed, trusted data
+ *  ![One schema gives the type and the validation](../web/public/diagrams/schema-inference.svg)
  *
  * THIS CHAPTER
  *   Builds a ~40-line Zod-like validator to show HOW inference works,

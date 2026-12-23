@@ -9,9 +9,7 @@
  *  THEORY:
  *  -------
  *  THE TEST PYRAMID
- *            /\        E2E (few)        — real browser/API, slow, brittle
- *           /  \       Integration      — HTTP + DB/services together
- *          /____\      Unit (many)      — pure functions/classes, fast
+ *  ![The test pyramid](../web/public/diagrams/test-pyramid.svg)
  *
  *  TOOLS:
  *  ┌────────────────────┬────────────────────────────────────────────────┐

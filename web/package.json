@@ -8,6 +8,7 @@
     "build": "next build && node scripts/fix-export-segments.mjs",
     "prebuild": "npm run extract && npm run monaco",
     "extract": "node scripts/extract-lessons.ts",
+    "diagrams": "node scripts/build-diagrams.mjs",
     "monaco": "node scripts/copy-monaco.mjs",
     "preview": "node scripts/serve-static.mjs out 4173",
     "lint": "eslint",
@@ -23,6 +24,7 @@
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
+    "@noble/hashes": "^2.5.1",
     "lucide-react": "^1.94.0",
     "monaco-editor": "^0.58.0",
     "next": "16.5.3",
