@@ -17,6 +17,12 @@ export interface HarnessEnv {
   emit(event: RunEvent): void;
   /** Subscribe to unhandled promise rejections of this realm; returns an unsubscribe. */
   onUnhandledRejection(handler: (reason: unknown) => void): () => void;
+  /** Errors thrown outside the harness's own calls, e.g. in event listeners (pages only). */
+  onError?(handler: (error: unknown) => void): void;
+  /** Rewrites the transpiled code before it runs; must keep line numbers. */
+  instrument?(js: string): string;
+  /** Is this error our own time limit rather than the program's? */
+  isLimit?(error: unknown): boolean;
   /** Promise state lookup (see promises.ts); omit where tracking isn't installed. */
   promiseState?: InspectOptions["promiseState"];
 }
@@ -338,6 +344,8 @@ export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
     js = transpile(req.code, req.language);
     // Node wraps a module in a function of five arguments, and lessons print `arguments.length`
     if (req.node && !js.startsWith('"use strict"')) js = `arguments.length=5;${js}`;
+    compile(js); // syntax errors must point at the learner's code, not the instrumented one
+    if (env.instrument) js = env.instrument(js);
     fn = compile(js);
   } catch (error) {
     const info = errorInfo(
@@ -403,7 +411,8 @@ export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
     );
     run.then(
       async () => {
-        await idle(ctx);
+        // a page may animate forever: call the run finished, and let the page live on
+        await (req.dom ? Promise.race([idle(ctx), sleep(3000)]) : idle(ctx));
         if (runtime && ctx === program) await serve(req, env, ctx, runtime);
         if (!ctx.stopped) runtime?.exit();
         settled = true;
@@ -414,6 +423,7 @@ export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
       },
     );
     await finished;
+    if (req.dom) return;
     stopContext(ctx);
     active = null;
   };
@@ -429,9 +439,11 @@ export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
     }
     if (kind === "uncaught" && node?.handle(kind, error)) return;
     programFailed = true;
+    if (env.isLimit?.(error)) kind = "limit";
     env.emit({ type: "error", kind, ...errorInfo(error) });
-    stopContext(ctx);
+    if (!req.dom || kind === "limit") stopContext(ctx); // an error in a browser doesn't end the page
   });
+  env.onError?.((error) => program.onFailure("uncaught", error));
   await runContext(program, fn);
 
   // 2) tests — each re-runs the user's code with the test appended, output captured silently
@@ -466,6 +478,6 @@ export async function execute(req: RunRequest, env: HarnessEnv): Promise<void> {
     env.emit({ type: "test", name: "Prints the expected output", pass, ...(pass ? {} : { message: programFailed ? "The program threw before finishing" : "The output doesn't match yet" }), hidden: false }); // prettier-ignore
   }
 
-  unsubscribe();
+  if (!req.dom) unsubscribe();
   env.emit({ type: "done", status: programFailed ? "error" : "ok", ms: performance.now() - started });
 }

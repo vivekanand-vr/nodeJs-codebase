@@ -258,6 +258,15 @@ function main() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(join(OUT, "lessons"), { recursive: true });
   writeFileSync(join(OUT, "course.json"), JSON.stringify(index, null, 2));
+  // the command palette loads this when it first opens
+  const plain = (title: string) => title.replaceAll("`", "");
+  const pages = index.tracks.flatMap((t) =>
+    t.modules.flatMap((m) => [
+      { title: plain(m.title), context: `Module ${m.number}`, href: `/learn/${m.id}/` },
+      ...m.lessons.map((l) => ({ title: plain(l.title), context: plain(m.title), href: `/learn/${l.key}/` })),
+    ]),
+  );
+  writeFileSync(join(WEB, "public", "search.json"), JSON.stringify(pages));
   for (const doc of docs) {
     mkdirSync(join(OUT, "lessons", doc.moduleId), { recursive: true });
     writeFileSync(join(OUT, "lessons", doc.moduleId, `${doc.slug}.json`), JSON.stringify(doc));

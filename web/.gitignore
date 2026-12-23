@@ -51,3 +51,9 @@ next-env.d.ts
 
 # self-hosted Monaco (scripts/copy-monaco.mjs)
 /public/monaco/
+
+# preview iframe bundle (scripts/build-frame.mjs)
+/public/sandbox/
+
+# command palette index (scripts/extract-lessons.ts)
+/public/search.json

@@ -42,19 +42,23 @@ export function useRun() {
   }, []);
 
   const run = useCallback(
-    async (request: RunRequest) => {
+    /** `host` is where a page run (`request.dom`) puts its preview. */
+    async (request: RunRequest, host?: HTMLElement | null) => {
       handle.current?.cancel();
       buffer.current = [];
       setState({ ...EMPTY, phase: "running" });
-      const { runInBrowser } = await import("./runner");
-      const h = runInBrowser(request, (e) => {
+      const onEvent = (e: RunEvent) => {
         buffer.current.push(e);
         frame.current ??= requestAnimationFrame(flush);
-      });
+      };
+      const h =
+        request.dom && host
+          ? (await import("./dom/run-frame")).runInFrame(request, onEvent, host)
+          : (await import("./runner")).runInBrowser(request, onEvent);
       handle.current = h;
       const status = await h.done;
       if (handle.current !== h) return status; // superseded by a newer run
-      handle.current = null;
+      if (!request.dom) handle.current = null; // a page keeps running until the next run
       if (frame.current !== null) cancelAnimationFrame(frame.current);
       flush();
       setState((s) => ({ ...s, phase: status }));

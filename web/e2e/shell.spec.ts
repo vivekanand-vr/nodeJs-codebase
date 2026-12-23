@@ -7,6 +7,14 @@ test("home renders the themed shell", async ({ page }) => {
   await expect(page.getByText("Guess the Output").first()).toBeVisible();
 });
 
+test("credits the author and links to the repository", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo")).toContainText("Built by Vivekanand Vernekar");
+  const repo = "https://github.com/vivekanand-vr/nodeJs-codebase";
+  await expect(page.getByRole("link", { name: "Star on GitHub" })).toHaveAttribute("href", repo);
+  await expect(page.getByRole("link", { name: "Star this project on GitHub" })).toHaveAttribute("href", repo);
+});
+
 test("theme follows the OS preference by default", async ({ browser }) => {
   for (const colorScheme of ["dark", "light"] as const) {
     const page = await browser.newPage({ colorScheme });

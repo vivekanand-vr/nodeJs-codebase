@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Star } from "lucide-react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { EditorDock } from "@/components/editor/EditorDock";
+import { CommandPalette } from "@/components/palette/CommandPalette";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { FeedbackLayer } from "@/components/progress/FeedbackLayer";
+import { WelcomeDialog } from "@/components/welcome/WelcomeDialog";
 import { site } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme/theme-script";
 import "./globals.css";
@@ -13,6 +16,8 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: { default: site.name, template: `%s · ${site.name}` },
   description: site.description,
+  authors: [{ name: site.author.name, url: site.author.url }],
+  creator: site.author.name,
 };
 
 export const viewport: Viewport = {
@@ -47,11 +52,32 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
         </div>
-        <footer className="border-t border-border py-6 text-center text-sm text-muted">
-          Progress is stored only in this browser. No account, no tracking.
+        <footer className="flex flex-col items-center gap-3 border-t border-border px-4 py-6 text-center text-sm text-muted">
+          <p>
+            Built by{" "}
+            <a
+              href={site.author.url}
+              target="_blank"
+              rel="noopener"
+              className="font-semibold text-text underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text"
+            >
+              {site.author.name}
+            </a>
+          </p>
+          <a
+            href={site.repo}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-1.5 font-medium text-text transition hover:border-accent focus-visible:outline-2 focus-visible:outline-accent-text"
+          >
+            <Star aria-hidden="true" className="size-4 text-accent-text" /> Star this project on GitHub
+          </a>
+          <p className="text-xs">Progress is stored only in this browser. No account, no tracking.</p>
         </footer>
         <EditorDock />
         <FeedbackLayer />
+        <CommandPalette />
+        <WelcomeDialog />
       </body>
     </html>
   );

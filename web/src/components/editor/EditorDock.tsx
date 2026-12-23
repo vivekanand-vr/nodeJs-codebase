@@ -1,17 +1,21 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { renderInline } from "@/components/lesson/inline";
 import { ConsoleLines, ErrorBox, ExpectedOutput, TestList } from "@/components/sandbox/RunOutput";
-import { useDock, useDrafts, type DockDoc } from "@/lib/editor/store";
+import { useDock, type DockDoc } from "@/lib/editor/store";
+import { useDraft } from "@/lib/editor/use-draft";
 import { useHydrated } from "@/lib/editor/use-hydrated";
 import { useProgress } from "@/lib/progress/store";
 import type { SimRequest, TestEvent } from "@/lib/sandbox/protocol";
 import { buildTypeProgram, gradeTypes, needsTypeCheck } from "@/lib/typecheck/program";
+import { DEFAULT_HTML } from "@/lib/sandbox/dom/document";
 import { useRun } from "@/lib/sandbox/use-run";
 import type { EditorApi } from "./CodeEditor";
-import { RequestPanel } from "./RequestPanel";
+import { RequestPanel, SERVER_RE } from "./RequestPanel";
+import { WebEditors } from "./WebEditors";
 import { CircleCheck, Lightbulb, Play, RotateCcw, Square, SquarePen } from "lucide-react";
 
 // Monaco is big: load it only when the dock first opens.
@@ -22,8 +26,6 @@ const CodeEditor = dynamic(() => import("./CodeEditor").then((m) => m.CodeEditor
 
 type Tab = "console" | "tests" | "task" | "request";
 
-const SERVER_RE = /\bcreateServer\s*\(|\bexpress\s*\(/;
-
 const btn =
   "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-accent-text disabled:opacity-50";
 
@@ -31,15 +33,17 @@ const btn =
 export function EditorDock() {
   const { open, doc, height, fontSize, setOpen, setHeight, setFontSize } = useDock();
   const hydrated = useHydrated();
+  const inPlayground = usePathname().startsWith("/playground"); // it has an editor of its own
+  const visible = open && !!doc && !inPlayground;
 
   useEffect(() => {
-    document.body.style.paddingBottom = open && doc ? `${height}px` : "";
+    document.body.style.paddingBottom = visible ? `${height}px` : "";
     return () => {
       document.body.style.paddingBottom = "";
     };
-  }, [open, doc, height]);
+  }, [visible, height]);
 
-  if (!hydrated || !doc) return null;
+  if (!hydrated || !doc || inPlayground) return null;
   if (!open) {
     return (
       <button
@@ -55,8 +59,8 @@ export function EditorDock() {
   return (
     <section
       aria-label="Code editor"
-      style={{ height }}
-      className="fixed inset-x-0 bottom-0 z-40 flex flex-col border-t border-border bg-surface shadow-[0_-8px_30px_rgb(0_0_0/0.25)]"
+      style={{ "--dock-h": `${height}px` } as React.CSSProperties}
+      className="fixed inset-x-0 bottom-0 z-40 flex h-dvh flex-col md:h-[var(--dock-h)] border-t border-border bg-surface shadow-[0_-8px_30px_rgb(0_0_0/0.25)]"
     >
       <ResizeHandle height={height} onResize={setHeight} />
       {/* Remount per document: resets run state and the editor model */}
@@ -90,7 +94,7 @@ function ResizeHandle({ height, onResize }: { height: number; onResize(h: number
       onPointerUp={() => {
         start.current = null;
       }}
-      className="group flex h-2 shrink-0 cursor-row-resize items-center justify-center focus-visible:outline-2 focus-visible:outline-accent-text"
+      className="group hidden h-2 shrink-0 cursor-row-resize items-center justify-center md:flex focus-visible:outline-2 focus-visible:outline-accent-text"
     >
       <span className="h-1 w-12 rounded-full bg-border group-hover:bg-accent" />
     </div>
@@ -108,16 +112,15 @@ function DockBody({
   setFontSize(px: number): void;
   onClose(): void;
 }) {
-  const draft = useDrafts((s) => s.drafts[doc.id]);
-  const saveDraft = useDrafts((s) => s.save);
-  const discardDraft = useDrafts((s) => s.discard);
+  const { value: code, setValue: setCode, flush: flushCode, reset: resetCode } = useDraft(doc.id, doc.initialCode);
+  const html = useDraft(`${doc.id}:html`, DEFAULT_HTML);
+  const css = useDraft(`${doc.id}:css`, "");
   const dispatch = useProgress((s) => s.dispatch);
   const challenge = doc.challenge;
   const lessonKey = doc.lessonKey;
   const attempts = useProgress((s) =>
     lessonKey && challenge ? (s.lessons[lessonKey]?.challenges[challenge.id]?.attempts ?? 0) : 0,
   );
-  const [code, setCode] = useState(draft ?? doc.initialCode);
   const { state, run, stop, reset } = useRun();
   const [typeTests, setTypeTests] = useState<TestEvent[]>([]);
   const [checking, setChecking] = useState(false);
@@ -125,24 +128,9 @@ function DockBody({
   const [confirmSolution, setConfirmSolution] = useState(false);
   const [tab, setTab] = useState<Tab>(challenge ? "task" : "console");
   const api = useRef<EditorApi | null>(null);
+  const preview = useRef<HTMLDivElement>(null);
   const requests = useRef<SimRequest[]>([]);
   const isServer = !!doc.node && SERVER_RE.test(code);
-
-  // autosave: debounced while typing, immediate on run and when the page goes away
-  const persistCode = useCallback(
-    (value: string) => (value === doc.initialCode ? discardDraft(doc.id) : saveDraft(doc.id, value)),
-    [doc.id, doc.initialCode, saveDraft, discardDraft],
-  );
-  useEffect(() => {
-    if (code === (draft ?? doc.initialCode)) return;
-    const flush = () => persistCode(code);
-    const t = setTimeout(flush, 400);
-    window.addEventListener("pagehide", flush);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("pagehide", flush);
-    };
-  }, [code, draft, doc.initialCode, persistCode]);
 
   // show runtime errors on the line in the editor
   useEffect(() => {
@@ -150,15 +138,21 @@ function DockBody({
   }, [state.error]);
 
   const busy = useRef(false); // type-checking: a second Ctrl+Enter must not start another run
+  const { flush: flushHtml } = html;
+  const { flush: flushCss } = css;
   const execute = useCallback(async () => {
     if (busy.current) return;
-    if (code !== (draft ?? doc.initialCode)) persistCode(code);
+    flushCode();
     setTypeTests([]);
     if (!challenge) {
       setTab("console");
       if (lessonKey && doc.snippetId) dispatch({ type: "snippet-run", lessonKey, snippetId: doc.snippetId });
       requests.current = [];
-      await run({ code, language: doc.language, node: doc.node });
+      if (doc.dom) {
+        flushHtml();
+        flushCss();
+        await run({ code, language: doc.language, dom: true, html: html.value, css: css.value }, preview.current);
+      } else await run({ code, language: doc.language, node: doc.node });
       return;
     }
     setTab("tests");
@@ -190,14 +184,17 @@ function DockBody({
   }, [
     challenge,
     code,
-    draft,
-    doc.initialCode,
+    html.value,
+    css.value,
+    flushCode,
+    flushHtml,
+    flushCss,
     doc.language,
     doc.snippetId,
     doc.node,
+    doc.dom,
     lessonKey,
     dispatch,
-    persistCode,
     run,
     reset,
   ]);
@@ -232,7 +229,7 @@ function DockBody({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 pb-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 pt-2 pb-2 md:pt-0">
         <div className="mr-auto flex min-w-0 flex-col">
           <h2 className="truncate text-sm font-semibold">{doc.title}</h2>
           {doc.context && <p className="truncate text-xs text-muted">{doc.context}</p>}
@@ -259,8 +256,9 @@ function DockBody({
         <button
           type="button"
           onClick={() => {
-            setCode(doc.initialCode);
-            discardDraft(doc.id);
+            resetCode();
+            html.reset();
+            css.reset();
             reset();
             setTypeTests([]);
           }}
@@ -312,21 +310,11 @@ function DockBody({
           </>
         )}
         <span className="flex items-center" aria-label="Font size">
-          <button
-            type="button"
-            onClick={() => setFontSize(fontSize - 1)}
-            className={`${btn} text-muted`}
-            aria-label="Smaller font"
-          >
-            A−
+          <button type="button" onClick={() => setFontSize(fontSize - 1)} className={`${btn} text-muted`}>
+            A−<span className="sr-only">: smaller font</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setFontSize(fontSize + 1)}
-            className={`${btn} text-muted`}
-            aria-label="Larger font"
-          >
-            A+
+          <button type="button" onClick={() => setFontSize(fontSize + 1)} className={`${btn} text-muted`}>
+            A+<span className="sr-only">: larger font</span>
           </button>
         </span>
         <button
@@ -341,17 +329,33 @@ function DockBody({
 
       <div className="grid min-h-0 flex-1 grid-rows-[1fr_1fr] md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:grid-rows-1">
         <div className="min-h-0 border-b border-border md:border-r md:border-b-0">
-          <CodeEditor
-            path={`${doc.id.replace(/[^\w/-]+/g, "_")}.${doc.language}`}
-            language={doc.language}
-            value={code}
-            fontSize={fontSize}
-            onChange={setCode}
-            onRun={execute}
-            apiRef={api}
-          />
+          {doc.dom ? (
+            <WebEditors
+              path={doc.id.replace(/[^\w/-]+/g, "_")}
+              html={html.value}
+              css={css.value}
+              js={code}
+              fontSize={fontSize}
+              onChange={(pane, value) => ({ html: html.setValue, css: css.setValue, js: setCode })[pane](value)}
+              onRun={execute}
+              apiRef={api}
+            />
+          ) : (
+            <CodeEditor
+              path={`${doc.id.replace(/[^\w/-]+/g, "_")}.${doc.language}`}
+              language={doc.language}
+              value={code}
+              fontSize={fontSize}
+              onChange={setCode}
+              onRun={execute}
+              apiRef={api}
+            />
+          )}
         </div>
         <div className="flex min-h-0 flex-col">
+          {doc.dom && (
+            <div ref={preview} data-testid="preview" className="h-1/2 shrink-0 border-b border-border bg-white" />
+          )}
           <div role="tablist" aria-label="Output" className="flex shrink-0 gap-1 border-b border-border px-2 pt-1">
             {(challenge
               ? (["task", "tests", "console"] as Tab[])

@@ -18,6 +18,8 @@ export interface SuperviseOptions {
   wallMs?: number;
   /** Time allowed to boot the worker and load the transpiler. */
   bootMs?: number;
+  /** Keep forwarding events after the run ends, until `cancel()` (interactive pages). */
+  live?: boolean;
 }
 
 export type RunStatus = "ok" | "error" | "timeout" | "cancelled";
@@ -32,7 +34,7 @@ export function supervise(
   worker: WorkerHandle,
   request: RunRequest,
   onEvent: (event: RunEvent) => void,
-  { stallMs = request.node ? 8000 : 2000, wallMs = 15000, bootMs = 15000 }: SuperviseOptions = {},
+  { stallMs = request.node ? 8000 : 2000, wallMs = 15000, bootMs = 15000, live = false }: SuperviseOptions = {},
 ): RunHandle {
   let finish!: (s: RunStatus) => void;
   const done = new Promise<RunStatus>((r) => (finish = r));
@@ -45,7 +47,7 @@ export function supervise(
     if (finished) return;
     finished = true;
     clearInterval(watch);
-    worker.terminate();
+    if (!live || status === "timeout" || status === "cancelled") worker.terminate();
     finish(status);
   };
   const kill = (message: string) => {
@@ -70,7 +72,10 @@ export function supervise(
 
   worker.listen(
     (event) => {
-      if (finished) return;
+      if (finished) {
+        if (live && (event.type === "console" || event.type === "error")) onEvent(event);
+        return;
+      }
       if (event.type === "ready" || event.type === "beat") {
         started = true;
         lastBeat = Date.now();
@@ -92,7 +97,7 @@ export function supervise(
   return {
     done,
     cancel: () => {
-      if (finished) return;
+      if (finished) return live ? worker.terminate() : undefined;
       onEvent({ type: "error", kind: "limit", name: "Stopped", message: "Stopped by you", line: null });
       onEvent({ type: "done", status: "error", ms: Date.now() - startedAt });
       end("cancelled");

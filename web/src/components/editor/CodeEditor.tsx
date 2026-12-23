@@ -4,6 +4,7 @@ import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 import type * as Monaco from "monaco-editor";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { configureTs } from "@/lib/typecheck/monaco";
+import { MobileEditor } from "./MobileEditor";
 
 export interface EditorApi {
   markError(line: number | null, message?: string): void;
@@ -12,7 +13,7 @@ export interface EditorApi {
 
 interface Props {
   path: string;
-  language: "js" | "ts";
+  language: "js" | "ts" | "html" | "css";
   value: string;
   fontSize: number;
   onChange(value: string): void;
@@ -27,6 +28,8 @@ const subscribeTheme = (cb: () => void) => {
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   return () => mo.disconnect();
 };
+const MONACO_ID = { js: "javascript", ts: "typescript", html: "html", css: "css" };
+
 const getTheme = () => (document.documentElement.dataset.theme === "light" ? "jsm-light" : "jsm-dark");
 
 const defineThemes: BeforeMount = (monaco) => {
@@ -98,7 +101,7 @@ export function CodeEditor({ path, language, value, fontSize, onChange, onRun, a
     apiRef.current = {
       markError(line, message = "") {
         const model = editor.getModel();
-        if (!model) return;
+        if (!model || !/script$/.test(model.getLanguageId())) return; // errors come from the JS pane
         monaco.editor.setModelMarkers(
           model,
           "sandbox",
@@ -112,25 +115,13 @@ export function CodeEditor({ path, language, value, fontSize, onChange, onRun, a
   };
 
   if (narrow) {
-    return (
-      <textarea
-        aria-label="Code editor"
-        spellCheck={false}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") onRun();
-        }}
-        style={{ fontSize }}
-        className="h-full w-full resize-none bg-bg p-3 font-mono text-text outline-none"
-      />
-    );
+    return <MobileEditor value={value} fontSize={fontSize} onChange={onChange} onRun={onRun} />;
   }
 
   return (
     <Editor
       path={path}
-      language={language === "ts" ? "typescript" : "javascript"}
+      language={MONACO_ID[language]}
       value={value}
       theme={theme}
       beforeMount={defineThemes}

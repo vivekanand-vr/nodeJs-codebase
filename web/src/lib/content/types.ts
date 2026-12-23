@@ -69,7 +69,7 @@ export interface ParsedSection {
 }
 
 /** Why a section can't run in the browser sandbox. */
-export type ViewOnlyReason = "node" | "dom" | "react" | "ts-compiler" | "module";
+export type ViewOnlyReason = "node" | "react" | "ts-compiler" | "module";
 
 /** A self-contained program for one section (see src/lib/content/runnable.ts). */
 export interface SectionRun {
@@ -84,6 +84,8 @@ export interface SectionRun {
   deps: number[];
   /** runs on the simulated Node runtime */
   node?: boolean;
+  /** runs in the preview iframe */
+  dom?: boolean;
 }
 
 export interface LessonSection extends ParsedSection {

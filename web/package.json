@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "predev": "npm run extract && npm run monaco",
+    "predev": "npm run extract && npm run monaco && npm run frame",
     "build": "next build && node scripts/fix-export-segments.mjs",
-    "prebuild": "npm run extract && npm run monaco",
+    "prebuild": "npm run extract && npm run monaco && npm run frame",
     "extract": "node scripts/extract-lessons.ts",
     "diagrams": "node scripts/build-diagrams.mjs",
     "monaco": "node scripts/copy-monaco.mjs",
+    "frame": "node scripts/build-frame.mjs",
     "preview": "node scripts/serve-static.mjs out 4173",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -25,7 +26,10 @@
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@noble/hashes": "^2.5.1",
+    "acorn": "^8.19.2",
+    "fake-indexeddb": "^6.2.9",
     "lucide-react": "^1.94.0",
+    "lz-string": "^1.5.0",
     "monaco-editor": "^0.58.0",
     "next": "16.5.3",
     "react": "19.3.1",
@@ -35,6 +39,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
@@ -49,6 +54,7 @@
     "eslint-config-next": "16.5.3",
     "jsdom": "^29.1.1",
     "prettier": "^3.10.3",
+    "rolldown": "^1.5.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

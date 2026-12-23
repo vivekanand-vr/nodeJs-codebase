@@ -1,33 +1,14 @@
 "use client";
 
-import {
-  BookOpen,
-  FlaskConical,
-  House,
-  Menu,
-  RotateCcw,
-  Target,
-  Timer,
-  UserRound,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { Menu, Search, Star, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { usePalette } from "@/components/palette/CommandPalette";
 import { XpPill } from "@/components/progress/XpPill";
+import { NAV_ITEMS } from "@/lib/nav";
 import { site } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
-
-export const NAV_ITEMS: { href: string; label: string; icon: LucideIcon; soon?: string }[] = [
-  { href: "/", label: "Home", icon: House },
-  { href: "/learn/", label: "Learn", icon: BookOpen },
-  { href: "/guess/", label: "Guess the Output", icon: Timer },
-  { href: "/quiz/", label: "Quiz", icon: Target },
-  { href: "/review/", label: "Review", icon: RotateCcw },
-  { href: "/playground/", label: "Playground", icon: FlaskConical, soon: "Soon" },
-  { href: "/profile/", label: "Profile", icon: UserRound },
-];
 
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -39,6 +20,7 @@ const isActive = (pathname: string, href: string) => (href === "/" ? pathname ==
 export function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const openPalette = usePalette((s) => s.setOpen);
 
   return (
     <aside className="sticky top-2 z-40 mt-2 lg:top-6 lg:mt-6 lg:w-60 lg:shrink-0 lg:self-start">
@@ -76,39 +58,36 @@ export function Sidebar() {
           id="site-menu"
           className={`order-4 basis-full flex-col gap-4 border-t border-border pt-3 lg:order-3 lg:flex lg:pt-4 ${open ? "flex" : "hidden"}`}
         >
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              openPalette(true);
+            }}
+            className="flex items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm text-muted transition hover:border-accent hover:text-text focus-visible:outline-2 focus-visible:outline-accent-text"
+          >
+            <Search aria-hidden="true" className="size-4" /> Search
+            <kbd className="ml-auto font-mono text-[10px]">Ctrl K</kbd>
+          </button>
           <nav aria-label="Main">
             <ul className="flex flex-col gap-1">
-              {NAV_ITEMS.map(({ href, label, icon: ItemIcon, soon }) => {
-                const active = !soon && isActive(pathname, href);
+              {NAV_ITEMS.map(({ href, label, icon: ItemIcon }) => {
+                const active = isActive(pathname, href);
                 return (
                   <li key={href}>
-                    {soon ? (
-                      <span
-                        aria-disabled="true"
-                        title="Coming in a later phase"
-                        className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted/70"
-                      >
-                        <ItemIcon aria-hidden="true" className="size-4" />
-                        {label}
-                        <span className="ml-auto rounded-full bg-surface-2 px-2 py-0.5 font-mono text-[10px]">
-                          {soon}
-                        </span>
-                      </span>
-                    ) : (
-                      <Link
-                        href={href}
-                        onClick={() => setOpen(false)}
-                        aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-accent-text ${
-                          active
-                            ? "bg-accent font-semibold text-accent-contrast"
-                            : "text-muted hover:bg-surface-2 hover:text-text"
-                        }`}
-                      >
-                        <ItemIcon aria-hidden="true" className="size-4" />
-                        {label}
-                      </Link>
-                    )}
+                    <Link
+                      href={href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-accent-text ${
+                        active
+                          ? "bg-accent font-semibold text-accent-contrast"
+                          : "text-muted hover:bg-surface-2 hover:text-text"
+                      }`}
+                    >
+                      <ItemIcon aria-hidden="true" className="size-4" />
+                      {label}
+                    </Link>
                   </li>
                 );
               })}
@@ -118,6 +97,14 @@ export function Sidebar() {
             <span className="text-xs text-muted">Theme</span>
             <ThemeToggle />
           </div>
+          <a
+            href={site.repo}
+            target="_blank"
+            rel="noopener"
+            className="flex items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-text transition hover:border-accent focus-visible:outline-2 focus-visible:outline-accent-text"
+          >
+            <Star aria-hidden="true" className="size-4 text-accent-text" /> Star on GitHub
+          </a>
         </div>
       </div>
     </aside>

@@ -6,6 +6,7 @@
  */
 import { STORAGE_PREFIX, THEME_STORAGE_KEY } from "../site.ts";
 import { normalizeHistory, normalizeStats } from "../guess/records.ts";
+import { normalizeFiles } from "../playground/files.ts";
 import { normalize, normalizeProfile, SCHEMA_VERSION } from "./schema.ts";
 import { KEYS } from "./storage.ts";
 
@@ -107,6 +108,12 @@ export function parseBackup(text: string): ImportResult {
       typeof v === "number" && v >= lo && v <= hi ? Math.round(v) : d;
     entries[KEYS.dock] = JSON.stringify({ state: { height: num(dock.height, 200, 900, 360), fontSize: num(dock.fontSize, 11, 22, 14) }, version: 0 }); // prettier-ignore
   }
+  const playground = state(KEYS.playground);
+  if (isObj(playground)) {
+    const files = normalizeFiles(playground.files);
+    if (files.length)
+      entries[KEYS.playground] = JSON.stringify({ state: { files, activeId: files[0].id }, version: 0 });
+  }
   const theme = data[THEME_STORAGE_KEY];
   if (theme === "light" || theme === "dark" || theme === "system") entries[THEME_STORAGE_KEY] = theme;
 
@@ -124,7 +131,7 @@ export function applyBackup(entries: Record<string, string>, storage: Storage): 
   for (const [key, value] of Object.entries(entries)) storage.setItem(key, value);
 }
 
-/** Forget all progress, question stats, history and drafts. Theme and editor layout are preferences, so they stay. */
+/** Forget all progress, question stats, history and drafts. Playground files, the theme and the editor layout stay. */
 export function resetProgress(storage: Storage): void {
   for (const key of PROGRESS_KEYS) storage.removeItem(key);
 }

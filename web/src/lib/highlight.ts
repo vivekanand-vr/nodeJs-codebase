@@ -24,5 +24,6 @@ export async function highlight(code: string, language: Language): Promise<strin
     lang: LANG[language],
     themes: { light: "github-light", dark: "github-dark" },
     defaultColor: false,
+    colorReplacements: { "github-light": { "#e36209": "#b04a00" } }, // the theme's orange fails WCAG AA on white
   });
 }

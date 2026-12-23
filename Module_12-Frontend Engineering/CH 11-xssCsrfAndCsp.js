@@ -91,7 +91,7 @@ console.log(sanitize(`<p onclick="steal()">Hi <b>there</b> <a href="javascript:s
 
 function safeUrl(input) {
   try {
-    const url = new URL(input, location.origin);
+    const url = new URL(input, document.baseURI);
     return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : "about:blank";
   } catch {
     return "about:blank";

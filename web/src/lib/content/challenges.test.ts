@@ -107,14 +107,19 @@ describe("Tracks 1–4", () => {
   });
 });
 
-describe.each(entries.map(([lesson, c]) => [`${lesson} › ${c.id}`, c] as const))("%s", (_name, c) => {
-  it("solution passes", async () => {
-    expect(await grade(c, c.solution)).toEqual([]);
-  });
-  it("starter code fails", async () => {
-    expect((await grade(c, c.starterCode)).length).toBeGreaterThan(0);
-  });
-});
+// each run mostly waits on its own worker, so several go at once
+describe.concurrent.each(entries.map(([lesson, c]) => [`${lesson} › ${c.id}`, c] as const))(
+  "%s",
+  { timeout: 20_000 },
+  (_name, c) => {
+    it("solution passes", async () => {
+      expect(await grade(c, c.solution)).toEqual([]);
+    });
+    it("starter code fails", async () => {
+      expect((await grade(c, c.starterCode)).length).toBeGreaterThan(0);
+    });
+  },
+);
 
 describe("type grading", () => {
   const puzzle = challengesByLesson["type-challenges/type-challenges"].find((c) => c.id === "my-pick")!;

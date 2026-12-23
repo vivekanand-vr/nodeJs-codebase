@@ -22,6 +22,8 @@ export interface DockDoc {
   challenge?: Challenge;
   /** runs on the simulated Node runtime */
   node?: boolean;
+  /** a page: runs in the preview iframe, with HTML and CSS panes */
+  dom?: boolean;
   /** progress tracking: the lesson this belongs to, and (for snippets) the snippet's id */
   lessonKey?: string;
   snippetId?: string;

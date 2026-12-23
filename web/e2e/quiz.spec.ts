@@ -71,7 +71,7 @@ test("set up a quiz from the lobby and finish it with every answer right", async
   const results = page.getByTestId("results");
   await expect(results).toContainText("10 of 10 correct");
   await expect(results).toContainText("Promises");
-  await expect(page.getByTestId("xp-pill")).toHaveAttribute("aria-label", /\b[1-9]\d* XP/);
+  await expect(page.getByTestId("xp-pill")).toContainText(/,[1-9]\d* XP/);
 });
 
 test("exam mode stays quiet until the end, then missed questions reach the review deck", async ({ page }) => {
