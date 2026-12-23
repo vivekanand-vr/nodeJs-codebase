@@ -46,7 +46,7 @@ describe("normalize", () => {
     expect(out.profile.xp).toBe(0);
     expect(out.profile.streak).toEqual({ current: 4, longest: 4, lastActiveDate: null, freezes: 2 });
     expect(out.profile.activity).toEqual({ "2026-06-01": 10 });
-    expect(out.profile.settings).toEqual({ dailyGoalXp: 50, reducedMotion: false });
+    expect(out.profile.settings).toEqual({ dailyGoalXp: 50, reducedMotion: false, sound: false });
     expect(Object.keys(out.lessons)).toEqual(["ok"]);
     expect(out.lessons.ok).toMatchObject({ status: "completed", stars: 3, snippetsRun: ["1"] });
     expect(out.lessons.ok.challenges).toEqual({ c: { passed: false, attempts: 0, usedHint: false, usedSolution: false, firstTry: false } }); // prettier-ignore

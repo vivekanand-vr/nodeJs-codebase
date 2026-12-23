@@ -7,3 +7,5 @@ playwright-report
 test-results
 content/generated
 public/monaco
+public/sandbox
+public/search.json

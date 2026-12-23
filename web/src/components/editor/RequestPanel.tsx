@@ -4,6 +4,9 @@ import { useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
 import type { HttpEvent, SimRequest } from "@/lib/sandbox/protocol";
 
+/** Does this program start a server we can send requests to? */
+export const SERVER_RE = /\bcreateServer\s*\(|\bexpress\s*\(/;
+
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
 const field = "rounded-md border border-border bg-surface-2 px-2 py-1 font-mono text-xs";
 

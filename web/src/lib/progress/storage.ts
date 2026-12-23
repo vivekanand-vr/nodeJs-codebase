@@ -13,6 +13,7 @@ export const KEYS = {
   questions: storageKey("questions"),
   history: storageKey("history"),
   dock: storageKey("dock"),
+  playground: storageKey("playground"),
 } as const;
 
 const isQuotaError = (e: unknown) =>

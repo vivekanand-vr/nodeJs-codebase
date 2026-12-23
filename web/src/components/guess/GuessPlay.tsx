@@ -289,7 +289,7 @@ export function GuessPlay() {
                   : status === "wrong"
                     ? "border-danger bg-danger/10"
                     : feedback
-                      ? "border-border bg-surface opacity-60"
+                      ? "border-border bg-surface text-muted"
                       : "border-border bg-surface hover:border-accent hover:shadow-glow"
               }`}
             >

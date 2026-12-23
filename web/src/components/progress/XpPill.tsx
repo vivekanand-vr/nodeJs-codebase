@@ -30,24 +30,29 @@ export function XpPill() {
     <Link
       href="/profile/"
       data-testid="xp-pill"
-      aria-label={`Level ${level}, ${xp} XP, ${s.days}-day streak — open profile`}
       className={`${pill} text-muted transition hover:border-accent hover:text-text focus-visible:outline-2 focus-visible:outline-accent-text`}
     >
       <span
-        className={`inline-flex items-center gap-0.5 ${s.activeToday ? "text-accent-text" : "opacity-60"}`}
+        className={`inline-flex items-center gap-0.5 ${s.activeToday ? "text-accent-text" : ""}`}
         title={`${s.days}-day streak`}
       >
         <Flame aria-hidden="true" className="size-3.5" />
         {s.days}
+        <span className="sr-only">-day streak,</span>
       </span>
-      <span className="text-text">LV {level}</span>
+      <span className="text-text">
+        LV {level}
+        <span className="sr-only">,</span>
+      </span>
       <span className="h-1.5 w-12 overflow-hidden rounded-full bg-surface-2 lg:flex-1">
         <span
           className="block h-full rounded-full bg-accent transition-[width] duration-500"
           style={{ width: `${Math.round((into / span) * 100)}%` }}
         />
       </span>
-      <span>{xp} XP</span>
+      <span>
+        {xp} XP<span className="sr-only">, open profile</span>
+      </span>
     </Link>
   );
 }

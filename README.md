@@ -2,6 +2,16 @@
 
 This repository documents my structured learning journey through JavaScript, TypeScript, and Node.js backend development. It contains annotated code examples organised by topic — from JS fundamentals to building a production-ready Express + TypeScript server template.
 
+### Event Loopers — learn it in the browser
+
+**[Open the site →](https://vivekanand-vr.github.io/nodeJs-codebase/)**
+
+The lessons in this repository are also an interactive course: run most snippets in the browser, solve coding challenges, guess the output, take quizzes, and experiment in the playground. Progress is stored only in your browser. The source is in [`web/`](web/README.md).
+
+| Lessons with a live editor | Playground |
+| --- | --- |
+| ![A DOM lesson with its code, preview and console open in the editor](docs/screenshots/lesson-dark.png) | ![The playground running a small web page](docs/screenshots/playground-light.png) |
+
 ### Notes & Documentation
 
 <div>

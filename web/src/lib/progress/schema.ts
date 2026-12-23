@@ -19,6 +19,8 @@ export interface Streak {
 export interface Settings {
   dailyGoalXp: number;
   reducedMotion: boolean;
+  /** sound effects */
+  sound: boolean;
 }
 
 export interface Profile {
@@ -113,7 +115,7 @@ export const defaultProfile = (): Profile => ({
   streak: { current: 0, longest: 0, lastActiveDate: null, freezes: 0 },
   activity: {},
   achievements: {},
-  settings: { dailyGoalXp: 50, reducedMotion: false },
+  settings: { dailyGoalXp: 50, reducedMotion: false, sound: false },
   lastLesson: null,
 });
 
@@ -187,6 +189,7 @@ export function normalizeProfile(raw: unknown): Profile {
     settings: {
       dailyGoalXp: goal >= 10 && goal <= 1000 ? goal : d.settings.dailyGoalXp,
       reducedMotion: bool(set.reducedMotion),
+      sound: bool(set.sound),
     },
     lastLesson: str(raw.lastLesson) ?? null,
   };

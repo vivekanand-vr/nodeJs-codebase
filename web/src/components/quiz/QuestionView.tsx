@@ -182,7 +182,7 @@ export function QuestionView({
                   aria-keyshortcuts={String(i + 1)}
                   data-status={s}
                   className={`flex items-start gap-3 rounded-xl border p-4 text-left transition ${ring} ${
-                    locked && s === "idle" ? "border-border bg-surface opacity-60" : TONE[s]
+                    locked && s === "idle" ? "border-border bg-surface text-muted" : TONE[s]
                   }`}
                 >
                   <kbd className="mt-0.5 grid size-6 shrink-0 place-items-center rounded border border-border bg-surface-2 font-mono text-xs text-muted">

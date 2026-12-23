@@ -82,7 +82,6 @@ describe("buildSectionPrograms", () => {
     ["node", "const { Worker } = require('node:worker_threads');"],
     ["node", "const net = require('net');"],
     ["node", "require.resolve('fs');"],
-    ["dom", "document.querySelector('a');"],
     ["module", "const m = await import('./x.mjs');"],
     ["module", "import { x } from './local';"],
   ])("marks %s-only code as view-only: %s", (reason, code) => {
@@ -97,6 +96,14 @@ describe("buildSectionPrograms", () => {
       expect(r.run?.node).toBe(true);
     },
   );
+
+  it("runs page code in the preview, with the setup loops it depends on", () => {
+    const src = [H(1, "Build"), "const list = document.createElement('ul');", "for (const t of ['a']) list.append(t);", "console.log('built');", H(2, "Use"), "console.log(list.children.length);"].join("\n"); // prettier-ignore
+    const { run } = buildSectionPrograms(src, "js").get(2)!;
+    expect(run!.dom).toBe(true);
+    expect(run!.program).toContain("list.append(t)");
+    expect(run!.program).not.toContain("built");
+  });
 
   it("drops a top-level require the section never uses", () => {
     const src = ["const zlib = require('node:zlib');", "const a = 1;", H(1, "A"), "console.log(a);"].join("\n");

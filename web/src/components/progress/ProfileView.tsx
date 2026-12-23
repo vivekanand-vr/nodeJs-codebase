@@ -9,6 +9,7 @@ import { dateKey } from "@/lib/progress/dates";
 import { streakView } from "@/lib/progress/engine";
 import { levelProgress, rankFor } from "@/lib/progress/levels";
 import { DAILY_GOALS } from "@/lib/progress/schema";
+import { play } from "@/lib/sound/sound";
 import { useProgress } from "@/lib/progress/store";
 import { ProgressBar } from "./CourseProgress";
 import { Heatmap } from "./Heatmap";
@@ -92,7 +93,7 @@ export function ProfileView({ totalLessons }: { totalLessons: number }) {
             return (
               <li
                 key={a.id}
-                className={`flex items-center gap-3 rounded-xl border p-3 ${at ? "border-accent/60 bg-accent/5" : "border-border opacity-60"}`}
+                className={`flex items-center gap-3 rounded-xl border p-3 ${at ? "border-accent/60 bg-accent/5" : "border-dashed border-border"}`}
               >
                 <span
                   className={`grid size-10 shrink-0 place-items-center rounded-lg ${at ? "bg-accent/15 text-accent-text" : "bg-surface-2 text-muted"}`}
@@ -162,15 +163,26 @@ function Settings() {
         />
         Reduce motion (no confetti or animations — your system setting is always respected)
       </label>
+      <label className="flex items-center gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={settings.sound}
+          onChange={(e) => {
+            setSettings({ sound: e.target.checked });
+            if (e.target.checked) play("correct");
+          }}
+          className="size-4 accent-[var(--accent)]"
+        />
+        Sound effects for answers, badges and level-ups
+      </label>
       <div className="flex items-center gap-3 text-sm">
         <span>Editor font size</span>
         <button
           type="button"
           className={`${btn} border border-border px-2.5 py-1`}
           onClick={() => setFontSize(fontSize - 1)}
-          aria-label="Smaller editor font"
         >
-          A−
+          A−<span className="sr-only">: smaller editor font</span>
         </button>{" "}
         {/* prettier-ignore */}
         <span className="w-10 text-center font-mono">{fontSize}px</span>
@@ -178,9 +190,8 @@ function Settings() {
           type="button"
           className={`${btn} border border-border px-2.5 py-1`}
           onClick={() => setFontSize(fontSize + 1)}
-          aria-label="Larger editor font"
         >
-          A+
+          A+<span className="sr-only">: larger editor font</span>
         </button>{" "}
         {/* prettier-ignore */}
       </div>

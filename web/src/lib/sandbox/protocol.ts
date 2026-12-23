@@ -16,6 +16,10 @@ export interface RunRequest {
   language: "js" | "ts";
   /** Run with the simulated Node runtime (sandbox/node). */
   node?: boolean;
+  /** Page code: runs in the preview iframe, which stays alive after the run (sandbox/dom). */
+  dom?: boolean;
+  html?: string;
+  css?: string;
   /** Sent, in order, to the server the program starts (Node runs only). */
   requests?: SimRequest[];
   /** 1-based program lines whose console output is hidden (setup and dependency code). */

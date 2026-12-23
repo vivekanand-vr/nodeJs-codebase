@@ -6,6 +6,7 @@
  *   node scripts/verify-snippets.ts promises   # only lesson keys containing "promises"
  *   node scripts/verify-snippets.ts --report   # also list sections whose output differs from `// Output:`
  *
+ * Sections that need a page run in the browser instead: e2e/dom-snippets.spec.ts.
  * Needs `npm run extract` first.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -51,10 +52,11 @@ for (const mod of readdirSync(GEN)) {
   for (const file of readdirSync(join(GEN, mod))) {
     const doc = JSON.parse(readFileSync(join(GEN, mod, file), "utf8")) as LessonDoc;
     const lang = doc.language === "js" ? "js" : "ts";
-    for (const s of doc.sections) if (s.run) jobs.push({ key: `${doc.key}#${s.n}`, section: s, language: lang });
+    for (const s of doc.sections)
+      if (s.run && !s.run.dom) jobs.push({ key: `${doc.key}#${s.n}`, section: s, language: lang });
     for (const extra of doc.extras)
       for (const s of extra.sections)
-        if (s.run)
+        if (s.run && !s.run.dom)
           jobs.push({ key: `${extra.sourcePath}#${s.n}`, section: s, language: extra.language === "js" ? "js" : "ts" });
   }
 }

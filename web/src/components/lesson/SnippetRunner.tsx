@@ -6,11 +6,11 @@ import { useProgress } from "@/lib/progress/store";
 import { describeLine, editorCode } from "@/lib/sandbox/program";
 import { useRun } from "@/lib/sandbox/use-run";
 import { ConsoleLines, ErrorBox, ExpectedOutput } from "@/components/sandbox/RunOutput";
+import { useRef } from "react";
 import { Play, Square, SquarePen } from "lucide-react";
 
 const VIEW_ONLY: Record<ViewOnlyReason, string> = {
   node: "Uses parts of Node.js the browser can't simulate — run it locally with Node.",
-  dom: "Needs a browser page (DOM) — read-only for now.",
   react: "React/JSX example — read-only.",
   "ts-compiler": "Needs the full TypeScript compiler (decorators/namespaces) — run it with tsx or ts-node.",
   module: "Imports other files — run it locally.",
@@ -46,6 +46,7 @@ export function SnippetRunner({
 }: Props) {
   const { state, run, stop } = useRun();
   const openDoc = useDock((s) => s.openDoc);
+  const preview = useRef<HTMLDivElement>(null);
   const dispatch = useProgress((s) => s.dispatch);
 
   if (!program) {
@@ -71,7 +72,8 @@ export function SnippetRunner({
             type="button"
             onClick={() => {
               dispatch({ type: "snippet-run", lessonKey, snippetId });
-              void run({ code: program.program, language, mutedLines: program.muted, node: program.node });
+              const { program: code, muted: mutedLines, node, dom } = program;
+              void run({ code, language, mutedLines, node, dom }, preview.current);
             }}
             className={`${button} bg-accent text-accent-contrast hover:brightness-95`}
             aria-label={`Run: ${title}`}
@@ -92,6 +94,7 @@ export function SnippetRunner({
               lessonKey,
               snippetId,
               node: program.node,
+              dom: program.dom,
             })
           }
           className={`${button} text-muted hover:bg-surface hover:text-text`}
@@ -108,6 +111,9 @@ export function SnippetRunner({
           <span className="ml-auto font-mono text-xs text-muted">{Math.round(state.ms)} ms</span>
         )}
       </div>
+      {program.dom && (
+        <div ref={preview} hidden={!started} data-testid="preview" className="h-56 border-t border-border bg-white" />
+      )}
       {started && (
         <div className="border-t border-border bg-bg" aria-live="polite">
           <ConsoleLines lines={state.lines} phase={state.phase} />

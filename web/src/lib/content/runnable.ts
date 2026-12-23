@@ -11,7 +11,8 @@
  *   - Lines are blanked, never removed, so program line numbers equal file line numbers: errors
  *     map straight back to the snippet. Output from lines outside the section is muted.
  *   - Node sections run on the simulated runtime (sandbox/node) when everything they require is
- *     part of it. The rest of Node, the DOM, React, decorators and real modules are view-only.
+ *     part of it, and DOM sections in the preview iframe (sandbox/dom). The rest of Node, React,
+ *     decorators and real modules are view-only.
  */
 import ts from "typescript";
 import type { Language, SectionRun, ViewOnlyReason } from "./types.ts";
@@ -371,13 +372,13 @@ export function buildSectionPrograms(rawSource: string, language: Language): Map
         if (queue.length) continue;
       }
       // A section we borrow from also runs its quiet setup statements (`route("GET", …)`,
-      // `registry.add(…)`): expression statements that don't print. Their output is muted anyway.
+      // `registry.add(…)`) and loops: statements that don't print. Their output is muted anyway.
       const borrowed = [...new Set([...keep].map((k) => k.section))].filter((k) => k > 0 && k < n && !setupDone.has(k));
       if (!borrowed.length) break;
       for (const k of borrowed) {
         setupDone.add(k);
         for (const c of units) {
-          if (c.section === k && ts.isExpressionStatement(c.node) && !c.uses.has("console")) pull(c);
+          if (c.section === k && isSetup(c.node) && !c.uses.has("console")) pull(c);
         }
       }
     }
@@ -401,6 +402,7 @@ export function buildSectionPrograms(rawSource: string, language: Language): Map
     const modules = [...imports, ...required];
     const usesNode = NODE_RE.test(bare) || modules.some((m) => NODE_BUILTINS.test(m) || m === "express");
     let node = false;
+    let dom = false;
     if (language === "tsx" || keptMeta.some((m) => m.jsx)) viewOnly = "react";
     else if (keptMeta.some((m) => m.decorators)) viewOnly = "ts-compiler";
     else if (usesNode) {
@@ -408,7 +410,7 @@ export function buildSectionPrograms(rawSource: string, language: Language): Map
       if (modules.every(isNodeModule) && !NODE_ONLY_RE.test(bare)) node = true;
       else viewOnly = "node";
     } else if (imports.length || /\bimport\s*\(/.test(bare)) viewOnly = "module";
-    else if (DOM_RE.test(bare)) viewOnly = "dom";
+    else if (DOM_RE.test(bare)) dom = true;
 
     // 3) program text: blank dropped units and comment-only lines outside the section
     const out = [...lines];
@@ -439,11 +441,16 @@ export function buildSectionPrograms(rawSource: string, language: Language): Map
 
     result.set(n, {
       viewOnly,
-      run: viewOnly ? null : { program, start: first + 1, end: last + 1, muted, deps, ...(node ? { node } : {}) },
+      run: viewOnly
+        ? null
+        : { program, start: first + 1, end: last + 1, muted, deps, ...(node ? { node } : {}), ...(dom ? { dom } : {}) },
     });
   }
   return result;
 }
+
+/** A call or assignment, or a loop of them (`for (const u of users) list.append(…)`). */
+const isSetup = (node: ts.Statement) => ts.isExpressionStatement(node) || ts.isIterationStatement(node, false);
 
 function stripComments(code: string): string {
   return code.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:\\])\/\/.*$/gm, "$1");

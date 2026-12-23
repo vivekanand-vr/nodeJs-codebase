@@ -7,6 +7,7 @@
 import { create } from "zustand";
 import { persist, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { reduce, type LessonReq, type ProgressEvent } from "./engine.ts";
+import { cueFor, queue } from "../sound/sound.ts";
 import { useFeedback } from "./feedback.ts";
 import { emptyProgress, normalize, SCHEMA_VERSION, type ProgressData, type Settings } from "./schema.ts";
 import { KEYS, safeSetItem } from "./storage.ts";
@@ -86,6 +87,8 @@ export const useProgress = create<ProgressStore>()(
           req: "lessonKey" in event ? s.reqs[event.lessonKey] : undefined,
         });
         set(data);
+        const cue = s.profile.settings.sound ? cueFor(event, effects) : null;
+        if (cue) queue(cue);
         if (effects.length) useFeedback.getState().push(effects);
       },
       setSettings: (patch) =>

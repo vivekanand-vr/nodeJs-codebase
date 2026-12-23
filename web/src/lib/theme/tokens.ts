@@ -29,7 +29,7 @@ export const tokens = {
     accent: "#FFE600",
     "accent-text": "#7A6A00",
     "accent-contrast": "#17170F",
-    success: "#0F9D58",
+    success: "#0b7a43",
     danger: "#D62846",
     info: "#0277BD",
   },

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { EditorDock } from "@/components/editor/EditorDock";
+import { CommandPalette } from "@/components/palette/CommandPalette";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { FeedbackLayer } from "@/components/progress/FeedbackLayer";
 import { site } from "@/lib/site";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
         <EditorDock />
         <FeedbackLayer />
+        <CommandPalette />
       </body>
     </html>
   );

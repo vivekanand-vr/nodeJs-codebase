@@ -623,7 +623,7 @@ interface PlacementResult {           // stored in jslearn:v1:progress → place
 | `--accent` (neon) | `#E6FF00` | `#FFE600` (used as **fill**, with dark text) |
 | `--accent-text` | `#E6FF00` | `#7A6A00` (**AA-contrast** yellow-olive for text/links on light) |
 | `--accent-glow` | `0 0 24px rgb(230 255 0 / .35)` | `0 0 0 3px rgb(255 230 0 / .45)` |
-| `--success` | `#3DFF9A` | `#0F9D58` |
+| `--success` | `#3DFF9A` | `#0b7a43` |
 | `--danger` | `#FF4D6D` | `#D62846` |
 | `--info` | `#4DD8FF` | `#0277BD` |
 
@@ -831,9 +831,21 @@ interface QuizQuestion {
 
 ### Phase 9 — New Content Wave 4: Frontend (2 weeks)
 - DOM iframe sandbox with an HTML/CSS/JS tri-pane, and Track 6 lessons.
+- **Status: ✅ done.** What ships:
+  - **Page sandbox** (`web/src/lib/sandbox/dom/`). Page code runs in an `<iframe sandbox>` without `allow-same-origin`, and the page stays interactive after the run. An iframe can't always be killed like a worker, so every loop is instrumented to stop after 2 s.
+  - **Storage.** The sandbox has no real storage, so localStorage, sessionStorage, cookies and IndexedDB are in-memory and start empty on each run.
+  - **Lessons.** The Track 6 lessons were already in the curriculum. Their DOM sections now run with a live preview, and the editor adds HTML and CSS panes. `web/e2e/dom-snippets.spec.ts` runs every one and checks its `// Output:` comments.
+  - **Not included.** Track 6 challenges, boss challenges and quiz or Guess the Output questions. The React (`.tsx`) lesson stays read-only.
 
 ### Phase 10 — Polish & Launch (1 week)
 - Command palette, playground share-URL, sounds, mobile fallback editor, a11y/perf passes, deploy to GitHub Pages, and update the root `README.md` with a link and screenshots.
+- **Status: ✅ done**, except that the deploy happens when this is merged to `master`. What ships:
+  - **Command palette** (Ctrl/⌘ K, or Search in the sidebar): lessons, modules, pages and settings.
+  - **Playground**: JavaScript, TypeScript, Node.js and web page files, saved in the browser. A share link holds the code itself (lz-string in the URL hash); opening one never runs it.
+  - **Sounds**: synthesized, off by default, switched on in the profile.
+  - **Phones**: the editor fills the screen and uses a light text editor with a symbol bar.
+  - **Accessibility**: `web/e2e/a11y.spec.ts` runs axe on ten pages in both themes. It led to fixes for contrast (`--success` in the light theme, syntax orange, dimmed text) and button names.
+  - **404 page.**
 
 **Total ≈ 14–17 weeks part-time.** The MVP (Phases 0–5) takes about 6–7 weeks and is already usable with existing content plus both game modes.
 
