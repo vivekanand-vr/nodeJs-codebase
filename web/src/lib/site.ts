@@ -14,7 +14,7 @@ export const site = {
     portfolio: "https://vivekanand-vr.netlify.app",
     linkedin: "https://www.linkedin.com/in/vivekanand-vernekar",
   },
-  repo: "https://github.com/vivekanand-vr/nodeJs-codebase",
+  repo: "https://github.com/vivekanand-vr/event-loopers",
 } as const;
 
 /**

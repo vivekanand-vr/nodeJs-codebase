@@ -76,7 +76,7 @@ try {
 }
 // Where Node would look for a bare package name from this file:
 console.log(require.resolve.paths("lodash").slice(0, 2).map((p) => path.basename(path.dirname(p)) + "/node_modules"));
-// Output: [ 'Module_11-Node.js Backend/node_modules', 'nodeJs-codebase/node_modules' ]
+// Output: [ 'Module_11-Node.js Backend/node_modules', 'event-loopers/node_modules' ]
 
 // ─── 4. THE REQUIRE CACHE (modules are singletons) ───────────
 

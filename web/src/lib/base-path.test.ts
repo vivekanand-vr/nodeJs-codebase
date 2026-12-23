@@ -3,7 +3,7 @@ import { withBase } from "./base-path";
 
 describe("withBase", () => {
   it("prefixes root-relative paths with the base path", () => {
-    expect(withBase("/content/lessons.json", "/nodeJs-codebase")).toBe("/nodeJs-codebase/content/lessons.json");
+    expect(withBase("/content/lessons.json", "/event-loopers")).toBe("/event-loopers/content/lessons.json");
   });
   it("handles a missing leading slash and a trailing slash on the base", () => {
     expect(withBase("sounds/ok.mp3", "/repo/")).toBe("/repo/sounds/ok.mp3");

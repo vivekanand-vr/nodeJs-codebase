@@ -64,7 +64,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }} # e.g. /nodeJs-codebase
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }} # e.g. /event-loopers
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/out

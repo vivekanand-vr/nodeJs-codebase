@@ -10,7 +10,7 @@ test("home renders the themed shell", async ({ page }) => {
 test("credits the author and links to the repository", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("contentinfo")).toContainText("Built by Vivekanand Vernekar");
-  const repo = "https://github.com/vivekanand-vr/nodeJs-codebase";
+  const repo = "https://github.com/vivekanand-vr/event-loopers";
   await expect(page.getByRole("link", { name: "Star on GitHub" })).toHaveAttribute("href", repo);
   await expect(page.getByRole("link", { name: "Star this project on GitHub" })).toHaveAttribute("href", repo);
 });

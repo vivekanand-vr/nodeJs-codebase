@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 /**
  * Static export for GitHub Pages.
  *
- * - `PAGES_BASE_PATH` is set by CI from `actions/configure-pages` (e.g. "/nodeJs-codebase").
+ * - `PAGES_BASE_PATH` is set by CI from `actions/configure-pages` (e.g. "/event-loopers").
  *   Locally it is empty, so the app runs at http://localhost:3000/.
  * - `cacheComponents` / `partialPrefetching` are intentionally OFF: they are not supported
  *   with `output: "export"` (see node_modules/next/dist/docs/app/guides/static-exports.md).

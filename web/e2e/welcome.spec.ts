@@ -22,7 +22,7 @@ for (const width of [1280, 390]) {
     await audit();
     await dialog.getByRole("button", { name: "Next" }).click();
     await expect(dialog.getByRole("heading")).toContainText("Vivekanand");
-    await expect(dialog.getByRole("link", { name: /star on GitHub/ })).toHaveAttribute("href", /nodeJs-codebase$/);
+    await expect(dialog.getByRole("link", { name: /star on GitHub/ })).toHaveAttribute("href", /event-loopers$/);
     await audit();
     await dialog.getByRole("button", { name: "Next" }).click();
     await expect(dialog).toContainText("Export a backup");
