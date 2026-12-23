@@ -1,16 +1,11 @@
 "use client";
 
-import Editor, { loader, type BeforeMount, type OnMount } from "@monaco-editor/react";
+import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 import type * as Monaco from "monaco-editor";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { withBase } from "@/lib/base-path";
-
-// Self-hosted copy (scripts/copy-monaco.mjs) — no CDN.
-loader.config({ paths: { vs: withBase("/monaco/vs") } });
+import { configureTs } from "@/lib/typecheck/monaco";
 
 export interface EditorApi {
-  /** TypeScript diagnostics for the current model: [code, message, line][] */
-  diagnostics(): Promise<{ code: number; message: string; line: number }[]>;
   markError(line: number | null, message?: string): void;
   focus(): void;
 }
@@ -60,28 +55,7 @@ const defineThemes: BeforeMount = (monaco) => {
     },
   });
 
-  // Monaco ≥ 0.55 exposes the TS API as `monaco.typescript` (was `monaco.languages.typescript`).
-  const tsApi = (monaco as unknown as { typescript: typeof Monaco.typescript }).typescript;
-  const compilerOptions: Monaco.typescript.CompilerOptions = {
-    target: tsApi.ScriptTarget.ES2020,
-    module: tsApi.ModuleKind.ESNext,
-    moduleResolution: tsApi.ModuleResolutionKind.NodeJs,
-    strict: true,
-    allowNonTsExtensions: true,
-    noEmit: true,
-    // Treat every model as a module: top-level `const name` must not clash with lib.dom globals
-    // or with other open snippets.
-    moduleDetection: 3, // ts.ModuleDetectionKind.Force
-    lib: ["es2023", "dom"],
-  };
-  tsApi.typescriptDefaults.setCompilerOptions(compilerOptions);
-  tsApi.javascriptDefaults.setCompilerOptions({ ...compilerOptions, allowJs: true, checkJs: false });
-  // Lesson JS is untyped; only report syntax errors there.
-  tsApi.javascriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: false });
-  tsApi.typescriptDefaults.addExtraLib(
-    "declare function require(id: string): any;\ndeclare var module: { exports: any };\ndeclare var exports: any;\n",
-    "file:///sandbox-globals.d.ts",
-  );
+  configureTs(monaco);
 };
 
 /* ── mobile fallback ───────────────────────────────────────────────────────── */
@@ -112,9 +86,9 @@ export function CodeEditor({ path, language, value, fontSize, onChange, onRun, a
     }
   }, [path]);
 
-  // The textarea fallback has no type checker or markers.
+  // The textarea fallback has no markers.
   useEffect(() => {
-    if (narrow) apiRef.current = { diagnostics: async () => [], markError: () => {}, focus: () => {} };
+    if (narrow) apiRef.current = { markError: () => {}, focus: () => {} };
   }, [narrow, apiRef]);
 
   const onMount: OnMount = (editor, monaco) => {
@@ -122,20 +96,6 @@ export function CodeEditor({ path, language, value, fontSize, onChange, onRun, a
     monacoRef.current = monaco;
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => onRunRef.current());
     apiRef.current = {
-      async diagnostics() {
-        const model = editor.getModel();
-        if (!model || language !== "ts") return [];
-        const tsApi = (monaco as unknown as { typescript: typeof Monaco.typescript }).typescript;
-        const getWorker = await tsApi.getTypeScriptWorker();
-        const worker = await getWorker(model.uri);
-        const uri = model.uri.toString();
-        const diags = [...(await worker.getSyntacticDiagnostics(uri)), ...(await worker.getSemanticDiagnostics(uri))];
-        return diags.map((d) => ({
-          code: d.code,
-          message: typeof d.messageText === "string" ? d.messageText : d.messageText.messageText,
-          line: d.start === undefined ? 0 : model.getPositionAt(d.start).lineNumber,
-        }));
-      },
       markError(line, message = "") {
         const model = editor.getModel();
         if (!model) return;

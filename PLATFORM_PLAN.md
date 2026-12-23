@@ -801,9 +801,21 @@ interface QuizQuestion {
 ### Phase 6 — New Content Wave 1: JS gaps (2–3 weeks)
 - All 🆕 lessons in Tracks 1–3, with challenges, plus 🏆 boss challenges for those modules.
 - Polyfills lab. Grow the banks toward the v1 targets.
+- **Status: ✅ done** (bank targets only partly met). What ships:
+  - **Lessons.** The 🆕 lessons of Tracks 1–3 were already in `Module_07`–`09` and the curriculum, so this phase adds their practice.
+  - **Challenges.** 3 for each of the 28 new lessons in Tracks 1–3 (`web/content/challenges/wave1/`). Lessons with challenges now need the easy and medium ones passed to count as completed; lessons already completed stay completed.
+  - **Polyfills lab.** 9 challenges on the `from-scratch/polyfills-from-scratch` lesson: `map`, `reduce`, `flat`, `bind`, `curry`, `Promise.all`, a small promise, an event emitter and `deepClone`.
+  - **Boss challenges.** One for each of the 16 modules with new lessons (`web/content/challenges/boss.ts`), on the module page, worth 250 XP. Two new badges: first boss and all bosses. A boss is not required to complete any lesson.
+  - **Banks.** Guess the Output 265 (from 200; target 350). Quiz 570 (from 414): 390 in the JS tracks (target 500), 69 TypeScript (200), 60 Node.js (150), 51 frontend (150). The last three tracks belong to the later waves.
 
 ### Phase 7 — New Content Wave 2: TypeScript Advanced + Type Arena (1.5 weeks)
 - Track 4.3–4.5 and type-checker-graded challenges.
+- **Status: ✅ done.** What ships, and where it departs from §7.4 and §8.3:
+  - **Lessons.** The Module_10 lessons were already in the curriculum, so this phase adds their practice.
+  - **Challenges.** 3 for each of the 10 lessons that had none, a 12-puzzle Type Challenges Arena, and boss challenges for the three modules (19 bosses in all).
+  - **Grading.** A challenge can carry `typeTests` (`Expect<Equal<A, B>>`, `@ts-expect-error`), appended to the learner's code and graded per test by the compiler (`web/src/lib/typecheck/`). It uses Monaco's TypeScript worker without an editor, so phones are checked too. `@ts-ignore`, `@ts-nocheck` and `@ts-expect-error` in the learner's code fail the challenge, as do syntax errors.
+  - **Fixed.** Phones used to pass type checks without running them, and the editor's `lib` setting left `console` undeclared, so TypeScript challenges that log could not pass in the browser.
+  - **Not included.** TypeScript quiz and Guess the Output (compiles? / inferred type?) questions.
 
 ### Phase 8 — New Content Wave 3: Node.js Backend (2 weeks)
 - Node-shim worker (events, path, buffer, virtual fs, process), Express/HTTP simulator, and Track 5 lessons.

@@ -152,4 +152,42 @@ console.log(Object.keys(o), JSON.stringify(o), Object.getOwnPropertySymbols(o).l
   "Symbol-keyed properties are skipped by `Object.keys`, `for…in` and JSON, but are reachable with `getOwnPropertySymbols`.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  "const o = { a: 1, a: 2 };\nconsole.log(o.a, Object.keys(o).length);",
+  "2 1",
+  ["1 2", "2 2", "1 1"],
+  "A repeated key overwrites the earlier one.",
+);
+q(
+  2,
+  "const o = { x: 1 };\nfunction f(p) { p.x = 2; p = { x: 3 }; }\nf(o);\nconsole.log(o.x);",
+  "2",
+  ["1", "3", "undefined"],
+  "The property change is shared, the reassignment is local.",
+);
+q(
+  2,
+  'console.log(JSON.stringify({ ...null, ...undefined, ..."hi" }));',
+  '{"0":"h","1":"i"}',
+  ["{}", '{"hi":"hi"}', "null"],
+  "Spreading nullish adds nothing; a string spreads its characters.",
+);
+q(
+  2,
+  'const key = "a";\nconst o = { [key + "b"]: 1, key: 2 };\nconsole.log(Object.keys(o).join());',
+  "ab,key",
+  ["a,b", "ab,a", "key,ab"],
+  "Only brackets compute the key.",
+);
+q(
+  3,
+  "const a = { valueOf: () => 1 };\nconst b = { valueOf: () => 1 };\nconsole.log(a == b, a == 1, a + b);",
+  "false true 2",
+  ["true true 2", "false false 2", "false true 11"],
+  "Two objects compare by identity but convert in arithmetic.",
+);
+
 export default list;

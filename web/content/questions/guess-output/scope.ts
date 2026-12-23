@@ -207,4 +207,36 @@ console.log(make().map((f) => f()).join());`,
   "`var i` is shared and ends at `2`, but `let j` is new per iteration and holds `0` and `10`.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  "let n = 1;\nif (true) { let n = 2; }\nconsole.log(n);",
+  "1",
+  ["2", "undefined", "3"],
+  "The inner `n` is a different variable.",
+);
+q(
+  2,
+  "let count = 0;\nfunction inc() { count++; }\nfunction run() { let count = 10; inc(); return count; }\nconsole.log(run(), count);",
+  "10 1",
+  ["11 0", "10 0", "11 1"],
+  "`inc` updates the variable where it was written.",
+);
+q(
+  2,
+  "const fs = [];\nfor (var i = 0; i < 2; i++) { let j = i; fs.push(() => i + j); }\nconsole.log(fs[0](), fs[1]());",
+  "2 3",
+  ["0 2", "4 4", "1 3"],
+  "`i` is shared (2 at the end); `j` is per iteration.",
+);
+q(2, "var x = 1;\n{\n  var x = 2;\n}\nconsole.log(x);", "2", ["1", "undefined", "3"], "`var` ignores blocks.");
+q(
+  3,
+  'let x = "a";\nfunction f(x, g = () => x) {\n  x = "c";\n  return g();\n}\nconsole.log(f("b"), x);',
+  "c a",
+  ["b a", "a a", "c c"],
+  "The default closes over the parameter `x`.",
+);
+
 export default list;

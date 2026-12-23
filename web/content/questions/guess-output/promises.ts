@@ -186,4 +186,42 @@ run().then(console.log);`,
   "Both timers start before the first `await`, so they run in parallel and `b` finishes first. The results are still combined in the order written: `a` then `b`.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  'new Promise((res) => res("x")).then((v) => console.log(v + "!"));',
+  "x!",
+  ["x", "undefined!", "!"],
+  "`then` receives the resolved value.",
+);
+q(
+  2,
+  'Promise.reject("e").then(() => console.log("ok"), (r) => console.log("bad", r));',
+  "bad e",
+  ["ok", "bad", "e"],
+  "The second argument handles the rejection.",
+);
+q(
+  2,
+  "Promise.resolve(1)\n  .finally(() => 2)\n  .then((v) => console.log(v));",
+  "1",
+  ["2", "undefined", "3"],
+  "`finally` does not change the value.",
+);
+q(
+  2,
+  'Promise.all([]).then((v) => console.log(v.length, "done"));',
+  "0 done",
+  ["done", "undefined done", "1 done"],
+  "An empty list fulfils with an empty array.",
+);
+q(
+  3,
+  "Promise.reject(1)\n  .catch((e) => Promise.reject(e + 1))\n  .catch((e) => console.log(e));",
+  "2",
+  ["1", "undefined", "3"],
+  "A returned rejected promise continues the failure path.",
+);
+
 export default list;

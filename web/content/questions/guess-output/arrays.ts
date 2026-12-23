@@ -152,4 +152,42 @@ console.log(nested.length, nested[0].length);`,
   "Spread makes a shallow copy. The outer arrays are separate, but the inner `[1, 2]` array is shared between both.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  'console.log([1, 2, 3].map((n) => n * 2).join("-"));',
+  "2-4-6",
+  ["1-2-3", "2,4,6", "246"],
+  "`join` uses the given separator.",
+);
+q(
+  2,
+  "const a = [1, 2, 3, 4];\nfor (const x of a) if (x % 2 === 0) a.splice(a.indexOf(x), 1);\nconsole.log(a.join());",
+  "1,3",
+  ["1,3,4", "1,2,3,4", "1,4"],
+  "Removing while iterating skips the element that shifts into place.",
+);
+q(
+  2,
+  "const a = new Array(3).fill([]);\na[0].push(1);\nconsole.log(a[1].length);",
+  "1",
+  ["0", "3", "undefined"],
+  "`fill` puts the same array in every slot.",
+);
+q(
+  2,
+  "console.log([3, 1, 2].sort((a, b) => b - a)[0], Array.from({ length: 3 }, (_, i) => i).join());",
+  "3 0,1,2",
+  ["1 0,1,2", "3 1,2,3", "2 0,1,2"],
+  "A descending sort puts 3 first; indexes start at 0.",
+);
+q(
+  3,
+  "const a = [1, 2, 3];\na.length = 1;\na.length = 3;\nconsole.log(a[1], a.length);",
+  "undefined 3",
+  ["2 3", "undefined 1", "null 3"],
+  "Shrinking `length` deletes the elements for good.",
+);
+
 export default list;

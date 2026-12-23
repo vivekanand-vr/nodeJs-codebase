@@ -12,6 +12,7 @@ const DIFFICULTY: Record<Difficulty, { label: string; className: string }> = {
   easy: { label: "Easy", className: "border-success/50 text-success" },
   medium: { label: "Medium", className: "border-info/50 text-info" },
   hard: { label: "Hard", className: "border-danger/50 text-danger" },
+  boss: { label: "Boss", className: "border-accent bg-accent/15 text-accent-text" },
 };
 
 export const challengeDocId = (lessonKey: string, id: string) => `challenge:${lessonKey}/${id}`;

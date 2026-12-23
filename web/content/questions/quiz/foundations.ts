@@ -563,3 +563,232 @@ console.log(re.test("a"), re.test("a"));`,
     prints: "true false",
   },
 );
+
+/* ── Phase 6: more output questions (appended so earlier ids stay put) ── */
+
+q = lesson("getting-started/what-is-javascript");
+q.s(1, "What does this print?", ["object", "undefined", "window"], "`globalThis` is the global object in every host.", {
+  code: "console.log(typeof globalThis);",
+  prints: "object",
+});
+q.s(
+  2,
+  "What does this print?",
+  ["A\nC\nB", "A\nB\nC", "B\nA\nC"],
+  "A microtask runs after the current code finishes.",
+  { code: 'console.log("A");\nqueueMicrotask(() => console.log("B"));\nconsole.log("C");', prints: "A\nC\nB" },
+);
+
+q = lesson("getting-started/strict-mode-and-asi");
+q.s(2, "What does this print?", ["3", "1", "12"], "A line starting with `+` continues the previous statement.", {
+  code: "const a = 1\nconst b = a\n+ 2\nconsole.log(b)",
+  prints: "3",
+});
+q.s(2, "What does this print?", ["undefined", "null", "{}"], "In strict mode a plain call has no `this`.", {
+  code: '"use strict";\nfunction f() { return this; }\nconsole.log(f());',
+  prints: "undefined",
+});
+
+q = lesson("getting-started/console-log");
+q.s(1, "What does this print?", ["a 1 true", "a1true", "a,1,true"], "Arguments are separated by spaces.", {
+  code: 'console.log("a", 1, true);',
+  prints: "a 1 true",
+});
+q.s(
+  2,
+  "What does this print?",
+  ["2 %d items 3", "3 items", "2 3 items"],
+  "Format specifiers are only read from the first argument.",
+  { code: 'console.log("%o".length, "%d items", 3);', prints: "2 %d items 3" },
+);
+
+q = lesson("values-and-types/types");
+q.s(2, "What does this print?", ["1", "2", "undefined"], "Reassigning `b` does not touch the object `a` points to.", {
+  code: "let a = { n: 1 };\nlet b = a;\nb = { n: 2 };\nconsole.log(a.n);",
+  prints: "1",
+});
+q.s(1, "What does this print?", ["undefined", "null", "0"], "A declared but unassigned variable holds undefined.", {
+  code: "let x;\nconsole.log(x);",
+  prints: "undefined",
+});
+
+q = lesson("values-and-types/typeof");
+q.s(1, "What does this print?", ["bigint", "number", "object"], "BigInt is its own type.", {
+  code: "console.log(typeof 1n);",
+  prints: "bigint",
+});
+q.s(
+  2,
+  "What does this print?",
+  ["object object", "date regexp", "function object"],
+  "Both are ordinary objects to `typeof`.",
+  { code: "console.log(typeof new Date(), typeof /a/);", prints: "object object" },
+);
+
+q = lesson("values-and-types/numbers-and-math");
+q.s(2, "What does this print?", ["-2 -2", "-3 -2", "-3 -3"], "`Math.round` rounds halves toward +Infinity.", {
+  code: "console.log(Math.round(-2.5), Math.trunc(-2.5));",
+  prints: "-2 -2",
+});
+q.s(
+  2,
+  "What does this print?",
+  ["Infinity -Infinity", "NaN NaN", "0 0"],
+  "Dividing by zero gives an infinity, not an error.",
+  { code: "console.log(1 / 0, -1 / 0);", prints: "Infinity -Infinity" },
+);
+
+q = lesson("values-and-types/strings");
+q.s(1, "What does this print?", ["--abc", "abc--", "-abc-"], "`padStart` pads to a total length.", {
+  code: 'console.log("abc".padStart(5, "-"));',
+  prints: "--abc",
+});
+q.s(2, "What does this print?", ["hello", "Jello", "undefined"], "Strings cannot be changed in place.", {
+  code: 'const s = "hello";\ns[0] = "J";\nconsole.log(s);',
+  prints: "hello",
+});
+
+q = lesson("variables-and-operators/variables");
+q.s(2, "What does this print?", ["2", "1", "3"], "`const` fixes the binding, not the contents.", {
+  code: "const list = [1];\nlist.push(2);\nconsole.log(list.length);",
+  prints: "2",
+});
+q.s(1, "What does this print?", ["2", "1", "undefined"], "`var` allows redeclaration.", {
+  code: "var a = 1;\nvar a = 2;\nconsole.log(a);",
+  prints: "2",
+});
+
+q = lesson("variables-and-operators/operators");
+q.s(2, "What does this print?", ["-1", "1", "2"], "The remainder takes the sign of the left operand.", {
+  code: "console.log(-7 % 3);",
+  prints: "-1",
+});
+q.s(2, "What does this print?", ["5 7", "null 0", "5 0"], "`??=` assigns on nullish, `||=` on falsy.", {
+  code: "let a = null;\na ??= 5;\nlet b = 0;\nb ||= 7;\nconsole.log(a, b);",
+  prints: "5 7",
+});
+
+q = lesson("variables-and-operators/operator-types");
+q.s(2, "What does this print?", ["false", "true", "1"], "`3 > 2` is true, and `true > 1` is false.", {
+  code: "console.log(3 > 2 > 1);",
+  prints: "false",
+});
+q.s(1, "What does this print?", ["1 2", "true true", "2 1"], "Logical operators return one of their operands.", {
+  code: "console.log(1 || 2, 1 && 2);",
+  prints: "1 2",
+});
+
+q = lesson("control-flow/conditionals");
+q.s(1, "What does this print?", ["no", "yes", "0"], "0 is falsy.", {
+  code: 'const n = 0;\nconsole.log(n ? "yes" : "no");',
+  prints: "no",
+});
+q.s(2, "What does this print?", ["A", "B", "A\nB"], "Only the first matching branch runs.", {
+  code: 'let x = 5;\nif (x > 3) console.log("A");\nelse if (x > 4) console.log("B");',
+  prints: "A",
+});
+
+q = lesson("control-flow/loops");
+q.s(1, "What does this print?", ["3", "2", "4"], "The loop stops once the condition is false.", {
+  code: "let n = 0;\nwhile (n < 3) n++;\nconsole.log(n);",
+  prints: "3",
+});
+q.s(2, "What does this print?", ["0,1", "a,b", "1,2"], "`for…in` walks keys.", {
+  code: 'const out = [];\nfor (const k in ["a", "b"]) out.push(k);\nconsole.log(out.join());',
+  prints: "0,1",
+});
+
+q = lesson("functions-1/functions");
+q.s(2, "What does this print?", ["6", "3", "NaN"], "A default may use earlier parameters.", {
+  code: "function f(a, a2 = a * 2) { return a2; }\nconsole.log(f(3));",
+  prints: "6",
+});
+q.s(2, "What does this print?", ["24", "10", "4"], "Recursion multiplies 4 × 3 × 2 × 1.", {
+  code: "const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));\nconsole.log(fact(4));",
+  prints: "24",
+});
+
+q = lesson("data-structures-1/arrays-basics");
+q.s(
+  1,
+  "What does this print?",
+  ["1,3 2", "1,2 3", "2,3 1"],
+  "`splice` removes in place and returns the removed items.",
+  {
+    code: "const a = [1, 2, 3];\nconst removed = a.splice(1, 1);\nconsole.log(a.join(), removed.join());",
+    prints: "1,3 2",
+  },
+);
+q.s(2, "What does this print?", ["-1 true", "0 true", "-1 false"], "`indexOf` returns -1 when missing.", {
+  code: "console.log([1, 2, 3].indexOf(4), [1, 2, 3].includes(2));",
+  prints: "-1 true",
+});
+
+q = lesson("data-structures-1/objects-basics");
+q.s(
+  2,
+  "What does this print?",
+  ["1,2,b,a", "b,a,2,1", "1,2,a,b"],
+  "Integer keys come first in order, then strings as added.",
+  { code: "const o = { b: 1, a: 2, 2: 3, 1: 4 };\nconsole.log(Object.keys(o).join());", prints: "1,2,b,a" },
+);
+q.s(1, "What does this print?", ["false", "true", "undefined"], "`delete` removes the property itself.", {
+  code: 'const o = { a: 1 };\ndelete o.a;\nconsole.log("a" in o);',
+  prints: "false",
+});
+
+q = lesson("data-structures-1/destructuring-spread-rest");
+q.s(2, "What does this print?", ["2 1", "1 2", "2 2"], "Array destructuring swaps without a temporary.", {
+  code: "let a = 1, b = 2;\n[a, b] = [b, a];\nconsole.log(a, b);",
+  prints: "2 1",
+});
+q.s(2, "What does this print?", ["b,c", "a,b,c", "2,3"], "Rest collects what was not named.", {
+  code: "const { a, ...rest } = { a: 1, b: 2, c: 3 };\nconsole.log(Object.keys(rest).join());",
+  prints: "b,c",
+});
+
+q = lesson("errors-json-dates-regex/error-handling");
+q.s(2, "What does this print?", ["string", "object", "error"], "Any value can be thrown, not only errors.", {
+  code: 'try {\n  throw "oops";\n} catch (e) {\n  console.log(typeof e);\n}',
+  prints: "string",
+});
+q.s(1, "What does this print?", ["true", "false", "undefined"], "Built-in errors inherit from `Error`.", {
+  code: 'console.log(new TypeError("x") instanceof Error);',
+  prints: "true",
+});
+
+q = lesson("errors-json-dates-regex/json");
+q.s(
+  2,
+  "What does this print?",
+  ["[null,null,null]", "[]", "[undefined,null]"],
+  "Inside arrays unsupported values become null.",
+  { code: "console.log(JSON.stringify([undefined, () => 1, NaN]));", prints: "[null,null,null]" },
+);
+q.s(2, "What does this print?", ["string", "object", "number"], "Dates serialise to ISO strings and stay strings.", {
+  code: "console.log(typeof JSON.parse(JSON.stringify({ d: new Date(0) })).d);",
+  prints: "string",
+});
+
+q = lesson("errors-json-dates-regex/dates-and-intl");
+q.s(2, "What does this print?", ["6", "9", "5"], "`getUTCDay` is the weekday, Sunday being 0.", {
+  code: 'console.log(new Date("2024-03-09T00:00:00Z").getUTCDay());',
+  prints: "6",
+});
+q.s(
+  2,
+  "What does this print?",
+  ["1,234,567.891", "1234567.891", "1,234,567.89"],
+  "Grouping is added and up to three decimals kept.",
+  { code: 'console.log(new Intl.NumberFormat("en-US").format(1234567.891));', prints: "1,234,567.891" },
+);
+
+q = lesson("errors-json-dates-regex/regular-expressions");
+q.s(2, "What does this print?", ["03", "2024", "2024-03"], "Index 2 is the second group.", {
+  code: 'console.log("2024-03".match(/(\\d+)-(\\d+)/)[2]);',
+  prints: "03",
+});
+q.s(3, "What does this print?", ["<a>", "<a><b>", "<b>"], "`+?` is lazy and stops at the first `>`.", {
+  code: 'console.log("<a><b>".match(/<.+?>/)[0]);',
+  prints: "<a>",
+});

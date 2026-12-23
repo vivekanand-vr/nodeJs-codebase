@@ -1,7 +1,7 @@
 /** Coding challenges (content/challenges). Plain data — safe to send to the client. */
 import type { TestSpec } from "../sandbox/protocol.ts";
 
-export type Difficulty = "easy" | "medium" | "hard";
+export type Difficulty = "easy" | "medium" | "hard" | "boss";
 
 export interface Challenge {
   /** unique within its lesson */
@@ -20,6 +20,11 @@ export interface Challenge {
   mustCompile?: boolean;
   /** TS: the code must fail with this error code (e.g. 2322) */
   mustNotCompile?: number;
+  /**
+   * TS: type-level assertions checked after the user's code, using `Expect<Equal<A, B>>`.
+   * A compiler error inside one fails it (see src/lib/typecheck/program.ts).
+   */
+  typeTests?: { name: string; code: string }[];
   hints: string[];
   solution: string;
   xp: number;

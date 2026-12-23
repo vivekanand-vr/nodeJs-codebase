@@ -127,4 +127,42 @@ q(
   '`typeof null` is the quirky `"object"`, but `null` is not an instance of anything. `-0 + 0` is `+0`, so `Object.is` reports the values as the same.',
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  'console.log(1 === 1.0, "a" === new String("a"));',
+  "true false",
+  ["true true", "false false", "false true"],
+  "There is one number type; a String object is not a primitive.",
+);
+q(
+  2,
+  "const a = [1];\nconsole.log(a == a, [1] == [1], [1] == 1);",
+  "true false true",
+  ["true true true", "false false true", "true false false"],
+  "Objects compare by identity unless the other side is a primitive.",
+);
+q(
+  2,
+  "console.log(NaN == NaN, Object.is(NaN, NaN), [NaN].includes(NaN));",
+  "false true true",
+  ["false false false", "true true true", "false true false"],
+  "`includes` and `Object.is` treat NaN as equal to itself.",
+);
+q(
+  2,
+  "console.log(null >= 0, null > 0, null == 0);",
+  "true false false",
+  ["false false false", "true false true", "false false true"],
+  "Relational operators convert null to 0; `==` does not.",
+);
+q(
+  3,
+  'console.log("\\t\\n" == 0, "0" == false, null == false);',
+  "true true false",
+  ["false true false", "true true true", "false true true"],
+  "Whitespace converts to 0, while null only equals undefined.",
+);
+
 export default list;

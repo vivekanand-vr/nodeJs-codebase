@@ -199,4 +199,42 @@ console.log(a, g.next());`,
   "Array destructuring takes only what it needs, but it then closes the iterator by calling `return()`, which finishes the generator.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  'function* g() { yield "a"; yield "b"; }\nfor (const x of g()) console.log(x);',
+  "a\nb",
+  ["a", "b", "[object Generator]"],
+  "`for…of` drives the generator to the end.",
+);
+q(
+  2,
+  "function* g() { yield 1; yield 2; yield 3; }\nconst [a, , c] = g();\nconsole.log(a, c);",
+  "1 3",
+  ["1 2", "2 3", "1 undefined"],
+  "Destructuring pulls values in order and can skip one.",
+);
+q(
+  2,
+  'function* g() { console.log("in"); yield 1; }\nconst it = g();\nconsole.log("made");\nit.next();',
+  "made\nin",
+  ["in\nmade", "made", "in"],
+  "The body waits for the first `next`.",
+);
+q(
+  3,
+  'function* g() {\n  try { yield 1; yield 2; }\n  finally { console.log("closed"); }\n}\nfor (const x of g()) { console.log(x); break; }',
+  "1\nclosed",
+  ["1", "1\n2\nclosed", "closed\n1"],
+  "`break` closes the generator, running `finally`.",
+);
+q(
+  3,
+  "function* g() { const a = yield 1; yield a * 2; }\nconst it = g();\nconsole.log(it.next(5).value, it.next(10).value);",
+  "1 20",
+  ["1 10", "5 20", "10 20"],
+  "The first argument is ignored; the second becomes `a`.",
+);
+
 export default list;

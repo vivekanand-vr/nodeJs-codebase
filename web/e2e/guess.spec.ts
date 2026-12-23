@@ -24,7 +24,7 @@ const ROUND = "/guess/play/?mode=classic&topics=coercion&diff=1&n=10&seed=e2e";
 test("a perfect classic round scores, earns XP and a badge, and is remembered", async ({ page }) => {
   const all = await bank();
   await page.goto(ROUND);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const q = await shown(page, all);
     await optionButton(page, q.answer).click();
     await expect(page.getByTestId("feedback")).toContainText("Correct");
@@ -32,16 +32,16 @@ test("a perfect classic round scores, earns XP and a badge, and is remembered", 
     if (i === 0) await expect(page.getByRole("list", { name: "Notifications" })).toContainText("First guess");
     await page.getByTestId("next").click();
   }
-  // the coercion bank has 6 easy questions: the round ends after them
+  // the coercion bank has 8 easy questions: the round ends after them
   await expect(page.getByTestId("results")).toBeVisible();
-  await expect(page.getByTestId("results")).toContainText("6/6");
+  await expect(page.getByTestId("results")).toContainText("8/8");
   const points = Number((await page.getByTestId("final-score").innerText()).replace(/\D/g, ""));
-  expect(points).toBeGreaterThan(600); // 6 × 100 base + speed bonus + combo multipliers
+  expect(points).toBeGreaterThan(800); // 8 × 100 base + speed bonus + combo multipliers
   await expect(page.getByTestId("xp-pill")).not.toContainText("0 XP");
 
   await page.goto("/guess/");
   await expect(page.getByText("Your record")).toBeVisible();
-  await expect(page.getByRole("list", { name: "Recent rounds" })).toContainText("6/6 correct");
+  await expect(page.getByRole("list", { name: "Recent rounds" })).toContainText("8/8 correct");
 });
 
 test("a wrong answer shows the explanation, and ▶ Run it prints the real output", async ({ page }) => {

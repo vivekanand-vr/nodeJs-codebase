@@ -14,8 +14,23 @@ import { challenges as es6Classes } from "./objects-and-prototypes/es6-classes.t
 import { challenges as promiseCombinators } from "./promises/promise-combinators.ts";
 import { challenges as callApplyBind } from "./this-and-context/call-apply-bind.ts";
 import { challenges as generics } from "./ts-advanced-types/generics-deep-dive.ts";
+import { bossByModule } from "./boss.ts";
+import { advancedJs } from "./wave1/advanced-js.ts";
+import { foundations } from "./wave1/foundations.ts";
+import { polyfills } from "./wave1/polyfills.ts";
+import { underTheHood } from "./wave1/under-the-hood.ts";
+import { advancedTypes } from "./wave2/advanced-types.ts";
+import { inPractice } from "./wave2/in-practice.ts";
+import { typeArena } from "./wave2/type-arena.ts";
 
 export const challengesByLesson: Record<string, Challenge[]> = {
+  ...foundations,
+  ...underTheHood,
+  ...advancedJs,
+  ...advancedTypes,
+  ...inPractice,
+  ...typeArena,
+  "from-scratch/polyfills-from-scratch": polyfills,
   "functions-1/functions": functions,
   "data-structures-1/destructuring-spread-rest": destructuring,
   "this-and-context/call-apply-bind": callApplyBind,
@@ -29,3 +44,7 @@ export const challengesByLesson: Record<string, Challenge[]> = {
 };
 
 export const challengesFor = (lessonKey: string): Challenge[] => challengesByLesson[lessonKey] ?? [];
+
+export { bossByModule };
+/** Boss progress is stored like a lesson's, under this key (no lesson has the slug "boss"). */
+export const bossKey = (moduleId: string) => `${moduleId}/boss`;

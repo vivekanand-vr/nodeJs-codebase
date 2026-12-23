@@ -8,7 +8,7 @@ import { dateKey, daysBetween, type DateKey } from "./dates.ts";
 import { levelForXp, rankFor } from "./levels.ts";
 import type { ChallengeProgress, LessonProgress, ProgressData, Streak } from "./schema.ts";
 
-export type Difficulty = "easy" | "medium" | "hard";
+export type Difficulty = "easy" | "medium" | "hard" | "boss";
 
 /** XP table (PLATFORM_PLAN.md §10.1). Challenge XP comes from each challenge's `xp`. */
 export const XP = { read: 10, snippetFirstRun: 2, lessonComplete: 30, threeStarBonus: 20, miniCheck: 5 } as const;

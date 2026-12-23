@@ -147,4 +147,42 @@ console.log(Symbol("id") === id, id.toString(), id.description, Symbol.for("a") 
   "Every `Symbol()` is unique. `Symbol.for` returns the same symbol for the same key from a shared registry.",
 );
 
+/* ── Phase 6 ── */
+
+q(
+  1,
+  'const u = null;\nconsole.log(u?.name, u ?? "anon");',
+  "undefined anon",
+  ["null anon", "undefined null", "null null"],
+  "Optional chaining gives undefined; `??` replaces null.",
+);
+q(
+  1,
+  "const [a, b = 2] = [1];\nconsole.log(a, b);",
+  "1 2",
+  ["1 undefined", "2 1", "1 null"],
+  "The default fills a missing element.",
+);
+q(
+  2,
+  "const f = ({ a = 1, b } = {}) => `${a},${b}`;\nconsole.log(f(), f({ a: null }));",
+  "1,undefined null,undefined",
+  ["1,undefined 1,undefined", "undefined,undefined null,undefined", "1, null,"],
+  "Defaults apply only for undefined.",
+);
+q(
+  2,
+  "console.log([1, 2, 3].toSorted((a, b) => b - a).at(-1), 1_000_000 / 1e3);",
+  "1 1000",
+  ["3 1000", "1 1_000", "undefined 1000"],
+  "`at(-1)` is the last item; `_` only aids reading.",
+);
+q(
+  3,
+  "let n = 0;\nconst o = { a: 0 };\no.a ||= ++n;\no.a &&= ++n;\no.b ??= ++n;\nconsole.log(o.a, o.b, n);",
+  "2 3 3",
+  ["1 2 2", "0 1 1", "2 2 3"],
+  "Each logical assignment evaluates its right side only when it assigns.",
+);
+
 export default list;
